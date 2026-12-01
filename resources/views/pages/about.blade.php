@@ -47,15 +47,15 @@
         </div>
 
         <div class="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-12 items-center gap-6">
-                {{-- Mobile Whisk (mepet tepi kiri layar di layar kecil) --}}
-                <div class="col-span-5 md:hidden -ml-4 flex justify-start">
+            <div class="grid grid-cols-12 items-center gap-4 sm:gap-6">
+                {{-- Mobile Whisk (mepet tepi kiri layar atas di layar kecil agar paragraf mendapat ruang penuh) --}}
+                <div class="col-span-12 md:hidden -ml-4 flex justify-start">
                     <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh"
-                        class="w-full max-w-[240px] object-contain object-left-top origin-top-left">
+                        class="h-36 w-auto max-w-[200px] sm:h-48 sm:max-w-[240px] object-contain object-left-top origin-top-left">
                 </div>
 
-                {{-- Teks Konten Sesuai Figma: Berjarak Harmonis di Sebelah Kanan Drip Cokelat --}}
-                <div class="col-span-7 md:col-start-6 md:col-span-7 lg:col-start-6 lg:col-span-6 md:pl-8 lg:pl-12">
+                {{-- Teks Konten Sesuai Figma: Full-width rapi di mobile, Berjarak Harmonis di desktop --}}
+                <div class="col-span-12 md:col-start-6 md:col-span-7 lg:col-start-6 lg:col-span-6 md:pl-8 lg:pl-12">
                     <div class="max-w-[430px]">
                         <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-bold leading-snug tracking-tight text-[#593822]">
                             Ingin Menikmati Kelezatan<br>Brownies Kelana?
@@ -75,41 +75,47 @@
     </section>
 
     {{-- 3. Kolase 3 Foto "Temukan kebahagiaan di setiap Rasa" - PERSIS FIGMA (TANGGA ATAS & BAWAH DENGAN PITA COKELAT HORIZONTAL) --}}
-    <section class="relative overflow-hidden bg-[#f9eedd] pt-8 sm:pt-14 lg:pt-16 pb-20 sm:pb-28 lg:pb-36">
+    <section class="relative overflow-hidden bg-[#f9eedd] pt-8 sm:pt-14 lg:pt-16 pb-16 sm:pb-28 lg:pb-36">
         {{-- Pita Cokelat Horizontal (#54311a) di Bagian Tengah sesuai Figma (Atas Cream, Tengah Pita Cokelat, Bawah Cream) --}}
-        <div class="pointer-events-none absolute inset-x-0 top-[210px] sm:top-[250px] md:top-[280px] lg:top-[310px] h-[260px] sm:h-[320px] md:h-[360px] lg:h-[400px] bg-[#54311a]">
+        <div class="pointer-events-none absolute inset-x-0 top-[155px] sm:top-[250px] md:top-[280px] lg:top-[310px] h-[280px] sm:h-[320px] md:h-[360px] lg:h-[400px] bg-[#54311a]">
             <img src="{{ asset('images/kelana/about-ngisoran.png') }}" alt=""
                 class="absolute bottom-0 left-0 w-full min-h-[140px] sm:min-h-[180px] lg:min-h-[240px] object-cover opacity-90">
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {{-- Grid 3 Kolom Bertangga Nyata di Atas & Bawah (Tangga Atas & Bawahnya Sesuai Gambar Referensi) --}}
-            <div class="grid grid-cols-12 items-start gap-4 sm:gap-6 lg:gap-10">
+            {{-- Judul Khusus Mobile di Atas Kolase Foto --}}
+            <div class="mb-4 sm:hidden">
+                <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa"
+                    class="h-14 object-contain object-left">
+            </div>
+
+            {{-- Mobile: 2 kolom atas + 1 lebar bawah; Tablet/Desktop (>= sm): Grid 3 Kolom Bertangga Nyata Persis Figma --}}
+            <div class="grid grid-cols-2 items-start gap-3 sm:grid-cols-12 sm:gap-6 lg:gap-10">
                 {{-- Foto 1 (Kiri): culkle 1.png - TANGGA 1 (Atas Tinggi, Bawah Berhenti di Paruh Atas Pita Cokelat) --}}
-                <div class="col-span-4 self-start">
+                <div class="col-span-1 self-start sm:col-span-4">
                     <div class="overflow-hidden shadow-2xl">
                         <img src="{{ asset('images/kelana/about-cukle.png') }}" alt="Brookies Brownies Kelana"
-                            class="h-56 sm:h-76 md:h-88 lg:h-[400px] w-full object-cover">
+                            class="h-48 sm:h-76 md:h-88 lg:h-[400px] w-full object-cover">
                     </div>
                 </div>
 
                 {{-- Kolom Tengah: Judul Left-Aligned + Foto 2 senyum 1.png - TANGGA 2 (Tengah Atas & Bawah Mencapai Ujung Bawah Pita Cokelat) --}}
-                <div class="col-span-4 flex flex-col items-start">
-                    <div class="mb-4 sm:mb-6 w-full flex justify-start">
+                <div class="col-span-1 flex flex-col items-start sm:col-span-4">
+                    <div class="hidden sm:flex mb-4 sm:mb-6 w-full justify-start">
                         <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa"
                             class="h-12 sm:h-16 md:h-20 lg:h-24 object-contain object-left">
                     </div>
                     <div class="w-full overflow-hidden shadow-2xl">
                         <img src="{{ asset('images/kelana/about-senyum.png') }}" alt="Kebahagiaan Bersama Brownies Kelana"
-                            class="h-68 sm:h-88 md:h-[430px] lg:h-[490px] w-full object-cover">
+                            class="h-48 sm:h-88 md:h-[430px] lg:h-[490px] w-full object-cover">
                     </div>
                 </div>
 
                 {{-- Foto 3 (Kanan): tepunglop 1.png - TANGGA 3 (Atas Paling Turun, Bawah Paling Turun Menembus Pita Cokelat ke Area Cream Bawah) --}}
-                <div class="col-span-4 self-start pt-32 sm:pt-52 md:pt-64 lg:pt-80 flex justify-end">
-                    <div class="w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] overflow-hidden shadow-2xl">
+                <div class="col-span-2 self-start sm:col-span-4 sm:pt-52 md:pt-64 lg:pt-80 flex justify-end">
+                    <div class="w-full sm:max-w-[320px] lg:max-w-[360px] overflow-hidden shadow-2xl">
                         <img src="{{ asset('images/kelana/about-tepunglop.png') }}" alt="Proses Adonan Penuh Cinta Brownies Kelana"
-                            class="h-56 sm:h-76 md:h-88 lg:h-[420px] w-full object-cover">
+                            class="h-48 sm:h-76 md:h-88 lg:h-[420px] w-full object-cover">
                     </div>
                 </div>
             </div>

@@ -112,7 +112,7 @@
                                 <input id="deactivated_reason" name="deactivated_reason" type="text" required
                                     placeholder="Contoh: Aktivitas pesanan fiktif berulang" class="kelana-input text-xs">
                             </div>
-                            <button type="submit" class="w-full rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800">
+                            <button type="submit" class="btn-kelana-danger w-full text-xs">
                                 Nonaktifkan Akun Ini
                             </button>
                         </form>
@@ -122,7 +122,7 @@
                         </p>
                         <form method="POST" action="{{ route('admin.customers.toggle-active', $customer) }}" class="mt-3">
                             @csrf
-                            <button type="submit" class="w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                            <button type="submit" class="btn-kelana-success w-full text-xs">
                                 Aktifkan Kembali Akun
                             </button>
                         </form>
@@ -138,7 +138,7 @@
                     <form method="POST" action="{{ route('admin.customers.recovery', $customer) }}" class="mt-3 space-y-3">
                         @csrf
                         <textarea name="note" rows="2" placeholder="Contoh: Sudah dibantu verifikasi email manual lewat WhatsApp." class="kelana-input text-xs"></textarea>
-                        <button type="submit" class="btn-kelana-outline w-full py-2 text-xs">
+                        <button type="submit" class="btn-kelana-outline w-full text-xs">
                             Simpan Catatan Pemulihan
                         </button>
                     </form>

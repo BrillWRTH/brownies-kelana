@@ -187,10 +187,10 @@
                 <p class="text-xs text-red-700">Pesanan lama tetap mempertahankan nama dan harga produk pada saat transaksi terjadi.</p>
             </div>
             <form method="POST" action="{{ route('admin.products.destroy', $product) }}"
-                onsubmit="return confirm('Yakin ingin menghapus {{ $product->name }} secara permanen?');">
+                data-swal-confirm="Yakin ingin menghapus {{ $product->name }} secara permanen?">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800">
+                <button type="submit" class="btn-kelana-danger text-xs">
                     Hapus Produk Ini
                 </button>
             </form>

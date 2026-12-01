@@ -290,6 +290,228 @@ class CartAndCheckoutShippingTest extends TestCase
     }
 
     /**
+     * Memastikan pelanggan dapat memilih item tertentu di keranjang untuk di-checkout dan item yang tidak dipilih tetap tersimpan di keranjang.
+     */
+    public function test_selective_cart_checkout_leaves_unselected_items_in_cart(): void
+    {
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $products = Product::query()
+            ->with('variants')
+            ->where('is_active', true)
+            ->where('is_available', true)
+            ->take(2)
+            ->get();
+        $this->assertCount(2, $products);
+
+        $firstProduct = $products[0];
+        $secondProduct = $products[1];
+        $firstVariant = $firstProduct->variants->first();
+        $secondVariant = $secondProduct->variants->first();
+
+        $pickup = PickupLocation::query()->where('is_active', true)->firstOrFail();
+        $storeSetting = StoreSetting::current();
+        $openDate = $this->findFirstAvailableDate($storeSetting);
+
+        $this->actingAs($customer);
+
+        // 1. Tambahkan 2 produk ke keranjang (keduanya otomatis terpilih / is_selected = true)
+        $this->post(route('cart.items.store'), [
+            'product_id' => $firstProduct->id,
+            'product_variant_id' => $firstVariant?->id,
+            'quantity' => 2,
+        ])->assertRedirect();
+
+        $this->post(route('cart.items.store'), [
+            'product_id' => $secondProduct->id,
+            'product_variant_id' => $secondVariant?->id,
+            'quantity' => 1,
+        ])->assertRedirect();
+
+        $cart = Cart::query()->where('user_id', $customer->id)->with('items')->firstOrFail();
+        $this->assertCount(2, $cart->items);
+
+        $firstItem = $cart->items->firstWhere('product_id', $firstProduct->id);
+        $secondItem = $cart->items->firstWhere('product_id', $secondProduct->id);
+        $this->assertTrue($firstItem->is_selected);
+        $this->assertTrue($secondItem->is_selected);
+
+        // 2. Batalkan centang item kedua via AJAX JSON -> hanya item pertama yang terhitung di subtotal terpilih
+        $this->patchJson(route('cart.items.toggle-select', $secondItem), ['is_selected' => false])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('selected_items_count', 1)
+            ->assertJsonPath('unselected_items_count', 1)
+            ->assertJsonPath('selected_quantity', 2)
+            ->assertJsonPath('selected_subtotal', $firstItem->lineSubtotal());
+
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('Pilih Semua')
+            ->assertSee('1 produk tidak dicentang');
+
+        // 3. Tandai item kedua tidak tersedia: tetap TIDAK memblokir checkout karena tidak dicentang!
+        $secondProduct->update(['is_available' => false]);
+
+        // 4. Mencoba memilih item yang stoknya habis wajib ditolak
+        $this->patchJson(route('cart.items.toggle-select', $secondItem), ['is_selected' => true])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false);
+
+        // 5. Batalkan semua pilihan terlebih dahulu -> akses halaman & submit checkout harus ditolak dan diarahkan ke keranjang
+        $this->patchJson(route('cart.items.select-all'), ['is_selected' => false])
+            ->assertOk()
+            ->assertJsonPath('selected_items_count', 0);
+
+        $this->get(route('checkout.index'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('error');
+
+        $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'pickup',
+            'pickup_location_id' => $pickup->id,
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'qris',
+        ])->assertRedirect(route('cart.index'))
+            ->assertSessionHas('error');
+
+        // 6. Klik "Pilih Semua" -> hanya item pertama (yang tersedia) yang terpilih; item kedua yang habis tetap dilewati
+        $this->patchJson(route('cart.items.select-all'), ['is_selected' => true])
+            ->assertOk()
+            ->assertJsonPath('selected_items_count', 1)
+            ->assertJsonPath('skipped_unavailable', 1);
+
+        // 7. Halaman checkout hanya menampilkan produk terpilih, memiliki breadcrumb stepper 4 langkah, dan menginformasikan item lain tetap di keranjang
+        $checkoutResponse = $this->get(route('checkout.index'))
+            ->assertOk();
+        $checkoutMainHtml = explode('id="kelana-cart-drawer"', $checkoutResponse->getContent())[0];
+        $this->assertStringContainsString('data-checkout-breadcrumbs', $checkoutMainHtml);
+        $this->assertStringContainsString('Pemesan &amp; Penerima', $checkoutMainHtml);
+        $this->assertStringContainsString('Pengiriman &amp; Alamat', $checkoutMainHtml);
+        $this->assertStringContainsString('Jadwal H-1', $checkoutMainHtml);
+        $this->assertStringContainsString('Catatan &amp; Bayar', $checkoutMainHtml);
+        $this->assertStringContainsString($firstProduct->name, $checkoutMainHtml);
+        $this->assertStringNotContainsString($secondProduct->name, $checkoutMainHtml);
+        $this->assertStringContainsString('tetap tersimpan aman di keranjangmu', $checkoutMainHtml);
+
+        // 8. Submit checkout -> pesanan hanya berisi item pertama, dan item kedua TETAP berada di keranjang
+        $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'pickup',
+            'pickup_location_id' => $pickup->id,
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'qris',
+        ])->assertRedirect();
+
+        $order = Order::query()->latest('id')->with('items')->firstOrFail();
+        $this->assertCount(1, $order->items);
+        $this->assertSame($firstProduct->id, $order->items->first()->product_id);
+        $this->assertSame($firstItem->lineSubtotal(), (int) $order->subtotal);
+
+        $remainingItems = $cart->fresh()->items;
+        $this->assertCount(1, $remainingItems);
+        $this->assertSame($secondProduct->id, $remainingItems->first()->product_id);
+        $this->assertFalse($remainingItems->first()->is_selected);
+
+        // 9. Kembalikan stok item kedua, lalu uji aksi "Beli Sekarang" pada item pertama -> hanya item pertama yang terpilih untuk checkout
+        $secondProduct->update(['is_available' => true]);
+        $remainingItems->first()->update(['is_selected' => true]);
+
+        $this->post(route('cart.items.store'), [
+            'product_id' => $firstProduct->id,
+            'product_variant_id' => $firstVariant?->id,
+            'quantity' => 1,
+            'buy_now' => 1,
+        ])->assertRedirect(route('checkout.index'));
+
+        $cartAfterBuyNow = $cart->fresh()->load('items');
+        $this->assertCount(2, $cartAfterBuyNow->items);
+        $this->assertFalse($cartAfterBuyNow->items->firstWhere('product_id', $secondProduct->id)->is_selected);
+        $this->assertTrue($cartAfterBuyNow->items->firstWhere('product_id', $firstProduct->id)->is_selected);
+
+        // 10. Hapus hanya item terpilih -> item kedua (yang tidak dicentang) tetap ada di keranjang
+        $this->deleteJson(route('cart.items.destroy-selected'))
+            ->assertOk()
+            ->assertJsonPath('deleted_count', 1)
+            ->assertJsonPath('total_items_count', 1);
+
+        $this->assertCount(1, $cart->fresh()->items);
+        $this->assertSame($secondProduct->id, $cart->fresh()->items->first()->product_id);
+    }
+
+    /**
+     * Memastikan aksi notifikasi, keranjang, dan toggle admin mendukung respons JSON AJAX tanpa reload halaman.
+     */
+    public function test_in_page_actions_return_ajax_json_without_page_reload(): void
+    {
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $product = Product::query()->with('variants')->where('is_active', true)->where('is_available', true)->firstOrFail();
+
+        // 1. Notifikasi pelanggan "Tandai semua dibaca" mengembalikan JSON dengan unread_count = 0
+        $this->actingAs($customer)
+            ->postJson(route('notifications.read-all'))
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('unread_count', 0);
+
+        // 2. Tambah, update qty, simpan catatan, & hapus keranjang via AJAX JSON menyertakan drawer_html
+        $this->actingAs($customer)
+            ->postJson(route('cart.items.store'), [
+                'product_id' => $product->id,
+                'product_variant_id' => $product->variants->first()?->id,
+                'quantity' => 1,
+                'include_cart_page' => 1,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('open_drawer', true)
+            ->assertJsonStructure(['success', 'message', 'total_quantity', 'drawer_html', 'cart_page_html']);
+
+        $cart = Cart::query()->where('user_id', $customer->id)->with('items')->firstOrFail();
+        $item = $cart->items->firstOrFail();
+
+        $this->patchJson(route('cart.items.update', $item), ['quantity' => 3])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('total_quantity', 3);
+
+        $this->patchJson(route('cart.note.update'), ['order_note' => 'Tanpa reload test'])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+        $this->assertSame('Tanpa reload test', $cart->fresh()->order_note);
+
+        $this->deleteJson(route('cart.items.destroy', $item))
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('total_quantity', 0);
+
+        // 3. Aksi Admin inbox read-all & toggle status produk mengembalikan JSON
+        $wasAvailable = (bool) $product->is_available;
+        $this->actingAs($admin)
+            ->postJson(route('admin.notifications.read-all'))
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('unread_count', 0);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.products.toggle-status', $product), ['field' => 'is_available'])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('is_available', ! $wasAvailable);
+    }
+
+    /**
      * Mencari tanggal pertama yang valid dan terbuka untuk pre-order H-1.
      */
     protected function findFirstAvailableDate(StoreSetting $storeSetting): string

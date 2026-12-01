@@ -39,12 +39,12 @@
             class="flex flex-wrap items-end gap-3 rounded-2xl border border-[#efe2ce] bg-white p-4 shadow-xs">
             <div class="min-w-[170px] flex-1">
                 <label for="filter-order-q" class="kelana-label">Cari Order / Nama / HP</label>
-                <input id="filter-order-q" type="text" name="q" value="{{ $searchKeyword }}" placeholder="BC-1040 atau nama..." class="kelana-input py-2 text-xs">
+                <input id="filter-order-q" type="text" name="q" value="{{ $searchKeyword }}" placeholder="BC-1040 atau nama..." class="kelana-input h-[42px] py-2 text-xs">
             </div>
 
             <div class="min-w-[140px] flex-1">
                 <label for="filter-order-source" class="kelana-label">Sumber</label>
-                <select id="filter-order-source" name="source" class="kelana-input py-2 text-xs">
+                <select id="filter-order-source" name="source" class="kelana-input h-[42px] py-2 text-xs">
                     <option value="">Sumber: Semua</option>
                     <option value="website" @selected($sourceFilter === 'website')>Website</option>
                     <option value="whatsapp" @selected($sourceFilter === 'whatsapp')>WhatsApp Manual</option>
@@ -53,7 +53,7 @@
 
             <div class="min-w-[140px] flex-1">
                 <label for="filter-order-delivery" class="kelana-label">Metode</label>
-                <select id="filter-order-delivery" name="delivery_type" class="kelana-input py-2 text-xs">
+                <select id="filter-order-delivery" name="delivery_type" class="kelana-input h-[42px] py-2 text-xs">
                     <option value="">Metode: Semua</option>
                     <option value="delivery" @selected($deliveryFilter === 'delivery')>Delivery / Kirim</option>
                     <option value="pickup" @selected($deliveryFilter === 'pickup')>Pickup / Ambil</option>
@@ -62,7 +62,7 @@
 
             <div class="min-w-[140px] flex-1">
                 <label for="filter-order-payment" class="kelana-label">Status Bayar</label>
-                <select id="filter-order-payment" name="payment_status" class="kelana-input py-2 text-xs">
+                <select id="filter-order-payment" name="payment_status" class="kelana-input h-[42px] py-2 text-xs">
                     <option value="">Bayar: Semua</option>
                     <option value="menunggu_verifikasi" @selected($paymentFilter === 'menunggu_verifikasi')>Menunggu Verifikasi</option>
                     <option value="belum_dibayar" @selected($paymentFilter === 'belum_dibayar')>Belum Dibayar</option>
@@ -76,7 +76,7 @@
 
             <div class="min-w-[145px] flex-1">
                 <label for="filter-order-status" class="kelana-label">Status Pesanan</label>
-                <select id="filter-order-status" name="status" class="kelana-input py-2 text-xs">
+                <select id="filter-order-status" name="status" class="kelana-input h-[42px] py-2 text-xs">
                     <option value="">Status: Semua</option>
                     <option value="menunggu_pembayaran" @selected($statusFilter === 'menunggu_pembayaran')>Menunggu Pembayaran</option>
                     <option value="diproses" @selected($statusFilter === 'diproses')>Diproses</option>
@@ -92,13 +92,13 @@
 
             <div class="min-w-[140px] flex-1">
                 <label for="filter-order-date" class="kelana-label">Tanggal</label>
-                <input id="filter-order-date" type="date" name="date" value="{{ $dateFilter }}" class="kelana-input py-2 text-xs">
+                <input id="filter-order-date" type="date" name="date" value="{{ $dateFilter }}" class="kelana-input h-[42px] py-2 text-xs">
             </div>
 
             <div class="flex shrink-0 items-center gap-2">
-                <button type="submit" class="btn-kelana-primary rounded-xl px-4 py-2 text-xs">Filter</button>
+                <button type="submit" class="btn-kelana-primary rounded-xl px-4 text-xs">Filter</button>
                 @if($searchKeyword || $sourceFilter || $deliveryFilter || $paymentFilter || $statusFilter || $dateFilter)
-                    <a href="{{ route('admin.orders.index') }}" class="btn-kelana-outline rounded-xl px-3 py-2 text-xs" title="Reset Filter">Reset</a>
+                    <a href="{{ route('admin.orders.index') }}" class="btn-kelana-outline rounded-xl px-3 text-xs" title="Reset Filter">Reset</a>
                 @endif
             </div>
         </form>

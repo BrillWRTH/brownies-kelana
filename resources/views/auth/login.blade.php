@@ -3,12 +3,12 @@
 @section('title', 'Masuk — Brownies Kelana')
 
 @section('content')
-    <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <div class="overflow-hidden rounded-[2rem] border border-[#dcccb7] bg-[#e8decb] p-6 shadow-sm sm:p-10">
-            <div class="grid items-center gap-8 md:grid-cols-12">
+    <section class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-12">
+        <div class="overflow-hidden rounded-[2rem] border border-[#dcccb7] bg-[#e8decb] p-5 shadow-sm sm:p-10">
+            <div class="grid items-center gap-6 sm:gap-8 md:grid-cols-12">
                 <div class="md:col-span-6">
                     <img src="{{ asset('images/kelana/auth-brownies.png') }}" alt="Brownies Kelana"
-                        class="h-72 w-full rounded-[1.5rem] object-cover shadow-sm md:h-[420px]">
+                        class="h-44 w-full rounded-[1.5rem] object-cover shadow-sm sm:h-64 md:h-[420px]">
                 </div>
 
                 <div class="md:col-span-6 md:px-2">

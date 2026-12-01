@@ -40,6 +40,9 @@ Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
 Route::post('/keranjang/item', [CartController::class, 'store'])->name('cart.items.store');
 Route::patch('/keranjang/item/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
+Route::patch('/keranjang/item/{cartItem}/pilih', [CartController::class, 'toggleSelect'])->name('cart.items.toggle-select');
+Route::patch('/keranjang/pilih-semua', [CartController::class, 'selectAll'])->name('cart.items.select-all');
+Route::delete('/keranjang/hapus-terpilih', [CartController::class, 'destroySelected'])->name('cart.items.destroy-selected');
 Route::patch('/keranjang/catatan', [CartController::class, 'updateNote'])->name('cart.note.update');
 Route::delete('/keranjang/item/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 

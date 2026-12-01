@@ -14,32 +14,32 @@
         $store = $sharedStoreSetting ?? \App\Models\StoreSetting::current();
         $cart = $sharedCart ?? null;
         $cartCount = $cart ? $cart->totalQuantity() : 0;
-        $cartSubtotal = $cart ? $cart->subtotalAmount() : 0;
         $recentNotifications = $sharedCustomerNotifications ?? collect();
         $unreadNotifCount = $sharedCustomerUnreadCount ?? 0;
     @endphp
 
     {{-- Navigasi Utama Pelanggan sesuai UI/UX Brownies Kelana --}}
     <header class="sticky top-0 z-40 bg-[#fcf3e3]/95 backdrop-blur-sm">
-        {{-- Ornamen Pita Sudut Cokelat-Emas di Kiri Atas sesuai Figma --}}
-        <div class="pointer-events-none absolute left-0 top-0 bottom-0 h-full w-[95px] overflow-hidden sm:w-[115px]">
-            <svg viewBox="0 0 118 148" preserveAspectRatio="none" fill="none" class="h-full w-full">
-                <polygon points="0,0 105,0 56,56" fill="#d4c7b5" />
-                <polygon points="105,0 118,0 118,118 56,56" fill="#b18a50" />
-                <polygon points="0,0 56,56 118,118 118,148 0,148" fill="#4a2e1b" />
-            </svg>
-        </div>
+        <div class="relative">
+            {{-- Ornamen Pita Sudut Cokelat-Emas di Kiri Atas sesuai Figma (hanya di baris utama agar tidak menutupi navigasi mobile) --}}
+            <div class="pointer-events-none absolute left-0 top-0 bottom-0 h-full w-[52px] overflow-hidden sm:w-[115px]">
+                <svg viewBox="0 0 118 148" preserveAspectRatio="none" fill="none" class="h-full w-full">
+                    <polygon points="0,0 105,0 56,56" fill="#d4c7b5" />
+                    <polygon points="105,0 118,0 118,118 56,56" fill="#b18a50" />
+                    <polygon points="0,0 56,56 118,118 118,148 0,148" fill="#4a2e1b" />
+                </svg>
+            </div>
 
-        <div class="relative mx-auto flex max-w-7xl items-center justify-between px-4 pt-3.5 pb-6 sm:px-6 sm:pt-4 sm:pb-7 lg:px-8 lg:pb-8">
-            {{-- Logo Circular + Wordmark --}}
-            <a href="{{ route('home') }}" class="group relative z-10 flex items-center gap-3 pl-12 sm:pl-16">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#a4804f] bg-white p-0.5 shadow-sm transition group-hover:scale-105 sm:h-11 sm:w-11">
-                    <img src="{{ asset('images/kelana/logo-kelana.png') }}" alt="Logo Brownies Kelana" class="h-full w-full rounded-full object-cover">
-                </div>
-                <span class="text-xl sm:text-2xl font-bold tracking-tight text-[#4a2e1b] group-hover:text-[#311c10] transition">
-                    {{ $store->store_name }}
-                </span>
-            </a>
+            <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 pt-3 pb-3.5 sm:px-6 sm:pt-4 sm:pb-7 lg:px-8 lg:pb-8">
+                {{-- Logo Circular + Wordmark --}}
+                <a href="{{ route('home') }}" class="group relative z-10 flex min-w-0 items-center gap-1.5 pl-6 sm:gap-3 sm:pl-16">
+                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#a4804f] bg-white p-0.5 shadow-sm transition group-hover:scale-105 sm:h-11 sm:w-11">
+                        <img src="{{ asset('images/kelana/logo-kelana.png') }}" alt="Logo Brownies Kelana" class="h-full w-full rounded-full object-cover">
+                    </div>
+                    <span class="truncate text-sm font-bold tracking-tight text-[#4a2e1b] transition group-hover:text-[#311c10] min-[380px]:text-base sm:text-2xl">
+                        {{ $store->store_name }}
+                    </span>
+                </a>
 
             {{-- Menu Navigasi Tengah Desktop --}}
             <nav class="hidden items-center gap-9 text-[13px] font-bold uppercase tracking-wider md:flex">
@@ -58,7 +58,7 @@
             </nav>
 
             {{-- Aksi Kanan: Autentikasi, Keranjang & Lonceng Notifikasi --}}
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
                 @auth
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="rounded-xl bg-[#593822] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#492d1a]">
@@ -67,48 +67,47 @@
                     @else
                         {{-- Tombol Keranjang (Slide-over Drawer) --}}
                         <button type="button" data-open-cart-drawer
-                            class="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#dfcfb9] bg-[#f7ebd5]/80 text-[#593822] transition hover:bg-[#efe2ce]"
+                            class="relative flex h-8 w-8 items-center justify-center rounded-xl border border-[#dfcfb9] bg-[#f7ebd5]/80 text-[#593822] transition hover:bg-[#efe2ce] sm:h-9 sm:w-9"
                             aria-label="Buka Keranjang Belanja">
-                            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <svg class="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.4.4-.1 1.2.5 1.2H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
-                            @if($cartCount > 0)
-                                <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#593822] px-1 text-[10px] font-bold text-white">
-                                    {{ $cartCount }}
-                                </span>
-                            @endif
+                            <span data-cart-badge-count
+                                class="{{ $cartCount > 0 ? '' : 'hidden' }} absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#593822] px-1 text-[10px] font-bold text-white">
+                                {{ $cartCount }}
+                            </span>
                         </button>
 
                         {{-- Popover Notifikasi Lonceng Pelanggan --}}
                         <div class="relative">
                             <button type="button" data-dropdown-toggle="customer-notif-popover"
-                                class="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#dfcfb9] bg-[#f7ebd5]/80 text-[#593822] transition hover:bg-[#efe2ce]"
+                                class="relative flex h-8 w-8 items-center justify-center rounded-xl border border-[#dfcfb9] bg-[#f7ebd5]/80 text-[#593822] transition hover:bg-[#efe2ce] sm:h-9 sm:w-9"
                                 aria-label="Notifikasi Pelanggan">
-                                <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <svg class="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                                 </svg>
-                                @if($unreadNotifCount > 0)
-                                    <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
-                                        {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
-                                    </span>
-                                @endif
+                                <span data-customer-notif-badge
+                                    class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                                    {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
+                                </span>
                             </button>
 
-                            <div id="customer-notif-popover" data-dropdown-menu class="hidden absolute right-0 mt-2 w-80 rounded-2xl border border-[#e3d5c3] bg-white p-3.5 shadow-xl">
+                            <div id="customer-notif-popover" data-dropdown-menu class="hidden fixed inset-x-3 top-16 z-50 rounded-2xl border border-[#e3d5c3] bg-white p-3.5 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                                 <div class="mb-2 flex items-center justify-between border-b border-[#f0e5d6] pb-2">
                                     <span class="text-xs font-bold text-[#593822]">Notifikasi Terbaru</span>
-                                    @if($unreadNotifCount > 0)
-                                        <form method="POST" action="{{ route('notifications.read-all') }}">
+                                    <div data-notif-read-all-wrapper class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }}">
+                                        <form method="POST" action="{{ route('notifications.read-all') }}" data-ajax-notif-read-all>
                                             @csrf
                                             <button type="submit" class="text-[11px] font-bold text-[#936b49] hover:text-[#593822]">Tandai semua dibaca</button>
                                         </form>
-                                    @endif
+                                    </div>
                                 </div>
-                                <div class="space-y-2">
+                                <div class="space-y-2" data-notif-list>
                                     @forelse($recentNotifications as $notif)
-                                        <form method="POST" action="{{ route('notifications.read', $notif) }}">
+                                        <form method="POST" action="{{ route('notifications.read', $notif) }}" data-ajax-notif-read data-notif-id="{{ $notif->id }}">
                                             @csrf
-                                            <button type="submit" class="w-full rounded-xl p-2.5 text-left transition {{ $notif->read_at ? 'bg-[#fcf3e3]/60 hover:bg-[#f7ebd5]' : 'bg-[#f7ebd5] hover:bg-[#efe2ce]' }}">
+                                            <button type="submit" data-notif-card
+                                                class="w-full rounded-xl p-2.5 text-left transition {{ $notif->read_at ? 'bg-[#fcf3e3]/60 hover:bg-[#f7ebd5]' : 'bg-[#f7ebd5] hover:bg-[#efe2ce]' }}">
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="text-xs font-bold text-[#593822]">{{ $notif->title }}</span>
                                                     <span class="text-[10px] text-[#8d7d70]">{{ $notif->created_at->diffForHumans() }}</span>
@@ -129,8 +128,8 @@
                         {{-- Dropdown Profil Cepat Pelanggan --}}
                         <div class="relative">
                             <button type="button" data-dropdown-toggle="customer-user-menu"
-                                class="flex items-center gap-2 rounded-full border border-[#dfcfb9] bg-[#efe2ce] py-1 pl-1.5 pr-3 text-xs font-bold text-[#593822] transition hover:bg-[#e5d2b5]">
-                                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#593822] text-[11px] font-bold text-white">
+                                class="flex items-center gap-2 rounded-full border border-[#dfcfb9] bg-[#efe2ce] p-1 text-xs font-bold text-[#593822] transition hover:bg-[#e5d2b5] sm:py-1 sm:pl-1.5 sm:pr-3">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#593822] text-[10px] font-bold text-white sm:h-7 sm:w-7 sm:text-[11px]">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                 </span>
                                 <span class="hidden max-w-[100px] truncate sm:inline">{{ explode(' ', auth()->user()->name)[0] }}</span>
@@ -153,11 +152,11 @@
                 @else
                     {{-- Pill Masuk/Daftar + Ikon Keranjang & Notifikasi sesuai UI/UX --}}
                     <a href="{{ route('login') }}"
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-[#dfcfb9] bg-[#efe2ce] px-3.5 py-2 text-xs font-bold text-[#593822] transition hover:bg-[#e5d2b5]">
+                        class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#dfcfb9] bg-[#efe2ce] px-2.5 py-1.5 text-[11px] font-bold text-[#593822] transition hover:bg-[#e5d2b5] sm:px-3.5 sm:py-2 sm:text-xs">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
                         </svg>
-                        <span>Masuk/Daftar</span>
+                        <span><span class="min-[380px]:hidden">Masuk</span><span class="hidden min-[380px]:inline">Masuk/Daftar</span></span>
                     </a>
 
                     <button type="button" data-open-cart-drawer
@@ -166,11 +165,10 @@
                         <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.4.4-.1 1.2.5 1.2H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
-                        @if($cartCount > 0)
-                            <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#593822] px-1 text-[10px] font-bold text-white">
-                                {{ $cartCount }}
-                            </span>
-                        @endif
+                        <span data-cart-badge-count
+                            class="{{ $cartCount > 0 ? '' : 'hidden' }} absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#593822] px-1 text-[10px] font-bold text-white">
+                            {{ $cartCount }}
+                        </span>
                     </button>
 
                     <a href="{{ route('login') }}"
@@ -182,10 +180,11 @@
                     </a>
                 @endauth
             </div>
+            </div>
         </div>
 
         {{-- Navigasi Mobile Sederhana --}}
-        <div class="flex items-center justify-center gap-6 border-t border-[#e9d9c2] bg-[#f7ebd5] py-2 text-[11px] font-semibold uppercase md:hidden">
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-[#e9d9c2] bg-[#f7ebd5] px-3 py-2 text-[11px] font-semibold uppercase md:hidden">
             @if(auth()->check() && auth()->user()->isAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="font-bold text-[#593822]">Panel Admin</a>
                 <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'text-[#593822]' : 'text-[#6f5d50]' }}">Katalog</a>
@@ -293,100 +292,8 @@
     <div id="kelana-cart-backdrop" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]"></div>
     <aside id="kelana-cart-drawer" data-auto-open="{{ session('open_cart_drawer') ? 'true' : 'false' }}"
         class="fixed right-0 top-0 z-50 flex h-full w-full max-w-md translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
-        <div class="flex items-center justify-between border-b border-[#efe2ce] bg-white px-6 py-4">
-            <h2 class="text-sm font-bold text-[#2f2118]">Keranjang</h2>
-            <button type="button" data-close-cart-drawer class="rounded-lg p-1 text-[#2f2118] transition hover:bg-[#f7ebd5]" aria-label="Tutup Keranjang">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto px-6 py-5">
-            @if($cart && $cart->items->isNotEmpty())
-                <div class="space-y-4">
-                    @foreach($cart->items as $item)
-                        <div class="flex gap-3 rounded-2xl border border-[#e3d5c3] bg-[#fcf3e3]/50 p-3">
-                            <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}" class="h-16 w-16 shrink-0 rounded-xl object-cover">
-                            <div class="min-w-0 flex-1">
-                                <h3 class="truncate font-serif text-sm font-semibold text-[#2f2118]">{{ $item->product->name }}</h3>
-                                <p class="text-xs text-[#6f5d50]">
-                                    {{ $item->variant?->name ?? 'Reguler' }} &middot; Rp {{ number_format($item->unitPrice(), 0, ',', '.') }}
-                                </p>
-                                @if($item->custom_note)
-                                    <p class="mt-0.5 text-[11px] font-medium text-[#936b49]">Tulisan: "{{ $item->custom_note }}"</p>
-                                @endif
-
-                                <div class="mt-2 flex items-center justify-between">
-                                    <div class="inline-flex items-center rounded-lg border border-[#d9c8b4] bg-white">
-                                        <form method="POST" action="{{ route('cart.items.update', $item) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="quantity" value="{{ max(0, $item->quantity - 1) }}">
-                                            <button type="submit" class="px-2.5 py-1 text-xs font-bold text-[#593822] hover:bg-[#f7ebd5]">&minus;</button>
-                                        </form>
-                                        <span class="px-2.5 text-xs font-bold">{{ $item->quantity }}</span>
-                                        <form method="POST" action="{{ route('cart.items.update', $item) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
-                                            <button type="submit" class="px-2.5 py-1 text-xs font-bold text-[#593822] hover:bg-[#f7ebd5]">+</button>
-                                        </form>
-                                    </div>
-
-                                    <div class="flex items-center gap-3">
-                                        <span class="text-xs font-bold text-[#593822]">Rp {{ number_format($item->lineSubtotal(), 0, ',', '.') }}</span>
-                                        <form method="POST" action="{{ route('cart.items.destroy', $item) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-[11px] font-bold text-red-600 hover:underline">Hapus</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="flex h-full flex-col items-center justify-center py-12 text-center">
-                    <div class="text-[#b5aba2]">
-                        <svg class="mx-auto h-16 w-16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
-                    </div>
-                    <p class="mt-3 text-sm font-medium text-[#9e948b]">Keranjang Kosong</p>
-                </div>
-            @endif
-        </div>
-
-        <div class="border-t border-[#efe2ce] bg-white px-6 py-5">
-            @if($cart && $cart->items->isNotEmpty())
-                <div class="mb-4 flex items-center justify-between">
-                    <span class="text-xs font-medium text-[#6f5d50]">Subtotal sementara ({{ $cartCount }} item)</span>
-                    <span class="text-base font-bold text-[#593822]">Rp {{ number_format($cartSubtotal, 0, ',', '.') }}</span>
-                </div>
-                <div class="space-y-2.5">
-                    <a href="{{ route('cart.index') }}" class="flex w-full items-center justify-center rounded-xl border border-[#a67251] bg-white py-2.5 text-xs font-bold text-[#593822] transition hover:bg-[#fcf3e3]">
-                        Lihat Keranjang
-                    </a>
-                    <div class="flex justify-end">
-                        <a href="{{ route('checkout.index') }}" class="flex w-full items-center justify-center rounded-xl bg-[#593822] px-6 py-3 text-xs font-bold text-white uppercase shadow-xs transition hover:bg-[#492d1a]">
-                            Beli Sekarang
-                        </a>
-                    </div>
-                </div>
-            @else
-                <div class="space-y-2.5">
-                    <a href="{{ route('products.index') }}" class="flex w-full items-center justify-center rounded-xl border border-[#a67251] bg-white py-2.5 text-xs font-bold text-[#593822] transition hover:bg-[#fcf3e3]">
-                        Lanjut Belanja
-                    </a>
-                    <div class="flex justify-end">
-                        <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center rounded-xl bg-[#593822] px-7 py-2.5 text-xs font-bold text-white uppercase shadow-xs transition hover:bg-[#492d1a]">
-                            Beli Sekarang
-                        </a>
-                    </div>
-                </div>
-            @endif
+        <div id="kelana-cart-drawer-body" class="flex h-full min-h-0 flex-col">
+            @include('partials.cart-drawer-body', ['cart' => $cart])
         </div>
     </aside>
 
@@ -401,12 +308,12 @@
                         Kamu akan keluar dari akun Brownies Kelana dan perlu masuk kembali untuk memantau progres pesanan.
                     </p>
                     <div class="mt-5 flex items-center justify-center gap-3">
-                        <button type="button" data-close-modal="customer-logout-modal" class="btn-kelana-outline text-xs">
+                        <button type="button" data-close-modal="customer-logout-modal" class="btn-kelana-outline min-w-[125px] text-xs">
                             Batal
                         </button>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="btn-kelana-primary bg-red-700 text-xs hover:bg-red-800">
+                            <button type="submit" class="btn-kelana-danger min-w-[125px] text-xs">
                                 Keluar
                             </button>
                         </form>

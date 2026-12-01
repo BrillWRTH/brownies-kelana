@@ -3,8 +3,8 @@
 @section('title', 'Daftar Akun — Brownies Kelana')
 
 @section('content')
-    <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <div class="relative overflow-hidden rounded-[2rem] border border-[#dcccb7] bg-[#e8decb] p-7 shadow-sm sm:px-14 sm:py-12">
+    <section class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-12">
+        <div class="relative overflow-hidden rounded-[2rem] border border-[#dcccb7] bg-[#e8decb] p-5 shadow-sm sm:px-14 sm:py-12">
             {{-- Aksen Tetesan Cokelat di Pojok Kanan Atas --}}
             <img src="{{ asset('images/kelana/chocolate-drip.png') }}" alt=""
                 class="pointer-events-none absolute -top-2 right-6 hidden w-56 select-none opacity-95 sm:block">

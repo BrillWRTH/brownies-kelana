@@ -11,7 +11,7 @@
     @endphp
 
     <div class="mx-auto max-w-5xl space-y-5 pb-16 mb-8">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="font-serif text-xl font-bold text-[#28211c]">Tambah Produk Brownies / Kue</h1>
                 <p class="mt-1 text-xs text-[#796b62]">Lengkapi deskripsi, alergen, varian ukuran/harga, serta galeri foto produk.</p>
@@ -70,7 +70,7 @@
 
                 {{-- Varian Ukuran / Harga --}}
                 <div class="rounded-2xl border border-[#e8dfd3] bg-white p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-semibold text-[#52311a]">Varian Ukuran &amp; Harga</h2>
                             <p class="text-[11px] text-[#796b62]">Harga dasar otomatis mengikuti varian termurah.</p>

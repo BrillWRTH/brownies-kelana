@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -340,7 +341,7 @@ class ProductController extends Controller
     /**
      * Mengubah cepat status ketersediaan stok (Tersedia/Habis) atau status tampil di katalog.
      */
-    public function toggleStatus(Request $request, Product $product): RedirectResponse
+    public function toggleStatus(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         // 1. Tentukan kolom status yang hendak dibalik (stok tersedia atau visibilitas aktif)
         $field = $request->input('field', 'is_available');
@@ -352,7 +353,18 @@ class ProductController extends Controller
             $label = $product->is_available ? 'ditandai Tersedia' : 'ditandai Habis';
         }
 
-        return back()->with('success', $product->name.' berhasil '.$label.'.');
+        $message = $product->name.' berhasil '.$label.'.';
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'field' => $field,
+                'is_available' => (bool) $product->is_available,
+                'is_active' => (bool) $product->is_active,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 
     /**

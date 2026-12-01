@@ -35,19 +35,19 @@
                     @foreach($heroSlides as $slideIndex => $slide)
                         <div class="relative w-full shrink-0">
                             <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] }}"
-                                class="h-72 w-full object-cover sm:h-[400px] md:h-[450px]">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#28211c]/80 via-[#28211c]/30 to-transparent sm:h-40"></div>
-                            <div class="absolute bottom-5 left-5 right-5 flex flex-col items-start justify-between gap-3 sm:bottom-6 sm:left-7 sm:right-7 sm:flex-row sm:items-end">
+                                class="h-80 w-full object-cover sm:h-[400px] md:h-[450px]">
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#28211c]/85 via-[#28211c]/35 to-transparent sm:h-40"></div>
+                            <div class="absolute bottom-9 left-4 right-4 flex flex-col items-start justify-between gap-2.5 sm:bottom-6 sm:left-7 sm:right-7 sm:flex-row sm:items-end sm:gap-3">
                                 <div>
-                                    <span class="inline-block rounded-full bg-[#a67251]/95 px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase shadow-xs">
+                                    <span class="inline-block rounded-full bg-[#a67251]/95 px-3 py-1 text-[10px] sm:px-3.5 sm:text-[11px] font-extrabold tracking-wide text-white uppercase shadow-xs">
                                         {{ $slide['badge'] }}
                                     </span>
-                                    <h1 class="mt-2 max-w-lg text-xl font-bold leading-snug text-white drop-shadow sm:text-3xl">
+                                    <h1 class="mt-2 max-w-lg text-lg font-bold leading-snug text-white drop-shadow sm:text-3xl">
                                         {{ $slide['title'] }}
                                     </h1>
                                 </div>
                                 <a href="{{ route('products.index') }}"
-                                    class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#593822] shadow-md transition hover:scale-105 hover:bg-[#fcf3e3]">
+                                    class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#593822] shadow-md transition hover:scale-105 hover:bg-[#fcf3e3] sm:px-5 sm:py-2.5">
                                     Pesan Sekarang &rarr;
                                 </a>
                             </div>
@@ -57,19 +57,19 @@
 
                 {{-- Panah & Indikator Slide Carousel --}}
                 <button type="button" id="hero-prev-btn" aria-label="Slide sebelumnya"
-                    class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#28211c]/40 text-white backdrop-blur-xs transition hover:scale-110 hover:bg-[#28211c]/80 sm:left-5">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    class="absolute left-2.5 top-1/3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#28211c]/45 text-white backdrop-blur-xs transition hover:scale-110 hover:bg-[#28211c]/80 sm:left-5 sm:top-1/2 sm:h-10 sm:w-10">
+                    <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                     </svg>
                 </button>
                 <button type="button" id="hero-next-btn" aria-label="Slide berikutnya"
-                    class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#28211c]/40 text-white backdrop-blur-xs transition hover:scale-110 hover:bg-[#28211c]/80 sm:right-5">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    class="absolute right-2.5 top-1/3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#28211c]/45 text-white backdrop-blur-xs transition hover:scale-110 hover:bg-[#28211c]/80 sm:right-5 sm:top-1/2 sm:h-10 sm:w-10">
+                    <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                     </svg>
                 </button>
 
-                <div id="hero-dots-container" class="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
+                <div id="hero-dots-container" class="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 sm:bottom-4">
                     @foreach($heroSlides as $dotIndex => $slide)
                         <button type="button" data-hero-dot-index="{{ $dotIndex }}" aria-label="Slide {{ $dotIndex + 1 }}"
                             class="h-2.5 rounded-full transition-all duration-300 {{ $dotIndex === 0 ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80' }}"></button>
@@ -138,9 +138,9 @@
         {{-- Pilihan Menu Favorit Pelanggan Siap Dipesan --}}
         @if($featuredProducts->isNotEmpty())
             <div class="mt-14">
-                <div class="mb-6 flex items-center justify-between">
+                <div class="mb-6 flex items-center justify-between gap-3">
                     <h3 class="font-serif text-xl font-bold text-[#593822]">Menu Favorit Pelanggan</h3>
-                    <a href="{{ route('products.index') }}" class="text-xs font-semibold text-[#8f6743] hover:text-[#593822]">Lihat semua &rarr;</a>
+                    <a href="{{ route('products.index') }}" class="shrink-0 whitespace-nowrap text-xs font-semibold text-[#8f6743] hover:text-[#593822]">Lihat semua &rarr;</a>
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($featuredProducts as $product)
@@ -159,7 +159,7 @@
                                 <div class="mt-auto flex items-center justify-between pt-4">
                                     <span class="text-sm font-semibold text-[#2f2118]">Rp {{ number_format($product->base_price, 0, ',', '.') }}</span>
                                     @if($product->is_available)
-                                        <form method="POST" action="{{ route('cart.items.store') }}">
+                                        <form method="POST" action="{{ route('cart.items.store') }}" data-ajax-cart-form data-open-drawer-on-add="1">
                                             @csrf
                                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                                             <input type="hidden" name="product_variant_id" value="{{ $product->variants->first()?->id }}">
@@ -235,13 +235,13 @@
             <div id="reviews-carousel-container" class="relative mt-10">
                 {{-- Tombol Navigasi Kiri / Kanan --}}
                 <button type="button" id="review-prev-btn" aria-label="Ulasan Sebelumnya"
-                    class="absolute -left-3 sm:-left-5 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white/95 text-[#593822] shadow-md transition hover:bg-[#593822] hover:text-white hover:scale-105">
+                    class="absolute left-1 sm:-left-5 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white/95 text-[#593822] shadow-md transition hover:bg-[#593822] hover:text-white hover:scale-105">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                     </svg>
                 </button>
                 <button type="button" id="review-next-btn" aria-label="Ulasan Berikutnya"
-                    class="absolute -right-3 sm:-right-5 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white/95 text-[#593822] shadow-md transition hover:bg-[#593822] hover:text-white hover:scale-105">
+                    class="absolute right-1 sm:-right-5 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white/95 text-[#593822] shadow-md transition hover:bg-[#593822] hover:text-white hover:scale-105">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
                     </svg>

@@ -20,7 +20,7 @@
 
                 <div>
                     <label class="kelana-label">Target Penerima *</label>
-                    <div class="mt-1 grid grid-cols-2 gap-3 text-xs font-semibold">
+                    <div class="mt-1 grid gap-2.5 text-xs font-semibold sm:grid-cols-2 sm:gap-3">
                         <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-[#d6c5b3] bg-[#fdfbf6] px-3.5 py-2.5">
                             <input type="radio" name="target_type" value="single" class="notif-target-radio text-[#52311a]"
                                 @checked(old('target_type', 'single') === 'single')>

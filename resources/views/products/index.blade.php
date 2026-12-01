@@ -7,27 +7,27 @@
         {{-- Breadcrumb Navigasi Katalog Produk --}}
         @include('partials.breadcrumb', ['items' => ['Katalog Produk' => null]])
 
-        <div class="grid gap-8 lg:grid-cols-12">
-            {{-- Sidebar Filter Kategori Tanpa Kotak + Kartu K3Mart --}}
-            <aside class="lg:col-span-3 lg:pt-14">
-                <ul class="space-y-1 text-sm font-semibold">
-                    <li>
+        <div class="grid gap-5 lg:grid-cols-12 lg:gap-8">
+            {{-- Sidebar Filter Kategori Tanpa Kotak + Kartu K3Mart (Horizontal scroll pill di mobile/tablet) --}}
+            <aside class="min-w-0 lg:col-span-3 lg:pt-14">
+                <ul class="flex items-center gap-2 overflow-x-auto pb-2 text-xs font-semibold no-scrollbar lg:block lg:space-y-1 lg:overflow-visible lg:pb-0 lg:text-sm">
+                    <li class="shrink-0">
                         <a href="{{ route('products.index', $searchKeyword !== '' ? ['q' => $searchKeyword] : []) }}"
-                            class="block rounded-full px-4 py-2 transition {{ $selectedCategorySlug === '' && !$isK3martFilter ? 'bg-[#593822] text-white' : 'text-[#3b2a1e] hover:bg-[#f7ebd5]' }}">
+                            class="block whitespace-nowrap rounded-full px-4 py-2 transition {{ $selectedCategorySlug === '' && !$isK3martFilter ? 'bg-[#593822] text-white' : 'bg-[#f7ebd5]/80 text-[#3b2a1e] hover:bg-[#f7ebd5] lg:bg-transparent' }}">
                             Semua Produk
                         </a>
                     </li>
                     @foreach($categories as $category)
-                        <li>
+                        <li class="shrink-0">
                             <a href="{{ route('products.index', array_filter(['kategori' => $category->slug, 'q' => $searchKeyword ?: null])) }}"
-                                class="block rounded-full px-4 py-2 transition {{ $selectedCategorySlug === $category->slug ? 'bg-[#593822] text-white' : 'text-[#3b2a1e] hover:bg-[#f7ebd5]' }}">
+                                class="block whitespace-nowrap rounded-full px-4 py-2 transition {{ $selectedCategorySlug === $category->slug ? 'bg-[#593822] text-white' : 'bg-[#f7ebd5]/80 text-[#3b2a1e] hover:bg-[#f7ebd5] lg:bg-transparent' }}">
                                 {{ $category->name }}
                             </a>
                         </li>
                     @endforeach
                 </ul>
 
-                <hr class="my-5 border-[#8f6743]/50">
+                <hr class="my-3 border-[#8f6743]/50 lg:my-5">
 
                 <a href="{{ route('products.index', ['k3mart' => 1]) }}"
                     class="block rounded-2xl border bg-white p-4 shadow-xs transition hover:shadow-md {{ $isK3martFilter ? 'border-[#593822] ring-2 ring-[#593822]/25' : 'border-[#efe2ce]' }}">
@@ -46,7 +46,7 @@
             </aside>
 
             {{-- Kolom Kanan: Judul + Pencarian Pill + Grid Produk --}}
-            <div class="lg:col-span-9">
+            <div class="min-w-0 lg:col-span-9">
                 <div class="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-center">
                     <h1 class="font-serif text-2xl font-bold text-[#2f2118] sm:text-3xl">Temukan Rasa Yang Kamu suka !</h1>
 
@@ -128,7 +128,7 @@
                                                 Kelola
                                             </a>
                                         @elseif($product->is_available)
-                                            <form method="POST" action="{{ route('cart.items.store') }}">
+                                            <form method="POST" action="{{ route('cart.items.store') }}" data-ajax-cart-form data-open-drawer-on-add="1">
                                                 @csrf
                                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                                 <input type="hidden" name="product_variant_id" value="{{ $product->variants->first()?->id }}">

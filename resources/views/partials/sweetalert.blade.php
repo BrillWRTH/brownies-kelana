@@ -40,6 +40,8 @@
 @endphp
 
 @if($swalType)
+    <div id="kelana-ajax-toast" class="hidden"
+        data-toast="{{ json_encode(['icon' => $swalType, 'title' => $swalTitle, 'html' => $swalHtml, 'timer' => $swalTimer]) }}"></div>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             function triggerKelanaToast() {

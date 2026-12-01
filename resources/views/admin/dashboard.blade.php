@@ -22,7 +22,7 @@
                         </svg>
                     </button>
                     <input type="text" name="q" value="{{ $searchKeyword }}" placeholder="Cari pesanan atau produk..."
-                        class="w-48 rounded-xl border border-[#efe2ce] bg-white py-2 pl-9 pr-3 text-xs text-[#2f2118] placeholder-[#9e8a79] focus:border-[#593822] focus:outline-none sm:w-56">
+                        class="h-[42px] w-48 rounded-xl border border-[#efe2ce] bg-white py-2 pl-9 pr-3 text-xs text-[#2f2118] placeholder-[#9e8a79] focus:border-[#593822] focus:outline-none sm:w-56">
                 </form>
 
                 <a href="{{ route('admin.orders.export') }}" class="btn-kelana-outline rounded-xl px-4 py-2 text-xs">
@@ -101,20 +101,63 @@
 
         <div class="grid gap-6 xl:grid-cols-12">
             {{-- Kolom Kiri: Tabel Pesanan Terbaru --}}
-            <div class="xl:col-span-8">
-                <div class="rounded-2xl border border-[#efe2ce] bg-white p-6 shadow-xs">
+            <div class="min-w-0 xl:col-span-8">
+                <div class="rounded-2xl border border-[#efe2ce] bg-white p-4 shadow-xs sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="font-serif text-2xl font-bold text-[#593822]">Pesanan Terbaru</h2>
+                            <h2 class="font-serif text-xl font-bold text-[#593822] sm:text-2xl">Pesanan Terbaru</h2>
                             <p class="text-xs text-[#796b62]">5 transaksi terbaru yang perlu diawasi dari website maupun WhatsApp manual.</p>
                         </div>
                         <a href="{{ route('admin.orders.index') }}"
-                            class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3] px-3.5 py-2 text-xs font-bold text-[#593822] hover:bg-[#f7ebd5]">
+                            class="shrink-0 rounded-xl border border-[#efe2ce] bg-[#fcf3e3] px-3.5 py-2 text-xs font-bold text-[#593822] hover:bg-[#f7ebd5]">
                             Kelola Semua &rarr;
                         </a>
                     </div>
 
-                    <div class="mt-5 overflow-x-auto">
+                    {{-- Kartu Mobile (< sm) agar semua info transaksi terbaca rapi tanpa memotong kolom --}}
+                    <div class="mt-4 space-y-2.5 sm:hidden">
+                        @forelse($latestOrders as $order)
+                            @php
+                                $statusColor = match($order->order_status) {
+                                    'sampai_tujuan', 'sudah_diambil' => 'bg-emerald-50 text-emerald-800',
+                                    'menunggu_pembayaran' => 'bg-amber-50 text-amber-800',
+                                    'diproses', 'dikemas' => 'bg-[#f7ebd5] text-[#593822]',
+                                    'dalam_pengiriman', 'siap_diambil' => 'bg-violet-50 text-violet-800',
+                                    default => 'bg-red-50 text-red-800',
+                                };
+                            @endphp
+                            <div class="rounded-xl border border-[#efe2ce] bg-[#fdfbf6] p-3.5 text-xs">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <a href="{{ route('admin.orders.show', $order) }}" class="font-bold text-[#593822] hover:underline">
+                                            {{ $order->order_number }}
+                                        </a>
+                                        <span class="ml-1.5 text-[10px] text-[#8f7968]">{{ $order->source === 'whatsapp' ? 'WhatsApp' : 'Website' }}</span>
+                                        <p class="mt-0.5 font-bold text-[#2f2118]">{{ $order->customer_name }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-bold text-[#2f2118]">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</p>
+                                        <p class="text-[10px] text-[#796b62]">{{ $order->scheduled_date?->locale('id')->isoFormat('D MMM') }}</p>
+                                    </div>
+                                </div>
+                                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#efe2ce] pt-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ $statusColor }}">{{ $order->orderStatusLabel() }}</span>
+                                        <span class="text-[10px] font-semibold {{ $order->payment_status === 'lunas' ? 'text-emerald-700' : 'text-amber-700' }}">{{ $order->paymentStatusLabel() }}</span>
+                                    </div>
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="text-xs font-bold text-[#593822] hover:underline">
+                                        Kelola &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="rounded-xl bg-[#fdfbf6] p-5 text-center text-xs text-[#796b62]">
+                                Tidak ada pesanan yang cocok dengan pencarian Anda.
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <div class="mt-5 hidden overflow-x-auto sm:block">
                         <table class="min-w-full divide-y divide-[#efe2ce] text-left text-xs">
                             <thead class="text-[11px] font-semibold text-[#8f6743]">
                                 <tr>
@@ -184,7 +227,7 @@
                         </table>
                     </div>
 
-                    <div class="mt-4 flex items-center justify-between border-t border-[#efe2ce] pt-4 text-xs">
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#efe2ce] pt-4 text-xs">
                         <span class="text-[#796b62]">Menampilkan {{ $latestOrders->count() }} dari {{ $totalOrders }} pesanan</span>
                         <a href="{{ route('admin.orders.index') }}" class="rounded-xl bg-[#f7ebd5] px-4 py-2 font-bold text-[#593822] hover:bg-[#e8decb]">
                             Lihat Semua &rarr;
@@ -194,8 +237,8 @@
             </div>
 
             {{-- Kolom Kanan: Operasional Hari Ini (Menunggu Pembayaran, Inbox, Jadwal Produksi) --}}
-            <div class="xl:col-span-4">
-                <div class="rounded-2xl border border-[#efe2ce] bg-white p-6 shadow-xs">
+            <div class="min-w-0 xl:col-span-4">
+                <div class="rounded-2xl border border-[#efe2ce] bg-white p-4 shadow-xs sm:p-6">
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="font-serif text-xl font-bold text-[#593822]">Operasional Hari Ini</h2>

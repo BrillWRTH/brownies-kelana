@@ -14,7 +14,27 @@
                 <strong>Penting:</strong> Semua produk dibuat dalam lingkungan dapur yang sama. Pelanggan dengan alergi berat terhadap susu, telur, gluten, kacang, atau makanan laut disarankan berkonsultasi terlebih dahulu via WhatsApp CS sebelum melakukan pemesanan.
             </div>
 
-            <div class="mt-8 overflow-hidden rounded-2xl border border-[#e3d5c3]">
+            {{-- Kartu Mobile (< sm) agar informasi alergen mudah dibaca tanpa scroll horizontal --}}
+            <div class="mt-6 space-y-3 sm:hidden">
+                @foreach($products as $product)
+                    <div class="rounded-2xl border border-[#e3d5c3] bg-[#fdfbf6] p-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <a href="{{ route('products.show', $product->slug) }}" class="text-sm font-bold text-[#28211c] hover:text-[#52311a] hover:underline">
+                                {{ $product->name }}
+                            </a>
+                            <span class="shrink-0 rounded-full bg-[#f9eddd] px-2.5 py-0.5 text-[10px] font-bold text-[#52311a]">
+                                {{ $product->category?->name ?? '-' }}
+                            </span>
+                        </div>
+                        <p class="mt-2 text-xs leading-relaxed text-[#5e524a]">
+                            <span class="font-semibold text-[#796b62]">Alergen:</span> {{ $product->allergen_info ?: 'Telur, susu, tepung gandum (gluten)' }}
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Tabel Desktop & Tablet (>= sm) --}}
+            <div class="mt-8 hidden overflow-x-auto rounded-2xl border border-[#e3d5c3] sm:block">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-[#f9eddd] text-[#52311a] uppercase">
                         <tr>

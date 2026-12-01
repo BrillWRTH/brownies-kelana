@@ -67,7 +67,7 @@
                     @endif
                 </div>
 
-                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 space-y-5" id="product-order-form">
+                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 space-y-5" id="product-order-form" data-ajax-cart-form data-open-drawer-on-add="1">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -108,15 +108,15 @@
 
                     {{-- Action Pill Bar Horizontal ala UI/UX: Qty (- 1 +) + Harga + Tombol --}}
                     @if($product->is_available)
-                        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#8f6743] bg-white px-4 py-3.5 shadow-xs">
-                            <div class="flex items-center gap-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3.5 rounded-xl border border-[#8f6743] bg-white p-3.5 shadow-xs sm:gap-4 sm:px-4">
+                            <div class="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
                                 <div class="inline-flex items-center gap-2.5">
                                     <button type="button" id="qty-minus" aria-label="Kurangi jumlah"
-                                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#8f6743] text-sm font-bold text-[#593822] transition hover:bg-[#f7ebd5]">&minus;</button>
+                                        class="flex h-8 w-8 items-center justify-center rounded-full border border-[#8f6743] text-sm font-bold text-[#593822] transition hover:bg-[#f7ebd5] sm:h-7 sm:w-7">&minus;</button>
                                     <input id="qty-input" name="quantity" type="number" min="1" max="50" value="1"
                                         class="w-10 border-0 bg-transparent text-center text-sm font-bold text-[#2f2118] focus:outline-none">
                                     <button type="button" id="qty-plus" aria-label="Tambah jumlah"
-                                        class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a67251] text-sm font-bold text-white transition hover:bg-[#593822]">+</button>
+                                        class="flex h-8 w-8 items-center justify-center rounded-full bg-[#a67251] text-sm font-bold text-white transition hover:bg-[#593822] sm:h-7 sm:w-7">+</button>
                                 </div>
 
                                 <span id="live-total-price" class="text-base font-bold text-[#2f2118]">
@@ -124,13 +124,13 @@
                                 </span>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:items-center">
                                 <button type="submit" name="buy_now" value="0"
-                                    class="rounded-md bg-[#593822] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#492d1a]">
+                                    class="btn-kelana-primary w-full text-xs sm:w-auto sm:min-w-[130px]">
                                     + Keranjang
                                 </button>
                                 <button type="submit" name="buy_now" value="1"
-                                    class="rounded-md bg-[#a67251] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8f5e40]">
+                                    class="btn-kelana-caramel w-full text-xs sm:w-auto sm:min-w-[130px]">
                                     Beli Sekarang
                                 </button>
                             </div>

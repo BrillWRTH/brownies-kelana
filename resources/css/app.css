@@ -29,6 +29,7 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        overflow-x: clip;
     }
 
     body {
@@ -39,6 +40,7 @@
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
     }
 
     h1, h2, h3, h4, h5, h6 {
@@ -62,35 +64,39 @@
 
 /* Gaya tombol, kartu, dan input khas UI/UX Brownies Kelana (Ukuran Tombol Terstandarisasi) */
 .btn-kelana-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#593822] text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#492d1a] focus:outline-none focus:ring-2 focus:ring-[#a4804f]/50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#593822] text-center text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#492d1a] focus:outline-none focus:ring-2 focus:ring-[#a4804f]/50 disabled:cursor-not-allowed disabled:opacity-50;
     min-height: 42px;
-    height: 42px;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding: 0.55rem 1.15rem;
 }
 
 .btn-kelana-caramel {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#a67251] text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#8f5e40] focus:outline-none focus:ring-2 focus:ring-[#a67251]/50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#a67251] text-center text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#8f5e40] focus:outline-none focus:ring-2 focus:ring-[#a67251]/50 disabled:cursor-not-allowed disabled:opacity-50;
     min-height: 42px;
-    height: 42px;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding: 0.55rem 1.15rem;
 }
 
 .btn-kelana-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#8f6743] bg-white text-xs sm:text-sm font-bold text-[#593822] transition hover:bg-[#f7ebd5] focus:outline-none focus:ring-2 focus:ring-[#a4804f]/40;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#8f6743] bg-white text-center text-xs sm:text-sm font-bold text-[#593822] transition hover:bg-[#f7ebd5] focus:outline-none focus:ring-2 focus:ring-[#a4804f]/40 disabled:cursor-not-allowed disabled:opacity-50;
     min-height: 42px;
-    height: 42px;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding: 0.55rem 1.15rem;
+}
+
+.btn-kelana-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 text-center text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-400/50 disabled:cursor-not-allowed disabled:opacity-50;
+    min-height: 42px;
+    padding: 0.55rem 1.15rem;
+}
+
+.btn-kelana-success {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 text-center text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-50;
+    min-height: 42px;
+    padding: 0.55rem 1.15rem;
 }
 
 .btn-kelana-sm {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg text-center text-xs font-bold transition;
     min-height: 32px;
-    height: 32px;
-    padding-left: 0.875rem;
-    padding-right: 0.875rem;
+    padding: 0.35rem 0.875rem;
 }
 
 .kelana-input {
@@ -132,6 +138,7 @@
     background: #ffffff !important;
     border-radius: 1rem !important;
     padding: 0.85rem 1.15rem !important;
+    max-width: calc(100vw - 1.5rem) !important;
     box-shadow: 0 10px 25px -5px rgba(40, 33, 28, 0.18), 0 8px 10px -6px rgba(40, 33, 28, 0.12) !important;
     border: 1px solid #e8decb !important;
 }

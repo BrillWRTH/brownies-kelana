@@ -183,6 +183,7 @@ class AuthController extends Controller
             if ($existingItem) {
                 $existingItem->update([
                     'quantity' => min(50, $existingItem->quantity + $guestItem->quantity),
+                    'is_selected' => $existingItem->is_selected || $guestItem->is_selected,
                 ]);
                 $guestItem->delete();
             } else {

@@ -37,11 +37,11 @@
                 </p>
             @endif
 
-            <div class="flex flex-wrap gap-2.5 pt-2">
+            <div class="flex flex-wrap gap-3 pt-2">
                 @if($review->moderation_status !== 'disetujui')
                     <form method="POST" action="{{ route('admin.reviews.approve', $review) }}">
                         @csrf
-                        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                        <button type="submit" class="btn-kelana-success text-xs">
                             Setujui Tampil di Publik
                         </button>
                     </form>
@@ -50,7 +50,7 @@
                 @if($review->moderation_status === 'disetujui')
                     <form method="POST" action="{{ route('admin.reviews.toggle-home', $review) }}">
                         @csrf
-                        <button type="submit" class="btn-kelana-outline px-4 py-2 text-xs">
+                        <button type="submit" class="btn-kelana-outline text-xs">
                             {{ $review->is_featured_home ? 'Lepas dari Halaman Home' : 'Tampilkan di Halaman Home' }}
                         </button>
                     </form>
@@ -70,7 +70,7 @@
                             placeholder="Terima kasih Kak atas ulasannya! Senang sekali cocok di selera keluarga."
                             class="kelana-input text-xs">{{ old('admin_reply', $review->admin_reply) }}</textarea>
                     </div>
-                    <button type="submit" class="btn-kelana-primary px-4 py-2 text-xs">
+                    <button type="submit" class="btn-kelana-primary text-xs">
                         Simpan &amp; Kirim Notifikasi Balasan
                     </button>
                 </form>
@@ -87,7 +87,7 @@
                         <input id="hide_reason" name="hide_reason" type="text" required value="{{ old('hide_reason', $review->hide_reason) }}"
                             placeholder="Contoh: Mengandung kata tidak pantas / spam" class="kelana-input text-xs">
                     </div>
-                    <button type="submit" class="rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800">
+                    <button type="submit" class="btn-kelana-danger text-xs">
                         Sembunyikan Ulasan
                     </button>
                 </form>

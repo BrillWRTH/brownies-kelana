@@ -83,29 +83,34 @@
         {{-- Konten Utama Panel Admin --}}
         <div class="flex min-w-0 flex-1 flex-col">
             {{-- Topbar Ringkas --}}
-            <header class="no-print flex items-center justify-between border-b border-[#efe2ce] bg-[#fcf3e3]/90 px-4 py-3 sm:px-8 lg:py-4">
-                <div class="flex items-center gap-3">
-                    <span class="font-serif text-base font-bold text-[#593822] lg:hidden">Brownies Kelana</span>
+            <header class="no-print flex items-center justify-between gap-2 border-b border-[#efe2ce] bg-[#fcf3e3]/90 px-3 py-3 sm:px-8 lg:py-4">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="truncate font-serif text-sm font-bold text-[#593822] sm:text-base lg:hidden">Brownies Kelana</span>
                     <span class="hidden text-[11px] font-semibold tracking-wide text-[#8f6743] uppercase lg:inline">@yield('kicker', 'ADMIN PANEL')</span>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                     <a href="{{ route('admin.notifications.index') }}" class="relative rounded-full border border-[#d9c8b4] bg-white p-2 text-[#593822] transition hover:bg-[#f7ebd5]">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
-                        @if($adminUnread > 0)
-                            <span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">{{ $adminUnread }}</span>
-                        @endif
+                        <span data-admin-notif-badge class="{{ $adminUnread > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">{{ $adminUnread }}</span>
                     </a>
-                    <div class="text-right">
+                    <div class="hidden text-right sm:block">
                         <p class="text-xs font-bold text-[#2f2118]">{{ auth()->user()->name }}</p>
                         <p class="text-[10px] text-[#796b62]">Admin UMKM Kelana</p>
                     </div>
+                    <button type="button" data-open-modal="admin-logout-modal"
+                        class="inline-flex h-8 items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 text-[11px] font-bold text-red-700 transition hover:bg-red-50 lg:hidden">
+                        <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
                 </div>
             </header>
 
             {{-- Menu Mobile Horizontal Admin --}}
-            <nav class="no-print flex gap-2 overflow-x-auto border-b border-[#efe2ce] bg-[#f7ebd5] px-4 py-2 text-xs font-semibold lg:hidden">
+            <nav class="no-print flex gap-2 overflow-x-auto border-b border-[#efe2ce] bg-[#f7ebd5] px-3 py-2 text-xs font-semibold no-scrollbar sm:px-4 lg:hidden">
                 <a href="{{ route('admin.dashboard') }}" class="shrink-0 rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.dashboard') ? 'bg-[#593822] text-white' : 'bg-white text-[#593822]' }}">Dashboard</a>
                 <a href="{{ route('admin.orders.index') }}" class="shrink-0 rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.orders.*') && !request()->routeIs('admin.orders.recap') ? 'bg-[#593822] text-white' : 'bg-white text-[#593822]' }}">Pesanan</a>
                 <a href="{{ route('admin.orders.recap') }}" class="shrink-0 rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.orders.recap') ? 'bg-[#593822] text-white' : 'bg-white text-[#593822]' }}">Rekap</a>
@@ -127,16 +132,16 @@
 
     {{-- Modal Konfirmasi Logout Admin --}}
     <div id="admin-logout-modal" class="no-print hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
-        <div class="w-full max-w-md rounded-2xl border border-[#8f6743] bg-[#fcf3e3] p-6 shadow-2xl">
+        <div class="w-full max-w-md rounded-2xl border border-[#8f6743] bg-[#fcf3e3] p-6 text-center shadow-2xl">
             <h3 class="font-serif text-lg font-bold text-[#593822]">Logout dari Panel Admin?</h3>
-            <p class="mt-1 text-xs text-[#5e4d3e]">
+            <p class="mt-1.5 text-xs leading-relaxed text-[#5e4d3e]">
                 Sesi admin Anda ({{ auth()->user()->email }}) akan diakhiri. Anda perlu login kembali untuk mengelola pesanan.
             </p>
-            <div class="mt-5 flex justify-end gap-3">
-                <button type="button" data-close-modal="admin-logout-modal" class="btn-kelana-outline text-xs">Tetap di Panel</button>
+            <div class="mt-5 flex items-center justify-center gap-3">
+                <button type="button" data-close-modal="admin-logout-modal" class="btn-kelana-outline min-w-[140px] text-xs">Tetap di Panel</button>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
-                    <button type="submit" class="rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800">Logout Admin</button>
+                    <button type="submit" class="btn-kelana-danger min-w-[140px] text-xs">Logout Admin</button>
                 </form>
             </div>
         </div>

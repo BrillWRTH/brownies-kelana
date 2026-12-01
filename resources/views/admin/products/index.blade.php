@@ -25,12 +25,12 @@
             class="grid gap-3 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:grid-cols-4">
             <div>
                 <label class="kelana-label">Cari Nama / Kode Produk</label>
-                <input type="text" name="q" value="{{ $searchKeyword }}" placeholder="PRD-001 atau Brownies..." class="kelana-input py-2 text-xs">
+                <input type="text" name="q" value="{{ $searchKeyword }}" placeholder="PRD-001 atau Brownies..." class="kelana-input h-[42px] py-2 text-xs">
             </div>
 
             <div>
                 <label class="kelana-label">Kategori</label>
-                <select name="category_id" class="kelana-input py-2 text-xs">
+                <select name="category_id" class="kelana-input h-[42px] py-2 text-xs">
                     <option value="">Semua Kategori</option>
                     @foreach($categories as $category)
                         <option value="{{ $category->id }}" @selected((string) $categoryId === (string) $category->id)>{{ $category->name }}</option>
@@ -40,7 +40,7 @@
 
             <div>
                 <label class="kelana-label">Status Katalog</label>
-                <select name="status" class="kelana-input py-2 text-xs">
+                <select name="status" class="kelana-input h-[42px] py-2 text-xs">
                     <option value="">Semua Status</option>
                     <option value="tersedia" @selected($statusFilter === 'tersedia')>Tersedia &amp; Aktif</option>
                     <option value="habis" @selected($statusFilter === 'habis')>Stok Habis</option>
@@ -50,9 +50,9 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="btn-kelana-primary flex-1 py-2 text-xs">Terapkan Filter</button>
+                <button type="submit" class="btn-kelana-primary flex-1 text-xs">Terapkan Filter</button>
                 @if($searchKeyword || $categoryId || $statusFilter)
-                    <a href="{{ route('admin.products.index') }}" class="btn-kelana-outline px-3 py-2 text-xs">Reset</a>
+                    <a href="{{ route('admin.products.index') }}" class="btn-kelana-outline px-3 text-xs">Reset</a>
                 @endif
             </div>
         </form>
@@ -106,38 +106,40 @@
                                     <p class="mt-0.5 text-[11px] text-[#796b62]">{{ $product->variants->count() }} varian</p>
                                 </td>
                                 <td class="px-4 py-3.5 align-top">
-                                    <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}">
+                                    <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}" data-ajax-product-toggle>
                                         @csrf
                                         <input type="hidden" name="field" value="is_available">
                                         <button type="submit"
-                                            class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $product->is_available ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-red-50 text-red-800 hover:bg-red-100' }}">
+                                            class="rounded-full px-2.5 py-1 text-[10px] font-bold transition {{ $product->is_available ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-red-50 text-red-800 hover:bg-red-100' }}">
                                             {{ $product->is_available ? 'Tersedia' : 'Stok Habis' }}
                                         </button>
                                     </form>
                                 </td>
                                 <td class="px-4 py-3.5 align-top">
-                                    <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}">
+                                    <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}" data-ajax-product-toggle>
                                         @csrf
                                         <input type="hidden" name="field" value="is_active">
                                         <button type="submit"
-                                            class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $product->is_active ? 'bg-blue-50 text-blue-800 hover:bg-blue-100' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                                            class="rounded-full px-2.5 py-1 text-[10px] font-bold transition {{ $product->is_active ? 'bg-blue-50 text-blue-800 hover:bg-blue-100' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
                                             {{ $product->is_active ? 'Tampil di Toko' : 'Disembunyikan' }}
                                         </button>
                                     </form>
                                 </td>
                                 <td class="px-4 py-3.5 text-right align-top whitespace-nowrap">
-                                    <a href="{{ route('admin.products.edit', $product) }}"
-                                        class="inline-flex rounded-lg border border-[#dfd2c0] px-3 py-1 text-[11px] font-bold text-[#52311a] hover:bg-[#f9eddd]">
-                                        Edit
-                                    </a>
-                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="ml-1 inline-block"
-                                        onsubmit="return confirm('Hapus produk {{ $product->name }} dari katalog? Riwayat pesanan lama tetap aman.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="rounded-lg border border-red-200 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('admin.products.edit', $product) }}"
+                                            class="inline-flex h-8 items-center justify-center rounded-lg border border-[#dfd2c0] px-3 text-[11px] font-bold text-[#52311a] hover:bg-[#f9eddd]">
+                                            Edit
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="inline-block"
+                                            data-swal-confirm="Hapus produk {{ $product->name }} dari katalog? Riwayat pesanan lama tetap aman.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex h-8 items-center justify-center rounded-lg border border-red-200 px-3 text-[11px] font-bold text-red-700 hover:bg-red-50">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

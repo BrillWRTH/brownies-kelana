@@ -46,11 +46,11 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.orders.index') }}" class="btn-kelana-outline px-3 py-2 text-xs">&larr; Daftar</a>
-                <a href="{{ route('admin.orders.edit', $order) }}" class="btn-kelana-outline px-3 py-2 text-xs">Edit Detail</a>
-                <a href="{{ route('admin.orders.receipt', $order) }}" class="btn-kelana-outline px-3 py-2 text-xs">Cetak Nota</a>
+                <a href="{{ route('admin.orders.index') }}" class="btn-kelana-outline text-xs">&larr; Daftar</a>
+                <a href="{{ route('admin.orders.edit', $order) }}" class="btn-kelana-outline text-xs">Edit Detail</a>
+                <a href="{{ route('admin.orders.receipt', $order) }}" class="btn-kelana-outline text-xs">Cetak Nota</a>
                 <a href="{{ $customerWhatsappUrl }}" target="_blank" rel="noopener"
-                    class="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                    class="btn-kelana-success text-xs">
                     <span>Chat WhatsApp</span>
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
@@ -63,33 +63,33 @@
             {{-- Kolom Kiri (8 kolom): Navigasi Breadcrumb Kartu, Rincian Item, Penerima & Log --}}
             <div class="space-y-4 lg:col-span-8">
 
-                {{-- Navigasi Breadcrumb Kartu: Menghemat Screen & Menghindari Scroll Panjang --}}
+                {{-- Navigasi Breadcrumb Kartu: Menghemat Screen & Anti Terpotong --}}
                 <nav data-card-breadcrumbs data-default-tab="items"
-                    class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs scrollbar-none">
+                    class="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs">
                     <button type="button" data-card-tab="items"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
-                        <span>Rincian Item &amp; Tagihan</span>
+                        <span>Rincian Item</span>
                     </button>
 
-                    <svg class="h-4 w-4 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
                     <button type="button" data-card-tab="customer"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">2</span>
-                        <span>Data Pemesan &amp; Kirim</span>
+                        <span>Pemesan &amp; Kirim</span>
                     </button>
 
-                    <svg class="h-4 w-4 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
                     <button type="button" data-card-tab="logs"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">3</span>
-                        <span>Riwayat Log Aktivitas</span>
+                        <span>Log Aktivitas</span>
                     </button>
                 </nav>
 
@@ -414,7 +414,7 @@
                             @csrf
                             <button type="submit"
                                 onclick="return confirm('Konfirmasi pembayaran QRIS untuk pesanan {{ $order->order_number }} sebesar Rp {{ number_format($order->total_amount, 0, ',', '.') }} sudah diterima & valid?');"
-                                class="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800">
+                                class="btn-kelana-success w-full text-xs">
                                 &#10003; Verifikasi Pembayaran Berhasil (Lunas &amp; Proses)
                             </button>
                         </form>
@@ -430,7 +430,7 @@
                                         placeholder="Contoh: Nominal tidak sesuai / gambar buram"
                                         class="kelana-input bg-white py-1.5 text-xs">
                                     <button type="submit"
-                                        class="w-full rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-50">
+                                        class="btn-kelana-outline w-full border-red-300 text-xs text-red-700 hover:bg-red-50">
                                         Tolak Bukti Pembayaran
                                     </button>
                                 </form>
@@ -501,7 +501,7 @@
                                     <span>Tandai status pembayaran menjadi Refund</span>
                                 </label>
                             @endif
-                            <button type="submit" class="w-full rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800">
+                            <button type="submit" class="btn-kelana-danger w-full text-xs">
                                 Batalkan Pesanan Ini
                             </button>
                         </form>
@@ -511,10 +511,10 @@
                         <h3 class="text-sm font-semibold text-red-800">Pesanan Ditutup ({{ $order->orderStatusLabel() }})</h3>
                         <p class="mt-1 text-xs text-red-700">Alasan: {{ $order->cancellation_reason ?? '-' }}</p>
                         <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" class="mt-3"
-                            onsubmit="return confirm('Yakin ingin menghapus arsip pesanan {{ $order->order_number }}?');">
+                            data-swal-confirm="Yakin ingin menghapus arsip pesanan {{ $order->order_number }}?">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100">
+                            <button type="submit" class="btn-kelana-outline w-full border-red-300 bg-white text-xs text-red-700 hover:bg-red-100">
                                 Hapus Arsip Pesanan
                             </button>
                         </form>

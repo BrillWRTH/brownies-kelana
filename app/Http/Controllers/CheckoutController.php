@@ -38,7 +38,7 @@ class CheckoutController extends Controller
             return redirect()->route('admin.dashboard')->with('error', 'Akun admin tidak memiliki akses untuk checkout berbelanja.');
         }
 
-        // 1. Ambil keranjang pengguna dan pastikan tidak kosong serta item masih tersedia
+        // 1. Ambil keranjang pengguna dan pastikan ada minimal 1 item terpilih yang masih tersedia
         $cart = Cart::query()
             ->with(['items.product.images', 'items.variant'])
             ->where('user_id', $user->id)
@@ -49,19 +49,23 @@ class CheckoutController extends Controller
                 ->with('error', 'Keranjang belanja kamu masih kosong. Pilih produk terlebih dahulu.');
         }
 
-        foreach ($cart->items as $cartItem) {
-            if (
-                ! $cartItem->product
-                || ! $cartItem->product->is_active
-                || ! $cartItem->product->is_available
-                || ($cartItem->product_variant_id && (! $cartItem->variant || ! $cartItem->variant->is_available))
-            ) {
+        $selectedItems = $cart->selectedItems();
+        if ($selectedItems->isEmpty()) {
+            return redirect()->route('cart.index')
+                ->with('error', 'Pilih minimal 1 produk di keranjang untuk melanjutkan checkout.');
+        }
+
+        foreach ($selectedItems as $cartItem) {
+            if (! $cartItem->isAvailable()) {
                 $productTitle = $cartItem->product?->name ?? 'Salah satu produk';
 
                 return redirect()->route('cart.index')
-                    ->with('error', $productTitle.' di keranjangmu sedang habis atau dinonaktifkan. Perbarui keranjang sebelum checkout.');
+                    ->with('error', $productTitle.' di keranjangmu sedang habis atau dinonaktifkan. Batalkan centang atau hapus produk tersebut sebelum checkout.');
             }
         }
+
+        $selectedSubtotal = $cart->selectedSubtotalAmount();
+        $unselectedCount = max(0, $cart->items->count() - $selectedItems->count());
 
         // 2. Muat pengaturan toko, lokasi pickup aktif, zona ongkir, dan kalender H-1
         $storeSetting = StoreSetting::current();
@@ -96,6 +100,9 @@ class CheckoutController extends Controller
         return view('checkout.index', compact(
             'user',
             'cart',
+            'selectedItems',
+            'selectedSubtotal',
+            'unselectedCount',
             'storeSetting',
             'pickupLocations',
             'shippingZones',
@@ -294,15 +301,20 @@ class CheckoutController extends Controller
 
         $storeSetting = StoreSetting::current();
 
-        // 1. Pastikan keranjang belanja memiliki item
-        $cartExists = Cart::query()
+        // 1. Pastikan keranjang belanja memiliki minimal 1 item yang dipilih untuk checkout
+        $cart = Cart::query()
             ->where('user_id', $user->id)
-            ->whereHas('items')
-            ->exists();
+            ->withCount('items')
+            ->first();
 
-        if (! $cartExists) {
+        if (! $cart || $cart->items_count === 0) {
             return redirect()->route('products.index')
                 ->with('error', 'Keranjang belanja kamu kosong.');
+        }
+
+        if (! $cart->items()->where('is_selected', true)->exists()) {
+            return redirect()->route('cart.index')
+                ->with('error', 'Pilih minimal 1 produk di keranjang untuk melanjutkan checkout.');
         }
 
         // 2. Validasi seluruh input pemesan, penerima/pengambil, jadwal, dan metode pembayaran QRIS
@@ -470,19 +482,28 @@ class CheckoutController extends Controller
                 $quotationSnapshot
             ): Order {
                 $lockedCart = Cart::query()
-                    ->with(['items.product', 'items.variant'])
                     ->where('user_id', $user->id)
                     ->lockForUpdate()
                     ->first();
 
-                if (! $lockedCart || $lockedCart->items->isEmpty()) {
+                if (! $lockedCart) {
                     throw new RuntimeException('CART_EMPTY');
                 }
 
-                // Periksa ulang ketersediaan setiap item & varian secara langsung dari database
+                $selectedCartItems = $lockedCart->items()
+                    ->with(['product', 'variant'])
+                    ->where('is_selected', true)
+                    ->orderBy('id')
+                    ->get();
+
+                if ($selectedCartItems->isEmpty()) {
+                    throw new RuntimeException($lockedCart->items()->exists() ? 'NO_SELECTED_ITEMS' : 'CART_EMPTY');
+                }
+
+                // Periksa ulang ketersediaan setiap item terpilih & variannya secara langsung dari database
                 $subtotal = 0;
                 $itemDetails = [];
-                foreach ($lockedCart->items as $cartItem) {
+                foreach ($selectedCartItems as $cartItem) {
                     $product = $cartItem->product;
                     $variant = $cartItem->variant;
 
@@ -561,7 +582,7 @@ class CheckoutController extends Controller
                     'payment_deadline_at' => $deadline,
                 ]);
 
-                foreach ($lockedCart->items as $cartItem) {
+                foreach ($selectedCartItems as $cartItem) {
                     $unitPrice = $cartItem->unitPrice();
                     OrderItem::create([
                         'order_id' => $createdOrder->id,
@@ -621,8 +642,8 @@ class CheckoutController extends Controller
                     'action_url' => route('admin.orders.show', $createdOrder),
                 ]);
 
-                // 9. Kosongkan keranjang belanja setelah order tersimpan
-                $lockedCart->items()->delete();
+                // 9. Hapus hanya item yang dipilih untuk checkout; produk yang tidak dipilih tetap di keranjang
+                $lockedCart->items()->where('is_selected', true)->delete();
                 $lockedCart->update(['order_note' => null]);
 
                 return $createdOrder;
@@ -633,6 +654,11 @@ class CheckoutController extends Controller
             if ($msg === 'CART_EMPTY') {
                 return redirect()->route('products.index')
                     ->with('error', 'Keranjang belanja kamu kosong.');
+            }
+
+            if ($msg === 'NO_SELECTED_ITEMS') {
+                return redirect()->route('cart.index')
+                    ->with('error', 'Pilih minimal 1 produk di keranjang untuk melanjutkan checkout.');
             }
 
             if (str_starts_with($msg, 'UNAVAILABLE_ITEM:')) {

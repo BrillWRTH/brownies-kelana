@@ -10,7 +10,7 @@
             <div class="flex flex-wrap gap-2 text-xs font-semibold">
                 <a href="{{ route('admin.notifications.index') }}"
                     class="rounded-xl bg-[#52311a] px-4 py-2 text-white">
-                    Inbox Admin @if($unreadCount > 0) ({{ $unreadCount }}) @endif
+                    Inbox Admin <span data-admin-inbox-unread-count>{{ $unreadCount > 0 ? '('.$unreadCount.')' : '' }}</span>
                 </a>
                 <a href="{{ route('admin.notifications.templates') }}"
                     class="rounded-xl bg-[#fdfbf6] px-4 py-2 text-[#52311a] hover:bg-[#f9eddd]">
@@ -26,15 +26,14 @@
                 </a>
             </div>
 
-            @if($unreadCount > 0)
-                <form method="POST" action="{{ route('admin.notifications.read-all') }}"
-                    onsubmit="return confirm('Apakah Anda yakin ingin menandai semua notifikasi sudah dibaca?')">
+            <div data-admin-notif-read-all-wrapper class="{{ $unreadCount > 0 ? '' : 'hidden' }}">
+                <form method="POST" action="{{ route('admin.notifications.read-all') }}" data-ajax-admin-notif-read-all>
                     @csrf
                     <button type="submit" class="btn-kelana-outline px-3.5 py-1.5 text-xs">
                         Tandai Semua Sudah Dibaca
                     </button>
                 </form>
-            @endif
+            </div>
         </div>
 
         {{-- Filter Inbox --}}
@@ -66,11 +65,11 @@
         {{-- Daftar Notifikasi Inbox --}}
         <div class="space-y-3">
             @forelse($notifications as $notif)
-                <div class="flex flex-col gap-3 rounded-2xl border {{ $notif->read_at ? 'border-[#e8dfd3] bg-white' : 'border-[#b18950] bg-[#fdfbf6]' }} p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                <div data-admin-notif-card class="flex flex-col gap-3 rounded-2xl border {{ $notif->read_at ? 'border-[#e8dfd3] bg-white' : 'border-[#b18950] bg-[#fdfbf6]' }} p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-2">
                             @if(!$notif->read_at)
-                                <span class="h-2 w-2 rounded-full bg-red-600"></span>
+                                <span data-admin-notif-dot class="h-2 w-2 rounded-full bg-red-600"></span>
                             @endif
                             <span class="rounded bg-[#f9eddd] px-2 py-0.5 text-[10px] font-bold text-[#52311a] uppercase">
                                 {{ $notif->category }}
@@ -89,13 +88,13 @@
                     <div class="flex shrink-0 items-center gap-2">
                         @if(!$notif->read_at)
                             <a href="{{ route('admin.notifications.index', array_merge(request()->query(), ['read' => $notif->id])) }}"
-                                onclick="return confirm('Tandai notifikasi ini sebagai sudah dibaca?')"
-                                class="btn-kelana-outline px-3 py-1.5 text-[11px]">
+                                data-ajax-admin-read-one
+                                class="inline-flex h-8 items-center justify-center rounded-lg border border-[#8f6743] bg-white px-3 text-[11px] font-bold text-[#593822] transition hover:bg-[#f7ebd5]">
                                 Tandai Dibaca
                             </a>
                         @endif
                         @if($notif->action_url)
-                            <a href="{{ $notif->action_url }}" class="btn-kelana-primary px-3.5 py-1.5 text-[11px]">
+                            <a href="{{ $notif->action_url }}" class="inline-flex h-8 items-center justify-center rounded-lg bg-[#593822] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#492d1a]">
                                 Buka Detail &rarr;
                             </a>
                         @endif

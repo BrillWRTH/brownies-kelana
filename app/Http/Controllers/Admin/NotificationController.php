@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Models\UserNotification;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,7 +18,7 @@ class NotificationController extends Controller
     /**
      * Menampilkan Inbox Notifikasi Operasional Admin dari kejadian sistem & pesanan.
      */
-    public function index(Request $request): View
+    public function index(Request $request): JsonResponse|View
     {
         // 1. Tandai notifikasi tunggal sudah dibaca apabila parameter ?read= dikirim
         if ($request->filled('read')) {
@@ -26,6 +27,19 @@ class NotificationController extends Controller
                 ->find((int) $request->query('read'));
             if ($target && ! $target->read_at) {
                 $target->update(['read_at' => now()]);
+            }
+
+            if ($request->expectsJson()) {
+                $unreadCount = UserNotification::query()
+                    ->where('audience', 'admin')
+                    ->whereNull('read_at')
+                    ->count();
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Notifikasi ditandai sudah dibaca.',
+                    'unread_count' => $unreadCount,
+                ]);
             }
         }
 
@@ -57,12 +71,20 @@ class NotificationController extends Controller
     /**
      * Menandai seluruh notifikasi di Inbox Admin sebagai sudah dibaca.
      */
-    public function markAllRead(): RedirectResponse
+    public function markAllRead(Request $request): JsonResponse|RedirectResponse
     {
         UserNotification::query()
             ->where('audience', 'admin')
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Semua notifikasi Inbox Admin ditandai sudah dibaca.',
+                'unread_count' => 0,
+            ]);
+        }
 
         return back()->with('success', 'Semua notifikasi Inbox Admin ditandai sudah dibaca.');
     }

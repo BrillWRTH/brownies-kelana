@@ -14,10 +14,12 @@
                         <p class="text-xs text-[#6f5a4a]">Semua informasi terbaru mengenai pesanan dan sistem akunmu.</p>
                     </div>
                     @if($notifications->isNotEmpty())
-                        <form method="POST" action="{{ route('notifications.read-all') }}">
-                            @csrf
-                            <button type="submit" class="btn-kelana-outline rounded-full text-xs">Tandai Semua Dibaca</button>
-                        </form>
+                        <div data-notif-read-all-wrapper class="{{ ($sharedCustomerUnreadCount ?? 0) > 0 ? '' : 'hidden' }}">
+                            <form method="POST" action="{{ route('notifications.read-all') }}" data-ajax-notif-read-all>
+                                @csrf
+                                <button type="submit" class="btn-kelana-outline rounded-full text-xs">Tandai Semua Dibaca</button>
+                            </form>
+                        </div>
                     @endif
                 </div>
 
@@ -42,18 +44,18 @@
                         <p class="mt-1 text-xs text-[#6f5a4a]">Informasi terbaru tentang pesanan dan sistem akan tampil di sini.</p>
                     </div>
                 @else
-                    <div class="space-y-3">
+                    <div class="space-y-3" data-notif-list>
                         @foreach($notifications as $notif)
-                            <form method="POST" action="{{ route('notifications.read', $notif) }}">
+                            <form method="POST" action="{{ route('notifications.read', $notif) }}" data-ajax-notif-read data-notif-id="{{ $notif->id }}">
                                 @csrf
-                                <button type="submit"
+                                <button type="submit" data-notif-card
                                     class="w-full rounded-2xl border p-4 text-left transition {{ $notif->read_at ? 'border-[#8f6743]/40 bg-white hover:bg-[#fcf3e3]/60' : 'border-[#8f6743] bg-[#f7ebd5] hover:bg-[#efe2ce]' }}">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex items-center gap-2">
                                             <span class="rounded-full bg-[#593822] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase">{{ $notif->category }}</span>
                                             <h3 class="text-sm font-semibold text-[#2f2118]">{{ $notif->title }}</h3>
                                             @if(! $notif->read_at)
-                                                <span class="h-2 w-2 rounded-full bg-red-600"></span>
+                                                <span data-notif-unread-dot class="h-2 w-2 rounded-full bg-red-600"></span>
                                             @endif
                                         </div>
                                         <span class="text-[11px] text-[#6f5a4a]">{{ $notif->created_at->locale('id')->isoFormat('D MMM YYYY · HH:mm') }} WIB</span>

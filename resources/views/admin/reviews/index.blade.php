@@ -4,7 +4,7 @@
 @section('kicker', 'MODERASI & BALASAN ULASAN')
 
 @section('content')
-    <div class="space-y-5">
+    <div id="admin-reviews-container" data-seamless-container="admin-reviews" class="space-y-5">
         <div class="rounded-2xl border border-[#e8dfd3] bg-white p-5 shadow-xs">
             <h1 class="font-serif text-xl font-bold text-[#28211c]">Moderasi Ulasan Pelanggan</h1>
             <p class="mt-1 text-xs text-[#796b62]">
@@ -116,30 +116,30 @@
                     {{-- Aksi Cepat Moderasi --}}
                     <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[#efe7dc] pt-3">
                         @if($review->moderation_status !== 'disetujui')
-                            <form method="POST" action="{{ route('admin.reviews.approve', $review) }}">
+                            <form method="POST" action="{{ route('admin.reviews.approve', $review) }}" data-seamless-form="admin-reviews">
                                 @csrf
-                                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800">
+                                <button type="submit" class="inline-flex h-8 items-center justify-center rounded-lg bg-emerald-700 px-3 text-[11px] font-bold text-white hover:bg-emerald-800">
                                     Setujui Ulasan
                                 </button>
                             </form>
                         @endif
 
                         @if($review->moderation_status === 'disetujui')
-                            <form method="POST" action="{{ route('admin.reviews.toggle-home', $review) }}">
+                            <form method="POST" action="{{ route('admin.reviews.toggle-home', $review) }}" data-seamless-form="admin-reviews">
                                 @csrf
                                 <button type="submit"
-                                    class="rounded-lg border px-3 py-1.5 text-[11px] font-bold {{ $review->is_featured_home ? 'border-[#52311a] bg-[#52311a] text-white' : 'border-[#d6c5b3] bg-white text-[#52311a] hover:bg-[#f9eddd]' }}">
+                                    class="inline-flex h-8 items-center justify-center rounded-lg border px-3 text-[11px] font-bold {{ $review->is_featured_home ? 'border-[#52311a] bg-[#52311a] text-white' : 'border-[#d6c5b3] bg-white text-[#52311a] hover:bg-[#f9eddd]' }}">
                                     {{ $review->is_featured_home ? 'Lepas dari Home' : 'Tampilkan di Home' }}
                                 </button>
                             </form>
                         @endif
 
                         @if($review->moderation_status !== 'disembunyikan')
-                            <form method="POST" action="{{ route('admin.reviews.hide', $review) }}" class="flex items-center gap-1.5">
+                            <form method="POST" action="{{ route('admin.reviews.hide', $review) }}" data-seamless-form="admin-reviews" class="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
                                 @csrf
                                 <input type="text" name="hide_reason" required placeholder="Alasan sembunyikan..."
-                                    class="kelana-input w-48 py-1 text-[11px]">
-                                <button type="submit" class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-bold text-red-700 hover:bg-red-100">
+                                    class="kelana-input h-8 min-w-0 flex-1 py-1 text-[11px] sm:w-48 sm:flex-none">
+                                <button type="submit" class="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-100">
                                     Sembunyikan
                                 </button>
                             </form>

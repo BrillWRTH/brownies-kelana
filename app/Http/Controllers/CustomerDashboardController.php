@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\StoreSetting;
 use App\Models\UserNotification;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -110,7 +111,7 @@ class CustomerDashboardController extends Controller
     /**
      * Menandai seluruh notifikasi pelanggan sebagai sudah dibaca.
      */
-    public function markAllNotificationsRead(): RedirectResponse
+    public function markAllNotificationsRead(Request $request): JsonResponse|RedirectResponse
     {
         UserNotification::query()
             ->where('audience', 'customer')
@@ -118,13 +119,21 @@ class CustomerDashboardController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Semua notifikasi ditandai sudah dibaca.',
+                'unread_count' => 0,
+            ]);
+        }
+
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
     /**
      * Menandai satu notifikasi sebagai sudah dibaca lalu mengarahkan ke tautan terkait.
      */
-    public function markNotificationRead(UserNotification $notification): RedirectResponse
+    public function markNotificationRead(Request $request, UserNotification $notification): JsonResponse|RedirectResponse
     {
         if ($notification->user_id !== Auth::id() || $notification->audience !== 'customer') {
             abort(403);
@@ -132,6 +141,20 @@ class CustomerDashboardController extends Controller
 
         if (! $notification->read_at) {
             $notification->update(['read_at' => now()]);
+        }
+
+        if ($request->expectsJson()) {
+            $unreadCount = UserNotification::query()
+                ->where('audience', 'customer')
+                ->where('user_id', Auth::id())
+                ->whereNull('read_at')
+                ->count();
+
+            return response()->json([
+                'success' => true,
+                'unread_count' => $unreadCount,
+                'redirect_url' => $notification->action_url ?: null,
+            ]);
         }
 
         if ($notification->action_url) {

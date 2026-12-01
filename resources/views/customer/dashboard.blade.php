@@ -12,8 +12,8 @@
 
             <div class="min-w-0 flex-1 space-y-6">
                 {{-- Banner Sapaan Pelanggan Emas Karamel Persis Figma --}}
-                <div class="relative overflow-hidden rounded-2xl bg-[#a4804f] px-6 py-6 text-white shadow-xs sm:px-8">
-                    <div class="relative z-10 max-w-md">
+                <div class="relative overflow-hidden rounded-2xl bg-[#a4804f] px-5 py-5 text-white shadow-xs sm:px-8 sm:py-6">
+                    <div class="relative z-10 max-w-md pr-16 sm:pr-0">
                         <h1 class="font-serif text-3xl font-bold sm:text-4xl">
                             Halo, {{ explode(' ', $user->name)[0] }}
                         </h1>
@@ -27,7 +27,7 @@
                         @endif
                     </div>
                     <img src="{{ asset('images/kelana/brownie-fork.png') }}" alt="Brownies Kelana"
-                        class="pointer-events-none absolute bottom-0 right-8 sm:right-16 md:right-24 lg:right-28 h-32 sm:h-36 md:h-40 w-auto object-contain object-bottom drop-shadow-md">
+                        class="pointer-events-none absolute bottom-0 right-3 h-24 w-auto object-contain object-bottom drop-shadow-md sm:right-16 sm:h-36 md:right-24 md:h-40 lg:right-28">
                 </div>
 
                 {{-- Kartu Khusus: Cek Status Pembayaran (Point 2 & 1) --}}
@@ -178,8 +178,26 @@
                             </div>
                         </div>
 
-                        {{-- Track 5 Langkah dengan Ikon Lingkaran --}}
-                        <div class="relative mt-6 grid grid-cols-5 gap-2 text-center">
+                        {{-- Track 5 Langkah Mobile Vertikal (< sm) --}}
+                        <div class="mt-5 space-y-3 sm:hidden">
+                            @foreach($stepLabels as $idx => $label)
+                                @php $reached = $idx <= $currentIdx; @endphp
+                                <div class="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 {{ $reached ? 'border-[#593822]/30 bg-[#fcf3e3]' : 'border-[#efe2ce] bg-[#faf7f2]' }}">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $reached ? 'bg-[#593822] text-white' : 'bg-[#d8d3cc] text-white' }}">
+                                            <span class="text-[11px] font-bold">{{ $idx + 1 }}</span>
+                                        </div>
+                                        <p class="text-xs font-bold {{ $reached ? 'text-[#593822]' : 'text-[#796b62]' }}">{{ $label }}</p>
+                                    </div>
+                                    <span class="shrink-0 text-[10px] font-semibold {{ $reached ? 'text-[#593822]' : 'text-[#9e8a79]' }}">
+                                        {{ $reached ? 'Tercapai' : 'Menunggu' }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        {{-- Track 5 Langkah Horizontal Tablet & Desktop (>= sm) --}}
+                        <div class="relative mt-6 hidden grid-cols-5 gap-2 text-center sm:grid">
                             @foreach($stepLabels as $idx => $label)
                                 @php $reached = $idx <= $currentIdx; @endphp
                                 <div class="relative flex flex-col items-center">
@@ -310,8 +328,8 @@
                                         </div>
                                     </div>
 
-                                    <div class="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
-                                        <div class="flex flex-col items-start gap-1 sm:items-center">
+                                    <div class="flex flex-wrap items-center justify-between gap-3 sm:justify-end sm:gap-4">
+                                        <div class="flex flex-row flex-wrap items-center gap-1.5 sm:flex-col sm:items-center sm:gap-1">
                                             <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold
                                                 {{ in_array($order->order_status, ['dibatalkan', 'kedaluwarsa'], true) ? 'bg-red-100 text-red-700' : 'bg-[#e8decb] text-[#593822]' }}">
                                                 {{ $order->orderStatusLabel() }}
@@ -326,14 +344,14 @@
                                             {{ $order->scheduled_date?->locale('id')->isoFormat('D MMMM YYYY') }}
                                         </span>
 
-                                        <div class="flex flex-col gap-1.5">
+                                        <div class="flex w-full gap-2 sm:w-auto sm:flex-col sm:gap-1.5">
                                             <a href="{{ route('orders.show', $order->order_number) }}"
-                                                class="rounded-lg border border-[#8f6743] bg-white px-4 py-1 text-center text-[11px] font-bold text-[#593822] hover:bg-[#f7ebd5]">
+                                                class="flex-1 rounded-lg border border-[#8f6743] bg-white px-4 py-1.5 text-center text-[11px] font-bold text-[#593822] hover:bg-[#f7ebd5] sm:flex-none sm:py-1">
                                                 Detail
                                             </a>
                                             @if(in_array($order->payment_status, ['belum_dibayar', 'menunggu_verifikasi'], true))
                                                 <a href="{{ route('payments.show', $order) }}"
-                                                    class="rounded-lg bg-[#593822] px-4 py-1 text-center text-[11px] font-bold text-white hover:bg-[#492d1a]">
+                                                    class="flex-1 rounded-lg bg-[#593822] px-4 py-1.5 text-center text-[11px] font-bold text-white hover:bg-[#492d1a] sm:flex-none sm:py-1">
                                                     {{ $order->payment_status === 'menunggu_verifikasi' ? 'Cek Bukti Bayar' : 'Bayar QRIS' }}
                                                 </a>
                                             @endif

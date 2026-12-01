@@ -85,21 +85,21 @@
                     </div>
                 @endif
 
-                {{-- Navigasi Breadcrumb Langkah Pembayaran: Menghemat Screen & Tidak Perlu Scroll Jauh --}}
+                {{-- Navigasi Breadcrumb Langkah Pembayaran: Menghemat Screen & Anti Terpotong --}}
                 <nav data-card-breadcrumbs data-default-tab="{{ $isWaitingVerification || $payment?->proof_path ? 'proof' : 'qris' }}"
-                    class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs scrollbar-none">
+                    class="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs">
                     <button type="button" data-card-tab="qris"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
                         <span>Scan QRIS</span>
                     </button>
 
-                    <svg class="h-4 w-4 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
                     <button type="button" data-card-tab="proof"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">2</span>
                         <span>Lampirkan Bukti</span>
                         @if($payment?->proof_path)
@@ -107,12 +107,12 @@
                         @endif
                     </button>
 
-                    <svg class="h-4 w-4 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
                     <button type="button" data-card-tab="guide"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">3</span>
                         <span>Panduan Bayar</span>
                     </button>
@@ -166,13 +166,13 @@
                             Menerima pembayaran QRIS dari semua bank &amp; e-wallet (BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay, LinkAja)
                         </p>
 
-                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
                             <a href="{{ asset($qrisImagePath) }}" download="QRIS-Brownies-Kelana-{{ $order->order_number }}.jpg"
-                                class="btn-kelana-outline rounded-xl px-4 py-2 text-xs font-bold">
+                                class="btn-kelana-outline text-xs">
                                 Unduh Gambar QRIS
                             </a>
                             <a href="{{ $sellerWhatsappUrl }}" target="_blank" rel="noopener"
-                                class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800">
+                                class="btn-kelana-success text-xs">
                                 <span>Hubungi Penjual (WhatsApp)</span>
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
@@ -311,15 +311,15 @@
                         </ol>
 
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#efe2ce] pt-4">
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2.5">
                                 <form method="POST" action="{{ route('payments.check-status', $order) }}">
                                     @csrf
-                                    <button type="submit" class="btn-kelana-outline rounded-lg px-4 py-2 text-xs font-bold">
+                                    <button type="submit" class="btn-kelana-outline text-xs">
                                         Cek Status Verifikasi
                                     </button>
                                 </form>
                                 <button type="button" onclick="switchCardBreadcrumb('proof')"
-                                    class="rounded-lg bg-[#593822] px-4 py-2 text-xs font-bold text-white hover:bg-[#432917] transition">
+                                    class="btn-kelana-primary text-xs">
                                     Ke Upload Bukti &rarr;
                                 </button>
                             </div>

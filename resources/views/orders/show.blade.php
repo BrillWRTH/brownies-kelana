@@ -46,7 +46,7 @@
 
                 <div class="grid gap-6 lg:grid-cols-12">
                     {{-- Kiri: Ringkasan Pesanan, Detail Produk, Informasi Penerima, Pembayaran --}}
-                    <div class="space-y-6 lg:col-span-6">
+                    <div class="space-y-6 lg:col-span-7">
                         {{-- Kartu Header Pesanan --}}
                         <div class="kelana-card p-5">
                             <h2 class="text-xl font-bold text-[#2f2118]">Pesanan #{{ $order->order_number }}</h2>
@@ -74,31 +74,31 @@
                             </p>
                         </div>
 
-                        {{-- Navigasi Breadcrumb Kartu: Menghemat Screen & Menghindari Scroll Panjang --}}
+                        {{-- Navigasi Breadcrumb Kartu: Menghemat Screen & Anti Terpotong --}}
                         <nav data-card-breadcrumbs data-default-tab="items"
-                            class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs scrollbar-none">
+                            class="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs">
                             <button type="button" data-card-tab="items"
-                                class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition">
+                                class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
                                 <span>Rincian Produk</span>
                             </button>
 
-                            <svg class="h-4 w-4 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
 
                             <button type="button" data-card-tab="recipient"
-                                class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition">
+                                class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">2</span>
                                 <span>Penerima &amp; Jadwal</span>
                             </button>
 
-                            <svg class="h-4 w-4 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
 
                             <button type="button" data-card-tab="payment"
-                                class="inline-flex shrink-0 items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-bold transition">
+                                class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">3</span>
                                 <span>Pembayaran</span>
                             </button>
@@ -275,7 +275,7 @@
                     </div>
 
                     {{-- Kanan: Timeline Ikon Status Pesanan Vertikal, Informasi Kurir & Ulasan --}}
-                    <div class="space-y-6 lg:col-span-6">
+                    <div class="space-y-6 lg:col-span-5">
                         <div class="kelana-card p-5">
                             <div class="flex items-center justify-between gap-2">
                                 <h2 class="flex items-center gap-2 font-serif text-base font-semibold text-[#2f2118]">
@@ -446,7 +446,7 @@
                                     Pesanan masih dapat dibatalkan sebelum diproses oleh dapur. Setelah diproses, hubungi WhatsApp CS kami.
                                 </p>
                                 <button type="button" data-open-modal="cancel-order-modal"
-                                    class="mt-3 w-full rounded-lg bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-700">
+                                    class="btn-kelana-danger mt-3 w-full text-xs">
                                     Batalkan Pesanan
                                 </button>
                             </div>
@@ -490,9 +490,9 @@
                         <span>Saya yakin ingin membatalkan pesanan {{ $order->order_number }} ini.</span>
                     </label>
 
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" data-close-modal="cancel-order-modal" class="btn-kelana-outline rounded-lg text-xs">Kembali</button>
-                        <button type="submit" class="rounded-lg bg-red-600 px-5 py-2 text-xs font-bold text-white hover:bg-red-700">
+                    <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                        <button type="button" data-close-modal="cancel-order-modal" class="btn-kelana-outline min-w-[120px] text-xs">Kembali</button>
+                        <button type="submit" class="btn-kelana-danger min-w-[170px] text-xs">
                             Konfirmasi Pembatalan
                         </button>
                     </div>

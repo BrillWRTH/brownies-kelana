@@ -18,6 +18,7 @@ class CartItem extends Model
         'product_variant_id',
         'quantity',
         'custom_note',
+        'is_selected',
     ];
 
     /**
@@ -29,7 +30,23 @@ class CartItem extends Model
     {
         return [
             'quantity' => 'integer',
+            'is_selected' => 'boolean',
         ];
+    }
+
+    /**
+     * Memeriksa apakah produk dan varian pada item keranjang ini masih aktif dan tersedia.
+     */
+    public function isAvailable(): bool
+    {
+        $this->loadMissing(['product', 'variant']);
+
+        return (bool) (
+            $this->product
+            && $this->product->is_active
+            && $this->product->is_available
+            && (! $this->product_variant_id || ($this->variant && $this->variant->product_id === $this->product_id && $this->variant->is_available))
+        );
     }
 
     /**

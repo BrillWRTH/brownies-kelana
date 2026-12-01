@@ -131,7 +131,7 @@
                 <div class="rounded-2xl border border-[#e8dfd3] bg-white p-5 shadow-xs">
                     <h2 class="text-sm font-semibold text-[#52311a]">3. Penerimaan &amp; Jadwal Produksi</h2>
 
-                    <div class="mt-4 flex gap-3">
+                    <div class="mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
                         <label class="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border border-[#d6c5b3] bg-[#fdfbf6] px-4 py-2.5 text-xs font-bold">
                             <input type="radio" name="delivery_type" value="delivery" class="delivery-type-radio text-[#52311a]"
                                 @checked(old('delivery_type', 'delivery') === 'delivery')>

@@ -20,7 +20,7 @@
         </div>
     </div>
     <a href="{{ $helpStore->whatsappUrl('Halo CS Brownies Kelana, saya butuh bantuan terkait pesanan.') }}" target="_blank" rel="noopener"
-        class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#c8b29b] bg-white px-5 py-2.5 text-xs font-bold text-[#2f2118] shadow-xs transition hover:bg-[#fcf3e3]">
+        class="btn-kelana-outline shrink-0 text-xs">
         Hubungi CS
     </a>
 </div>
