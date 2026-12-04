@@ -2,9 +2,31 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $order_id
+ * @property int $user_id
+ * @property int $product_id
+ * @property int $rating
+ * @property string|null $comment
+ * @property string $moderation_status
+ * @property string|null $hide_reason
+ * @property bool $is_featured_home
+ * @property string|null $admin_reply
+ * @property Carbon|null $admin_replied_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Order $order
+ * @property-read User $user
+ * @property-read Product $product
+ *
+ * @mixin Builder<Review>
+ */
 class Review extends Model
 {
     /**

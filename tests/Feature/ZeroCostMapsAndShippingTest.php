@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Models\UserAddress;
 use App\Services\OpenRouteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ZeroCostMapsAndShippingTest extends TestCase
@@ -29,13 +28,17 @@ class ZeroCostMapsAndShippingTest extends TestCase
 
         $this->seed();
 
-        $this->customer = User::query()->where('role', 'customer')->first() ?? User::factory()->create([
+        /** @var User|null $existingCustomer */
+        $existingCustomer = User::query()->where('role', 'customer')->first();
+        $this->customer = $existingCustomer ?? User::factory()->create([
             'role' => 'customer',
             'is_active' => true,
             'email_verified_at' => now(),
         ]);
 
-        $this->admin = User::query()->where('role', 'admin')->first() ?? User::factory()->create([
+        /** @var User|null $existingAdmin */
+        $existingAdmin = User::query()->where('role', 'admin')->first();
+        $this->admin = $existingAdmin ?? User::factory()->create([
             'role' => 'admin',
             'is_active' => true,
             'email_verified_at' => now(),
@@ -119,7 +122,9 @@ class ZeroCostMapsAndShippingTest extends TestCase
      */
     public function test_check_shipping_pickup_mode_is_free(): void
     {
+        /** @var PickupLocation|null $pickup */
         $pickup = PickupLocation::query()->where('is_active', true)->first();
+        $this->assertNotNull($pickup);
 
         $response = $this->actingAs($this->customer)->postJson(route('checkout.check-shipping'), [
             'delivery_type' => 'pickup',
@@ -230,7 +235,9 @@ class ZeroCostMapsAndShippingTest extends TestCase
     public function test_order_stores_shipping_quotation_snapshot(): void
     {
         // Siapkan keranjang dengan 1 produk
+        /** @var Product|null $product */
         $product = Product::query()->where('is_active', true)->where('is_available', true)->first();
+        $this->assertNotNull($product);
         $cart = Cart::query()->create(['user_id' => $this->customer->id]);
         $cart->items()->create([
             'product_id' => $product->id,

@@ -2,9 +2,46 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $order_id
+ * @property string $gateway
+ * @property string $payment_method
+ * @property string|null $channel_label
+ * @property string|null $midtrans_order_id
+ * @property string|null $snap_token
+ * @property string|null $snap_redirect_url
+ * @property string|null $transaction_id
+ * @property string|null $va_number
+ * @property string|null $va_bank
+ * @property string|null $bill_key
+ * @property string|null $biller_code
+ * @property string|null $qris_url
+ * @property string|null $qris_string
+ * @property string|null $proof_path
+ * @property Carbon|null $proof_uploaded_at
+ * @property string|null $sender_name
+ * @property string|null $customer_payment_note
+ * @property int $amount
+ * @property string $status
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $paid_at
+ * @property int|null $verified_by
+ * @property Carbon|null $verified_at
+ * @property string|null $rejection_reason
+ * @property array<string, mixed>|null $raw_response
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Order $order
+ * @property-read User|null $verifier
+ *
+ * @mixin Builder<Payment>
+ */
 class Payment extends Model
 {
     /**

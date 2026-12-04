@@ -2,8 +2,23 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $category
+ * @property string $trigger_key
+ * @property string $title
+ * @property string $message_template
+ * @property array<int, string>|null $channels
+ * @property bool $is_active
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @mixin Builder<NotificationTemplate>
+ */
 class NotificationTemplate extends Model
 {
     /**

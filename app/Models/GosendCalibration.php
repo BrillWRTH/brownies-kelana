@@ -2,10 +2,34 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property Carbon|null $date
+ * @property string $service_type
+ * @property string $origin_address
+ * @property string $destination_address
+ * @property float $origin_latitude
+ * @property float $origin_longitude
+ * @property float $destination_latitude
+ * @property float $destination_longitude
+ * @property float $distance_km
+ * @property int $actual_gosend_price
+ * @property int|null $estimated_internal_price
+ * @property int|null $price_difference
+ * @property string|null $notes
+ * @property int|null $created_by
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $creator
+ *
+ * @mixin Builder<GosendCalibration>
+ */
 class GosendCalibration extends Model
 {
     use HasFactory;

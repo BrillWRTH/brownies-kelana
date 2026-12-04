@@ -17,6 +17,7 @@ use App\Notifications\OrderLifecycleNotification;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -191,6 +192,7 @@ class OrderController extends Controller
         $subtotal = 0;
 
         foreach ($validated['items'] as $rawItem) {
+            /** @var Product $product */
             $product = Product::query()->with('variants')->findOrFail($rawItem['product_id']);
             $variant = null;
             if (! empty($rawItem['product_variant_id'])) {
@@ -284,7 +286,7 @@ class OrderController extends Controller
 
             $order->logs()->create([
                 'user_id' => Auth::id(),
-                'actor_name' => Auth::user()->name,
+                'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
                 'event_type' => 'created',
                 'title' => 'Pesanan Manual WhatsApp Dibuat',
                 'description' => 'Dicatat oleh Admin ('.$order->paymentStatusLabel().').',
@@ -450,7 +452,7 @@ class OrderController extends Controller
 
         $order->logs()->create([
             'user_id' => Auth::id(),
-            'actor_name' => Auth::user()->name,
+            'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
             'event_type' => 'edited',
             'title' => 'Data Pesanan Diperbarui Admin',
             'description' => $descriptionParts,
@@ -542,7 +544,7 @@ class OrderController extends Controller
 
         $order->logs()->create([
             'user_id' => Auth::id(),
-            'actor_name' => Auth::user()->name,
+            'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
             'event_type' => 'status_changed',
             'title' => $statusLabel,
             'description' => $logDescription,
@@ -586,11 +588,12 @@ class OrderController extends Controller
 
         // 2. Unggah foto bukti pengiriman ke disk publik apabila dilampirkan
         $proofPath = $order->delivery_proof_path;
-        if ($request->hasFile('delivery_proof')) {
+        $deliveryProof = $request->file('delivery_proof');
+        if ($deliveryProof instanceof UploadedFile) {
             if ($proofPath && str_starts_with($proofPath, 'storage/')) {
                 Storage::disk('public')->delete(substr($proofPath, 8));
             }
-            $storedPath = $request->file('delivery_proof')->store('proofs', 'public');
+            $storedPath = $deliveryProof->store('proofs', 'public');
             $proofPath = 'storage/'.$storedPath;
         }
 
@@ -623,7 +626,7 @@ class OrderController extends Controller
 
         $order->logs()->create([
             'user_id' => Auth::id(),
-            'actor_name' => Auth::user()->name,
+            'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
             'event_type' => 'courier_updated',
             'title' => $newStatus === 'sampai_tujuan' ? 'Sampai Tujuan · Bukti Diunggah' : 'Informasi Kurir Diperbarui',
             'description' => $courierSummary.($receivedBy ? ' · Diterima oleh: '.$receivedBy : ''),
@@ -678,7 +681,7 @@ class OrderController extends Controller
         // 3. Catat log dan kirim pemberitahuan ke dashboard pelanggan
         $order->logs()->create([
             'user_id' => Auth::id(),
-            'actor_name' => Auth::user()->name,
+            'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
             'event_type' => 'cancelled',
             'title' => 'Pesanan Dibatalkan oleh Admin',
             'description' => 'Alasan: '.trim($validated['cancellation_reason']),
@@ -743,7 +746,7 @@ class OrderController extends Controller
         // 3. Catat log verifikasi manual admin dan kabari pelanggan melalui notifikasi dashboard & email
         $order->logs()->create([
             'user_id' => Auth::id(),
-            'actor_name' => Auth::user()->name,
+            'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
             'event_type' => 'payment_settled',
             'title' => 'Pembayaran QRIS Diverifikasi Berhasil oleh Admin',
             'description' => 'Bukti pembayaran QRIS telah diperiksa dan diverifikasi manual oleh Admin. Pesanan mulai masuk antrean produksi.',
@@ -802,7 +805,7 @@ class OrderController extends Controller
 
         $order->logs()->create([
             'user_id' => Auth::id(),
-            'actor_name' => Auth::user()->name,
+            'actor_name' => $this->authenticatedUser()?->name ?? 'Admin',
             'event_type' => 'payment_rejected',
             'title' => 'Bukti Pembayaran QRIS Ditolak Admin',
             'description' => 'Alasan: '.$reason.'. Pelanggan diminta mengunggah ulang bukti bayar yang valid.',
@@ -949,6 +952,9 @@ class OrderController extends Controller
 
         return response()->streamDownload(function () use ($orders, $startDate, $endDate): void {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                return;
+            }
             fputs($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, ['REKAP PRODUKSI DAPUR BROWNIES KELANA']);

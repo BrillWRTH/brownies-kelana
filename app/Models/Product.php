@@ -2,10 +2,40 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $category_id
+ * @property string|null $product_code
+ * @property string $name
+ * @property string $slug
+ * @property string|null $tagline
+ * @property string|null $description
+ * @property string|null $allergen_info
+ * @property int $base_price
+ * @property bool $is_available
+ * @property bool $is_active
+ * @property bool $is_featured
+ * @property bool $is_k3mart
+ * @property bool $is_weekend_only
+ * @property bool $allows_custom_note
+ * @property int|null $custom_note_max_chars
+ * @property string|null $thumbnail
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Category $category
+ * @property-read Collection<int, ProductVariant> $variants
+ * @property-read Collection<int, ProductImage> $images
+ * @property-read Collection<int, Review> $reviews
+ *
+ * @mixin Builder<Product>
+ */
 class Product extends Model
 {
     /**

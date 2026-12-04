@@ -28,7 +28,7 @@ class SettingController extends Controller
         $pickupLocations = PickupLocation::query()->orderBy('sort_order')->orderBy('id')->get();
         $shippingZones = ShippingZone::query()->orderBy('fee')->get();
         $gosendCalibrations = GosendCalibration::query()->with('creator')->latest('date')->latest('id')->take(25)->get();
-        $adminUser = Auth::user();
+        $adminUser = $this->authenticatedUser();
 
         return view('admin.settings.index', compact(
             'storeSetting',
@@ -388,7 +388,8 @@ class SettingController extends Controller
      */
     public function updateAdminPassword(Request $request): RedirectResponse
     {
-        $adminUser = Auth::user();
+        $adminUser = $this->authenticatedUser();
+        abort_unless($adminUser !== null, 403);
 
         // 1. Validasi password lama, password baru minimal 8 karakter, dan konfirmasinya
         $validated = $request->validate([

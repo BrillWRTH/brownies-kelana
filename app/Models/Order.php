@@ -3,15 +3,73 @@
 namespace App\Models;
 
 use App\Notifications\OrderLifecycleNotification;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
 
+/**
+ * @property int $id
+ * @property string $order_number
+ * @property int|null $user_id
+ * @property string $source
+ * @property string $customer_name
+ * @property string|null $customer_email
+ * @property string $customer_phone
+ * @property string|null $customer_secondary_phone
+ * @property string $delivery_type
+ * @property int|null $pickup_location_id
+ * @property string $recipient_name
+ * @property string $recipient_phone
+ * @property string|null $recipient_secondary_phone
+ * @property string|null $delivery_address
+ * @property string|null $delivery_address_detail
+ * @property float|null $delivery_latitude
+ * @property float|null $delivery_longitude
+ * @property float|null $delivery_distance_km
+ * @property int|null $shipping_zone_id
+ * @property string $shipping_method_snapshot
+ * @property array<string, mixed>|null $shipping_quotation_snapshot
+ * @property string|null $maps_url
+ * @property Carbon|null $scheduled_date
+ * @property string $scheduled_time_slot
+ * @property int $subtotal
+ * @property int $shipping_fee
+ * @property int $total_amount
+ * @property string|null $customer_note
+ * @property string $order_status
+ * @property string $payment_status
+ * @property string|null $courier_name
+ * @property string|null $courier_phone
+ * @property string|null $courier_vehicle_plate
+ * @property string|null $delivery_proof_path
+ * @property string|null $received_by
+ * @property Carbon|null $delivered_at
+ * @property Carbon|null $payment_deadline_at
+ * @property Carbon|null $paid_at
+ * @property Carbon|null $cancelled_at
+ * @property string|null $cancellation_reason
+ * @property string|null $cancelled_by
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $user
+ * @property-read PickupLocation|null $pickupLocation
+ * @property-read ShippingZone|null $shippingZone
+ * @property-read Collection<int, OrderItem> $items
+ * @property-read Collection<int, OrderLog> $logs
+ * @property-read Collection<int, Payment> $payments
+ * @property-read Payment|null $latestPayment
+ * @property-read Review|null $review
+ *
+ * @mixin Builder<Order>
+ */
 class Order extends Model
 {
     /**
@@ -180,6 +238,7 @@ class Order extends Model
         }
 
         $expiredOrder = DB::transaction(function (): ?self {
+            /** @var self|null $lockedOrder */
             $lockedOrder = static::query()->lockForUpdate()->find($this->id);
 
             if (
@@ -310,6 +369,7 @@ class Order extends Model
      */
     public static function generateOrderNumber(): string
     {
+        /** @var self|null $lastOrder */
         $lastOrder = static::query()->lockForUpdate()->orderByDesc('id')->first();
         $nextNumber = 1040;
 

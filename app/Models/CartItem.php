@@ -2,9 +2,27 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $cart_id
+ * @property int $product_id
+ * @property int|null $product_variant_id
+ * @property int $quantity
+ * @property string|null $custom_note
+ * @property bool $is_selected
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Cart $cart
+ * @property-read Product|null $product
+ * @property-read ProductVariant|null $variant
+ *
+ * @mixin Builder<CartItem>
+ */
 class CartItem extends Model
 {
     /**

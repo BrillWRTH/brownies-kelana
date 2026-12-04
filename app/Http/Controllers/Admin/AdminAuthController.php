@@ -18,7 +18,7 @@ class AdminAuthController extends Controller
     public function showLogin(): View|RedirectResponse
     {
         // 1. Jika admin sudah login, arahkan langsung ke dashboard admin
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if ($this->authenticatedUser()?->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -36,7 +36,7 @@ class AdminAuthController extends Controller
      */
     public function login(Request $request): RedirectResponse
     {
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if ($this->authenticatedUser()?->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
 

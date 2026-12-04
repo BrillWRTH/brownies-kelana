@@ -9,6 +9,7 @@ use App\Models\UserNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -118,6 +119,7 @@ class PaymentController extends Controller
 
         // 3. Simpan bukti pembayaran di storage publik dan perbarui status menjadi menunggu verifikasi admin
         DB::transaction(function () use ($request, $order, $validated): void {
+            /** @var Order $lockedOrder */
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $payment = $lockedOrder->latestPayment;
 
@@ -139,7 +141,12 @@ class PaymentController extends Controller
                 Storage::disk('public')->delete(substr($payment->proof_path, 8));
             }
 
-            $storedPath = $request->file('payment_proof')->store('payment-proofs', 'public');
+            $proofFile = $request->file('payment_proof');
+            if (! $proofFile instanceof UploadedFile) {
+                abort(422, 'File bukti pembayaran tidak valid.');
+            }
+
+            $storedPath = $proofFile->store('payment-proofs', 'public');
             $proofPath = 'storage/'.$storedPath;
 
             $senderName = trim((string) ($validated['sender_name'] ?? '')) ?: null;
@@ -172,7 +179,7 @@ class PaymentController extends Controller
 
             $lockedOrder->logs()->create([
                 'user_id' => Auth::id(),
-                'actor_name' => Auth::user()->name,
+                'actor_name' => $this->authenticatedUser()?->name ?? $lockedOrder->customer_name,
                 'event_type' => 'payment_proof_uploaded',
                 'title' => 'Bukti Pembayaran QRIS Diunggah',
                 'description' => implode(' ', $descParts),

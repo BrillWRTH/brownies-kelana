@@ -4,12 +4,44 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string|null $customer_code
+ * @property string $name
+ * @property string $email
+ * @property string|null $phone
+ * @property string|null $secondary_phone
+ * @property string|null $saved_address
+ * @property string|null $saved_address_detail
+ * @property string|null $saved_maps_url
+ * @property float|null $saved_latitude
+ * @property float|null $saved_longitude
+ * @property string $role
+ * @property bool $is_active
+ * @property string|null $deactivated_reason
+ * @property Carbon|null $deactivated_at
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $remember_token
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Cart|null $cart
+ * @property-read Collection<int, Order> $orders
+ * @property-read Collection<int, UserAddress> $addresses
+ * @property-read Collection<int, Review> $reviews
+ * @property-read Collection<int, UserNotification> $customerNotifications
+ *
+ * @mixin Builder<User>
+ */
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */

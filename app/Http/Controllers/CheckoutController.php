@@ -33,7 +33,8 @@ class CheckoutController extends Controller
      */
     public function index(Request $request, OpenRouteService $ors): View|RedirectResponse
     {
-        $user = Auth::user();
+        $user = $this->authenticatedUser();
+        abort_unless($user !== null, 403);
         if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard')->with('error', 'Akun admin tidak memiliki akses untuk checkout berbelanja.');
         }
@@ -258,7 +259,8 @@ class CheckoutController extends Controller
      */
     public function saveAddress(Request $request): JsonResponse
     {
-        $user = Auth::user();
+        $user = $this->authenticatedUser();
+        abort_unless($user !== null, 403);
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:50'],
             'recipient_name' => ['required', 'string', 'max:150'],
@@ -294,7 +296,8 @@ class CheckoutController extends Controller
      */
     public function store(Request $request, OpenRouteService $ors): RedirectResponse
     {
-        $user = Auth::user();
+        $user = $this->authenticatedUser();
+        abort_unless($user !== null, 403);
         if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard')->with('error', 'Akun admin tidak memiliki akses untuk melakukan pemesanan belanja.');
         }

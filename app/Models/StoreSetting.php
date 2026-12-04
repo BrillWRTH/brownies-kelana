@@ -3,8 +3,43 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $store_name
+ * @property string|null $tagline
+ * @property string|null $about_story
+ * @property string $whatsapp_number
+ * @property string $email
+ * @property string|null $instagram_url
+ * @property string|null $e_catalog_url
+ * @property string $store_address
+ * @property float $store_latitude
+ * @property float $store_longitude
+ * @property string|null $google_maps_url
+ * @property int $preorder_min_days
+ * @property int $daily_quota
+ * @property string $shipping_method
+ * @property int $flat_shipping_fee
+ * @property float $distance_base_km
+ * @property int $distance_base_fee
+ * @property int $distance_per_km_fee
+ * @property int $safety_margin_percentage
+ * @property int $safety_margin_flat
+ * @property int $shipping_rounding
+ * @property string $shipping_service_name
+ * @property float $distance_max_km
+ * @property int $payment_timeout_minutes
+ * @property string $auto_cancel_status
+ * @property array<string, mixed>|null $operating_hours
+ * @property array<int, string>|null $delivery_slots
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * @mixin Builder<StoreSetting>
+ */
 class StoreSetting extends Model
 {
     /**
