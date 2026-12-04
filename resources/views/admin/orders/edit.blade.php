@@ -9,14 +9,14 @@
     @endphp
 
     <div class="mx-auto max-w-4xl space-y-5">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="font-serif text-xl font-bold text-[#28211c]">Edit Informasi Pesanan {{ $order->order_number }}</h1>
                 <p class="mt-1 text-xs text-[#796b62]">
                     Perbarui penerima, alamat tujuan, metode penerimaan, jadwal kirim/pickup, atau tarif ongkir sesuai konfirmasi pelanggan.
                 </p>
             </div>
-            <a href="{{ route('admin.orders.show', $order) }}" class="btn-kelana-outline px-4 py-2 text-xs">&larr; Detail Order</a>
+            <a href="{{ route('admin.orders.show', $order) }}" class="btn-kelana-outline shrink-0 whitespace-nowrap px-4 py-2 text-xs">&larr; Detail Order</a>
         </div>
 
         <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="space-y-5 rounded-2xl border border-[#e8dfd3] bg-white p-6 shadow-xs">
@@ -36,7 +36,7 @@
 
             <div class="border-t border-[#efe7dc] pt-4">
                 <label class="kelana-label">Metode Penerimaan *</label>
-                <div class="mt-2 flex gap-3">
+                <div class="mt-2 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
                     <label class="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border border-[#d6c5b3] bg-[#fdfbf6] px-4 py-2.5 text-xs font-bold">
                         <input type="radio" name="delivery_type" value="delivery" class="edit-delivery-radio text-[#52311a]"
                             @checked(old('delivery_type', $order->delivery_type) === 'delivery')>

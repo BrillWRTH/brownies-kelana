@@ -166,7 +166,7 @@ class CheckoutController extends Controller
             $destLng = $validated['longitude'] ?? null;
 
             // Jika koordinat belum terisi, coba ekstrak dari link Google Maps
-            if ((empty($destLat) || empty($destLng)) && ! empty($validated['maps_url'])) {
+            if (($destLat === null || $destLat === '' || $destLng === null || $destLng === '') && ! empty($validated['maps_url'])) {
                 if (preg_match('/(?:@|q=|\?ll=)(-?\d+\.\d+),\s*(-?\d+\.\d+)/', $validated['maps_url'], $matches)) {
                     $destLat = (float) $matches[1];
                     $destLng = (float) $matches[2];
@@ -408,7 +408,7 @@ class CheckoutController extends Controller
                 $destLng = $validated['delivery_longitude'] ?? null;
 
                 // Jika koordinat belum terisi, coba ekstrak dari link Google Maps jika ada
-                if ((empty($destLat) || empty($destLng)) && ! empty($validated['maps_url'])) {
+                if (($destLat === null || $destLat === '' || $destLng === null || $destLng === '') && ! empty($validated['maps_url'])) {
                     if (preg_match('/(?:@|q=|\?ll=)(-?\d+\.\d+),\s*(-?\d+\.\d+)/', $validated['maps_url'], $matches)) {
                         $destLat = (float) $matches[1];
                         $destLng = (float) $matches[2];

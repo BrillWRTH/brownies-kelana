@@ -4,14 +4,15 @@
 
 @section('content')
     @php
-        $defaultVariant = $product->variants->first();
+        $defaultVariant = $product->variants->firstWhere('is_available', true) ?? $product->variants->first();
+        $hasAnyAvailableVariant = $product->variants->contains(fn ($v) => (bool) $v->is_available);
         $galleryImages = $product->images->isNotEmpty()
             ? $product->images->map(fn ($img) => str_starts_with($img->image_path, 'http') || str_starts_with($img->image_path, '/') ? $img->image_path : asset($img->image_path))
             : collect([$product->primaryImageUrl()]);
     @endphp
 
-    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="mb-6 flex items-center gap-2 text-xs text-[#796b62]">
+    <section class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10 lg:px-8">
+        <div class="mb-4 flex items-center gap-2 text-xs text-[#796b62] sm:mb-6">
             <a href="{{ route('products.index') }}" class="font-semibold text-[#593822] hover:underline">&larr; Kembali ke Katalog</a>
             <span>/</span>
             <span>{{ $product->category?->name }}</span>
@@ -67,7 +68,7 @@
                     @endif
                 </div>
 
-                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-6 space-y-5" id="product-order-form" data-ajax-cart-form data-open-drawer-on-add="1">
+                <form method="POST" action="{{ route('cart.items.store') }}" class="mt-5 space-y-4 sm:mt-6 sm:space-y-5" id="product-order-form" data-ajax-cart-form data-fly-to-cart="1">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -76,15 +77,25 @@
                         <div>
                             <label class="kelana-label uppercase">Pilih Varian</label>
                             <div class="mt-2 grid gap-3 sm:grid-cols-2">
-                                @foreach($product->variants as $index => $variant)
-                                    <label class="cursor-pointer">
+                                @foreach($product->variants as $variant)
+                                    @php
+                                        $isVariantAvailable = (bool) $variant->is_available;
+                                        $isDefaultSelected = $defaultVariant && $defaultVariant->id === $variant->id;
+                                    @endphp
+                                    <label class="{{ $isVariantAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-60' }}">
                                         <input type="radio" name="product_variant_id" value="{{ $variant->id }}"
                                             data-price="{{ (int) $variant->price }}"
                                             class="peer sr-only variant-radio"
-                                            {{ $index === 0 ? 'checked' : '' }}>
-                                        <div class="flex items-center justify-between rounded-xl border-2 border-[#d9c8b4] bg-white px-4 py-3 transition peer-checked:border-[#593822] peer-checked:bg-[#f7ebd5]">
-                                            <span class="text-xs font-semibold text-[#2f2118]">{{ $variant->name }}</span>
-                                            <span class="text-xs font-bold text-[#593822]">Rp {{ number_format($variant->price, 0, ',', '.') }}</span>
+                                            @checked($isDefaultSelected)
+                                            @disabled(! $isVariantAvailable && $hasAnyAvailableVariant)>
+                                        <div class="flex items-center justify-between gap-2 rounded-xl border-2 border-[#d9c8b4] bg-white px-4 py-3 transition peer-checked:border-[#593822] peer-checked:bg-[#f7ebd5]">
+                                            <span class="min-w-0 text-xs font-semibold text-[#2f2118]">
+                                                {{ $variant->name }}
+                                                @if(! $isVariantAvailable)
+                                                    <span class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">Habis</span>
+                                                @endif
+                                            </span>
+                                            <span class="shrink-0 whitespace-nowrap text-xs font-bold text-[#593822]">Rp {{ number_format($variant->price, 0, ',', '.') }}</span>
                                         </div>
                                     </label>
                                 @endforeach
@@ -200,25 +211,30 @@
 
                 let unitPrice = {{ (int) ($defaultVariant?->price ?? $product->base_price) }};
 
-                const renderTotal = () => {
+                const renderTotal = (normalizeValue = false) => {
                     const selected = document.querySelector('.variant-radio:checked');
                     if (selected) {
                         unitPrice = parseInt(selected.dataset.price || unitPrice, 10);
                     }
-                    const qty = Math.max(1, parseInt(qtyInput.value || '1', 10));
-                    qtyInput.value = qty;
+                    const parsed = parseInt(qtyInput.value, 10);
+                    const qty = Number.isNaN(parsed) ? 1 : Math.min(50, Math.max(1, parsed));
+                    if (normalizeValue || parsed > 50 || (qtyInput.value !== '' && parsed < 1)) {
+                        qtyInput.value = qty;
+                    }
                     priceEl.textContent = 'Rp ' + (unitPrice * qty).toLocaleString('id-ID');
                 };
 
-                radios.forEach((r) => r.addEventListener('change', renderTotal));
-                qtyInput?.addEventListener('input', renderTotal);
+                radios.forEach((r) => r.addEventListener('change', () => renderTotal(true)));
+                qtyInput?.addEventListener('input', () => renderTotal(false));
+                qtyInput?.addEventListener('change', () => renderTotal(true));
+                qtyInput?.addEventListener('blur', () => renderTotal(true));
                 minusBtn?.addEventListener('click', () => {
                     qtyInput.value = Math.max(1, parseInt(qtyInput.value || '1', 10) - 1);
-                    renderTotal();
+                    renderTotal(true);
                 });
                 plusBtn?.addEventListener('click', () => {
                     qtyInput.value = Math.min(50, parseInt(qtyInput.value || '1', 10) + 1);
-                    renderTotal();
+                    renderTotal(true);
                 });
             });
         </script>

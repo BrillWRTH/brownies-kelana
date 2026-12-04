@@ -3,17 +3,19 @@
 @section('title', 'Edit Profil — Brownies Kelana')
 
 @section('content')
-    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-6 lg:flex-row">
+    <section class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+        @include('partials.breadcrumb', ['items' => ['Dashboard' => route('dashboard'), 'Profil Saya' => route('profile.show'), 'Edit Profil' => null]])
+
+        <div class="flex flex-col gap-5 lg:flex-row lg:gap-6">
             @include('partials.customer-sidebar')
 
-            <div class="min-w-0 flex-1 space-y-6">
-                <div>
+            <div class="min-w-0 flex-1 space-y-5 sm:space-y-6">
+                <div class="rounded-2xl border border-[#e3d5c3] bg-white p-4 shadow-xs sm:p-5">
                     <a href="{{ route('profile.show') }}" class="text-xs font-semibold text-[#593822] hover:underline">&larr; Kembali ke Profil</a>
-                    <h1 class="mt-1 font-serif text-2xl font-bold text-[#593822]">Edit Profil &amp; Kata Sandi</h1>
+                    <h1 class="mt-1 font-serif text-xl font-bold text-[#593822] sm:text-2xl">Edit Profil &amp; Kata Sandi</h1>
                 </div>
 
-                <form method="POST" action="{{ route('profile.update') }}" class="kelana-card space-y-6 p-6">
+                <form method="POST" action="{{ route('profile.update') }}" class="kelana-card space-y-5 p-4 sm:space-y-6 sm:p-6">
                     @csrf
                     @method('PUT')
 

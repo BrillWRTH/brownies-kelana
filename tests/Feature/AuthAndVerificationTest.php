@@ -132,4 +132,49 @@ class AuthAndVerificationTest extends TestCase
             'password' => 'passwordbaru99',
         ])->assertRedirect(route('dashboard'));
     }
+
+    /**
+     * Memastikan pemisahan portal login admin & pelanggan serta pembatasan akses halaman pelanggan untuk admin.
+     */
+    public function test_admin_cannot_login_via_customer_form_and_login_portals_stay_separated(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+
+        // 1. Admin mencoba login melalui form login pelanggan -> ditolak & tetap guest
+        $this->post(route('login.attempt'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect()
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        // 2. Customer mencoba login melalui form login admin -> ditolak
+        $this->post(route('admin.login.attempt'), [
+            'email' => $customer->email,
+            'password' => 'password',
+        ])->assertRedirect()
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        // 3. Customer yang sudah login tidak bisa membuka form login admin sebelum keluar
+        $this->actingAs($customer)
+            ->get(route('admin.login'))
+            ->assertRedirect(route('dashboard'));
+
+        // 4. Admin yang sudah login dialihkan dari form login pelanggan, halaman beranda & dashboard pelanggan ke panel admin
+        $this->actingAs($admin)
+            ->get(route('login'))
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($admin)
+            ->get(route('checkout.index'))
+            ->assertRedirect(route('admin.dashboard'));
+    }
 }

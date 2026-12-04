@@ -162,8 +162,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/customers/{customer}/toggle-aktif', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
         Route::post('/customers/{customer}/pemulihan', [AdminCustomerController::class, 'logRecovery'])->name('customers.recovery');
 
-        // Notifikasi Admin (Inbox, Template, Kirim Khusus, Riwayat)
+        // Notifikasi Admin (Inbox, Poll Live, Template, Kirim Khusus, Riwayat)
         Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/poll', [AdminNotificationController::class, 'poll'])->name('notifications.poll');
         Route::post('/notifications/baca-semua', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read-all');
         Route::get('/notifications/template', [AdminNotificationController::class, 'templates'])->name('notifications.templates');
         Route::put('/notifications/template/{template}', [AdminNotificationController::class, 'updateTemplate'])->name('notifications.templates.update');

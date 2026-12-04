@@ -302,6 +302,7 @@ class AdminPanelTest extends TestCase
         $this->get(route('admin.notifications.templates'))->assertOk();
         $this->get(route('admin.notifications.create'))->assertOk();
         $this->get(route('admin.notifications.history'))->assertOk();
+        $this->get(route('admin.notifications.poll'))->assertOk()->assertJsonStructure(['unread_count', 'latest']);
         $this->get(route('admin.settings.index'))->assertOk();
     }
 
@@ -332,11 +333,12 @@ class AdminPanelTest extends TestCase
         ]);
         $invalidRes->assertSessionHasErrors('courier_phone');
 
-        // Input angka valid harus berhasil
+        // Input angka valid harus berhasil dan redirect bersih tanpa exception log
         $validRes = $this->post(route('admin.orders.update-courier', $order), [
             'courier_name' => 'Budi Santoso',
             'courier_phone' => '081234567890',
         ]);
+        $validRes->assertRedirect(route('admin.orders.show', $order));
         $validRes->assertSessionHasNoErrors();
         $this->assertEquals('081234567890', $order->fresh()->courier_phone);
     }

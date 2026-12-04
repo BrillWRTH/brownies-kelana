@@ -340,77 +340,66 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initCartSelection();
 
-    // Popover & Dropdown toggle sederhana
-    document.querySelectorAll('[data-dropdown-toggle]').forEach((trigger) => {
-        const targetId = trigger.getAttribute('data-dropdown-toggle');
-        const targetEl = document.getElementById(targetId);
-        if (!targetEl) {
-            return;
-        }
-
-        trigger.addEventListener('click', (event) => {
+    // Popover, Dropdown, Modal & Toggle Password (Event Delegation agar tetap aktif pasca seamless swap)
+    document.addEventListener('click', (event) => {
+        const dropdownTrigger = event.target.closest('[data-dropdown-toggle]');
+        if (dropdownTrigger) {
             event.stopPropagation();
+            const targetId = dropdownTrigger.getAttribute('data-dropdown-toggle');
+            const targetEl = targetId ? document.getElementById(targetId) : null;
+            if (!targetEl) return;
+
             document.querySelectorAll('[data-dropdown-menu]').forEach((menu) => {
                 if (menu.id !== targetId) {
                     menu.classList.add('hidden');
                 }
             });
             targetEl.classList.toggle('hidden');
-        });
-    });
-
-    document.querySelectorAll('[data-dropdown-menu]').forEach((menu) => {
-        menu.addEventListener('click', (event) => {
-            if (!event.target.closest('a')) {
-                event.stopPropagation();
-            }
-        });
-    });
-
-    document.addEventListener('click', () => {
-        document.querySelectorAll('[data-dropdown-menu]').forEach((menu) => {
-            menu.classList.add('hidden');
-        });
-    });
-
-    // Modal konfirmasi keluar / batal (Customer & Admin)
-    document.querySelectorAll('[data-open-modal]').forEach((trigger) => {
-        const modalId = trigger.getAttribute('data-open-modal');
-        const modalEl = document.getElementById(modalId);
-        if (!modalEl) {
             return;
         }
-        trigger.addEventListener('click', (event) => {
+
+        const dropdownMenu = event.target.closest('[data-dropdown-menu]');
+        if (dropdownMenu && !event.target.closest('a')) {
+            event.stopPropagation();
+        } else {
+            document.querySelectorAll('[data-dropdown-menu]').forEach((menu) => {
+                menu.classList.add('hidden');
+            });
+        }
+
+        const openModalBtn = event.target.closest('[data-open-modal]');
+        if (openModalBtn) {
             event.preventDefault();
-            modalEl.classList.remove('hidden');
-            modalEl.classList.add('flex');
-        });
-    });
-
-    document.querySelectorAll('[data-close-modal]').forEach((trigger) => {
-        const modalId = trigger.getAttribute('data-close-modal');
-        const modalEl = document.getElementById(modalId);
-        if (!modalEl) {
+            const modalId = openModalBtn.getAttribute('data-open-modal');
+            const modalEl = modalId ? document.getElementById(modalId) : null;
+            if (modalEl) {
+                modalEl.classList.remove('hidden');
+                modalEl.classList.add('flex');
+            }
             return;
         }
-        trigger.addEventListener('click', () => {
-            modalEl.classList.add('hidden');
-            modalEl.classList.remove('flex');
-        });
-    });
 
-    // Toggle lihat / sembunyikan kata sandi pada input password
-    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
-        const inputId = btn.getAttribute('data-toggle-password');
-        const inputEl = document.getElementById(inputId);
-        if (!inputEl) {
+        const closeModalBtn = event.target.closest('[data-close-modal]');
+        if (closeModalBtn) {
+            const modalId = closeModalBtn.getAttribute('data-close-modal');
+            const modalEl = modalId ? document.getElementById(modalId) : null;
+            if (modalEl) {
+                modalEl.classList.add('hidden');
+                modalEl.classList.remove('flex');
+            }
             return;
         }
-        btn.addEventListener('click', () => {
-            const isHidden = inputEl.type === 'password';
-            inputEl.type = isHidden ? 'text' : 'password';
-            btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
-        });
+
+        const togglePasswordBtn = event.target.closest('[data-toggle-password]');
+        if (togglePasswordBtn) {
+            const inputId = togglePasswordBtn.getAttribute('data-toggle-password');
+            const inputEl = inputId ? document.getElementById(inputId) : null;
+            if (inputEl) {
+                const isHidden = inputEl.type === 'password';
+                inputEl.type = isHidden ? 'text' : 'password';
+                togglePasswordBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+            }
+        }
     });
 
     // Hero Slider Carousel Landing Page (Auto-slide 5 detik, slide mulus, sentuhan & jeda saat hover)
@@ -563,6 +552,19 @@ document.addEventListener('DOMContentLoaded', () => {
             startReviewAuto();
         });
 
+        document.querySelectorAll('[data-review-next]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                scrollReview('next');
+                startReviewAuto();
+            });
+        });
+        document.querySelectorAll('[data-review-prev]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                scrollReview('prev');
+                startReviewAuto();
+            });
+        });
+
         reviewDots.forEach((dot, idx) => {
             dot.addEventListener('click', () => {
                 reviewTrack.scrollTo({ left: idx * cardWidth, behavior: 'smooth' });
@@ -594,13 +596,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Navigasi Breadcrumb untuk beralih antar Card agar tidak panjang ke bawah
     function initCardBreadcrumbs() {
         document.querySelectorAll('[data-card-breadcrumbs]').forEach((nav) => {
+            if (nav.dataset.breadcrumbsInit === '1') return;
+            nav.dataset.breadcrumbsInit = '1';
+
             const container = nav.closest('.card-breadcrumb-scope') || nav.parentElement;
             if (!container) return;
 
             const tabButtons = nav.querySelectorAll('[data-card-tab]');
             const panels = container.querySelectorAll('[data-card-panel]');
+            const urlParam = nav.getAttribute('data-sync-url-param');
+            const storageKey = urlParam ? `kelana_tab_${window.location.pathname}_${urlParam}` : null;
 
-            const activateTab = (tabName) => {
+            const activateTab = (tabName, persist = true) => {
                 tabButtons.forEach((btn) => {
                     const isActive = btn.getAttribute('data-card-tab') === tabName;
                     btn.classList.toggle('bg-[#593822]', isActive);
@@ -623,6 +630,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         panel.classList.add('hidden');
                     }
                 });
+
+                if (persist && urlParam) {
+                    try {
+                        sessionStorage.setItem(storageKey, tabName);
+                        const nextUrl = new URL(window.location.href);
+                        nextUrl.searchParams.set(urlParam, tabName);
+                        window.history.replaceState({}, '', nextUrl.toString());
+                    } catch {
+                        // Abaikan apabila URL API tidak tersedia
+                    }
+                }
             };
 
             // Global helper untuk tombol navigasi di dalam card
@@ -638,10 +656,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             });
 
-            // Tentukan card awal berdasarkan attribute data-default-tab
-            const initialTab = nav.getAttribute('data-default-tab') || tabButtons[0]?.getAttribute('data-card-tab');
+            // Tentukan card awal berdasarkan query URL, sessionStorage, atau data-default-tab
+            let initialTab = nav.getAttribute('data-default-tab') || tabButtons[0]?.getAttribute('data-card-tab');
+            if (urlParam) {
+                const params = new URLSearchParams(window.location.search);
+                const fromUrl = params.get(urlParam);
+                const fromStorage = storageKey ? sessionStorage.getItem(storageKey) : null;
+                const candidate = fromUrl || fromStorage;
+                if (candidate && Array.from(tabButtons).some((b) => b.getAttribute('data-card-tab') === candidate)) {
+                    initialTab = candidate;
+                }
+            }
             if (initialTab) {
-                activateTab(initialTab);
+                activateTab(initialTab, false);
             }
         });
     }
@@ -686,28 +713,103 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    const animateFlyToCart = (form, submitBtn) => {
+        const cartBtn = document.querySelector('[data-open-cart-drawer]');
+        if (!cartBtn) return;
+
+        const sourceCard = form.closest('[data-product-card], .rounded-2xl, .kelana-card, section');
+        const sourceImg = (form.id === 'product-order-form' && document.getElementById('main-product-photo'))
+            ? document.getElementById('main-product-photo')
+            : (sourceCard?.querySelector('img') || submitBtn || form);
+
+        const startRect = sourceImg.getBoundingClientRect();
+        const endRect = cartBtn.getBoundingClientRect();
+        if (startRect.width === 0 || endRect.width === 0) return;
+
+        const startX = startRect.left + startRect.width / 2;
+        const startY = startRect.top + startRect.height / 2;
+        const endX = endRect.left + endRect.width / 2;
+        const endY = endRect.top + endRect.height / 2;
+
+        const flyer = document.createElement('div');
+        flyer.style.cssText = [
+            'position:fixed',
+            `left:${startX - 28}px`,
+            `top:${startY - 28}px`,
+            'width:56px',
+            'height:56px',
+            'z-index:99990',
+            'pointer-events:none',
+            'border-radius:14px',
+            'border:2px solid #593822',
+            'background:#fff',
+            'padding:3px',
+            'box-shadow:0 12px 26px rgba(89,56,34,0.28)',
+            'transition:transform 0.56s cubic-bezier(0.22,1,0.36,1),opacity 0.56s ease',
+            'will-change:transform,opacity',
+        ].join(';');
+
+        if (sourceImg.tagName === 'IMG' && sourceImg.src) {
+            const thumb = document.createElement('img');
+            thumb.src = sourceImg.src;
+            thumb.alt = '';
+            thumb.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;';
+            flyer.appendChild(thumb);
+        } else {
+            flyer.style.background = '#593822';
+            flyer.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;">+</div>';
+        }
+
+        document.body.appendChild(flyer);
+        // Trigger layout reflow sebelum transisi
+        flyer.getBoundingClientRect();
+
+        const dx = endX - startX;
+        const dy = endY - startY;
+        flyer.style.transform = `translate(${dx}px, ${dy}px) scale(0.28) rotate(8deg)`;
+        flyer.style.opacity = '0.25';
+
+        setTimeout(() => {
+            flyer.remove();
+            cartBtn.classList.remove('kelana-cart-bump');
+            void cartBtn.offsetWidth;
+            cartBtn.classList.add('kelana-cart-bump');
+            setTimeout(() => cartBtn.classList.remove('kelana-cart-bump'), 450);
+        }, 570);
+    };
+
     document.addEventListener('submit', async (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
 
-        // Konfirmasi SweetAlert sebelum penghapusan
+        // Konfirmasi SweetAlert dengan tampilan selaras tema Brownies Kelana sebelum aksi penting/hapus
         if (form.dataset.swalConfirm && form.dataset.swalConfirmed !== '1') {
             event.preventDefault();
             const message = form.dataset.swalConfirm;
+            const title = form.dataset.swalTitle || 'Konfirmasi Hapus';
+            const icon = form.dataset.swalIcon || 'warning';
+            const confirmText = form.dataset.swalConfirmText || 'Ya, Hapus';
+            const cancelText = form.dataset.swalCancelText || 'Batal';
+            const confirmColor = form.dataset.swalConfirmColor || '#b91c1c';
+
             const result = await Swal.fire({
-                icon: 'warning',
-                title: 'Konfirmasi Hapus',
+                icon,
+                title,
                 text: message,
                 showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#b91c1c',
-                cancelButtonColor: '#593822',
+                showCloseButton: true,
+                reverseButtons: true,
+                confirmButtonText: confirmText,
+                cancelButtonText: cancelText,
+                confirmButtonColor: confirmColor,
+                cancelButtonColor: '#6f5a4a',
+                background: '#fcf8f2',
                 customClass: {
-                    popup: 'rounded-2xl border border-[#d9c8b4] p-5',
+                    popup: 'rounded-2xl border border-[#d9c8b4] p-6 shadow-xl',
                     title: 'font-serif text-lg font-bold text-[#593822]',
-                    confirmButton: 'rounded-xl px-5 py-2 text-xs font-bold',
-                    cancelButton: 'rounded-xl px-5 py-2 text-xs font-bold',
+                    htmlContainer: 'text-xs leading-relaxed text-[#5e4d3e]',
+                    confirmButton: 'rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs',
+                    cancelButton: 'rounded-xl px-5 py-2.5 text-xs font-bold',
                 },
             });
             if (result.isConfirmed) {
@@ -717,7 +819,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 1. Aksi Keranjang AJAX (+ Keranjang, -, +, Hapus, Hapus Terpilih, Catatan)
+        // 1. Aksi Keranjang AJAX (+ Keranjang dengan animasi masuk keranjang tanpa auto-open drawer)
         if (form.matches('[data-ajax-cart-form]')) {
             if (event.submitter && event.submitter.name === 'buy_now' && event.submitter.value === '1') {
                 return; // Biarkan "Beli Sekarang" navigasi normal ke /checkout
@@ -726,6 +828,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const submitBtn = event.submitter || form.querySelector('[type="submit"]');
             if (submitBtn) submitBtn.disabled = true;
+
+            const isAddToCart = !form.closest('#kelana-cart-drawer') && !form.querySelector('input[name="_method"]');
 
             try {
                 const formData = new FormData(form);
@@ -752,7 +856,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 syncCartViewsFromPayload(data);
 
-                if (data.open_drawer || form.dataset.openDrawerOnAdd === '1') {
+                if (isAddToCart) {
+                    animateFlyToCart(form, submitBtn);
+                } else if (data.open_drawer) {
                     toggleCartDrawer(true);
                 }
 
@@ -924,6 +1030,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (nextContainer && currentContainer) {
                     currentContainer.innerHTML = nextContainer.innerHTML;
+                    initCardBreadcrumbs();
                 }
 
                 const ajaxToastEl = doc.getElementById('kelana-ajax-toast');
@@ -965,38 +1072,161 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Klik "Tandai Dibaca" satu notifikasi admin tanpa reload
+    // Klik "Tandai Dibaca" satu notifikasi admin atau Filter / Pagination Seamless Tanpa Lompat ke Atas
     document.addEventListener('click', async (event) => {
         const readLink = event.target.closest('[data-ajax-admin-read-one]');
-        if (!readLink) return;
+        if (readLink) {
+            event.preventDefault();
+            try {
+                const response = await fetch(readLink.href, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) return;
 
-        event.preventDefault();
-        try {
-            const response = await fetch(readLink.href, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/json',
-                },
-            });
-            const data = await response.json();
-            if (!response.ok || !data.success) return;
+                syncAdminUnreadBadges(data.unread_count);
+                const card = readLink.closest('[data-admin-notif-card]');
+                if (card) {
+                    card.classList.remove('border-[#b18950]', 'bg-[#fdfbf6]');
+                    card.classList.add('border-[#e8dfd3]', 'bg-white');
+                    card.querySelectorAll('[data-admin-notif-dot]').forEach((dot) => dot.remove());
+                }
+                readLink.remove();
 
-            syncAdminUnreadBadges(data.unread_count);
-            const card = readLink.closest('[data-admin-notif-card]');
-            if (card) {
-                card.classList.remove('border-[#b18950]', 'bg-[#fdfbf6]');
-                card.classList.add('border-[#e8dfd3]', 'bg-white');
-                card.querySelectorAll('[data-admin-notif-dot]').forEach((dot) => dot.remove());
+                if (data.message && typeof window.showToast === 'function') {
+                    window.showToast('success', data.message);
+                }
+            } catch (err) {
+                window.location.href = readLink.href;
             }
-            readLink.remove();
+            return;
+        }
 
-            if (data.message && typeof window.showToast === 'function') {
-                window.showToast('success', data.message);
+        // Seamless filter / tab / pagination swap agar halaman tetap di posisi scroll yang sama
+        const seamlessLink = event.target.closest('a[data-seamless-link]');
+        const paginationContainer = event.target.closest('[data-seamless-pagination]');
+        const paginationLink = paginationContainer ? event.target.closest('a[href]') : null;
+        const activeLink = seamlessLink || paginationLink;
+
+        if (activeLink) {
+            const scopeContainer = activeLink.closest('[data-seamless-container]');
+            const targetName = seamlessLink?.getAttribute('data-seamless-link') || scopeContainer?.getAttribute('data-seamless-container');
+            if (!targetName) return;
+
+            event.preventDefault();
+            const currentContainer = document.querySelector(`[data-seamless-container="${targetName}"]`);
+            if (!currentContainer) {
+                window.location.href = activeLink.href;
+                return;
             }
-        } catch (err) {
-            window.location.href = readLink.href;
+
+            currentContainer.style.opacity = '0.65';
+            try {
+                const response = await fetch(activeLink.href, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!response.ok) {
+                    window.location.href = activeLink.href;
+                    return;
+                }
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextContainer = doc.querySelector(`[data-seamless-container="${targetName}"]`);
+                if (nextContainer) {
+                    currentContainer.innerHTML = nextContainer.innerHTML;
+                    initCardBreadcrumbs();
+                    const cleanUrl = new URL(activeLink.href);
+                    cleanUrl.hash = '';
+                    window.history.replaceState({}, '', cleanUrl.toString());
+                } else {
+                    window.location.href = activeLink.href;
+                }
+            } catch {
+                window.location.href = activeLink.href;
+            } finally {
+                currentContainer.style.opacity = '';
+            }
         }
     });
+
+    // Pop-up Notifikasi Otomatis Admin (Saat Baru Login, Membuka Website dengan Notif Belum Dibaca, dan Update Real-time)
+    const adminNotifEl = document.getElementById('admin-notif-config');
+    if (adminNotifEl) {
+        const showAdminNotifPopup = (latest, unreadCount) => {
+            if (!latest || typeof window.Toast === 'undefined') return;
+            const safeTitle = String(latest.title || 'Notifikasi Baru').replace(/</g, '&lt;');
+            const safeMsg = String(latest.message || '').replace(/</g, '&lt;');
+            const rawActionUrl = latest.action_url || adminNotifEl.dataset.inboxUrl || '/admin/notifications';
+            let actionUrl = rawActionUrl;
+            try {
+                const parsedUrl = new URL(rawActionUrl, window.location.origin);
+                actionUrl = `${parsedUrl.pathname}${parsedUrl.search}`;
+            } catch {
+                actionUrl = rawActionUrl;
+            }
+            const badgeText = unreadCount > 1 ? `${unreadCount} notifikasi belum dibaca` : 'Notifikasi baru untuk Admin';
+
+            window.Toast.fire({
+                icon: 'info',
+                title: `${safeTitle}`,
+                html: `
+                    <p class="text-[11px] font-semibold text-[#8f6743]">${badgeText}</p>
+                    <p class="mt-0.5 text-xs text-[#2f2118]">${safeMsg}</p>
+                    <a href="${actionUrl}" class="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#593822] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#492d1a]">
+                        Lihat Detail &rarr;
+                    </a>
+                `,
+                timer: 8000,
+            });
+        };
+
+        const initialUnread = parseInt(adminNotifEl.dataset.unreadCount || '0', 10);
+        const justLoggedIn = adminNotifEl.dataset.justLoggedIn === '1';
+        const pollUrl = adminNotifEl.dataset.pollUrl;
+        let initialLatest = null;
+        try {
+            initialLatest = adminNotifEl.dataset.latest ? JSON.parse(adminNotifEl.dataset.latest) : null;
+        } catch {
+            initialLatest = null;
+        }
+
+        const storageKey = 'kelana_admin_seen_notif_id';
+        const seenId = Number(localStorage.getItem(storageKey) || '0');
+
+        if (initialUnread > 0 && initialLatest && initialLatest.id) {
+            if (justLoggedIn || Number(initialLatest.id) > seenId) {
+                localStorage.setItem(storageKey, String(initialLatest.id));
+                const initialDelay = (document.getElementById('kelana-ajax-toast') || document.querySelector('.swal2-toast')) ? 2200 : 250;
+                setTimeout(() => showAdminNotifPopup(initialLatest, initialUnread), initialDelay);
+            }
+        }
+
+        if (pollUrl) {
+            setInterval(async () => {
+                try {
+                    const res = await fetch(pollUrl, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return;
+                    const payload = await res.json();
+                    syncAdminUnreadBadges(payload.unread_count || 0);
+                    if ((payload.unread_count || 0) > 0 && payload.latest?.id) {
+                        const prevSeen = Number(localStorage.getItem(storageKey) || '0');
+                        if (Number(payload.latest.id) > prevSeen) {
+                            localStorage.setItem(storageKey, String(payload.latest.id));
+                            showAdminNotifPopup(payload.latest, payload.unread_count);
+                        }
+                    }
+                } catch {
+                    // Abaikan error sementara jaringan saat polling
+                }
+            }, 20000);
+        }
+    }
 
     // Pulihkan posisi scroll jika kembali ke halaman yang sama pasca submit form, atau gulir ke anchor hash
     if (window.location.hash) {
@@ -1022,4 +1252,111 @@ document.addEventListener('DOMContentLoaded', () => {
             // Abaikan apabila JSON/sessionStorage tidak valid
         }
     }
+
+    // Drawer Navigasi Hamburger Mobile (Customer & Admin), Collapsible, dan Load More Mobile
+    const toggleDrawer = (drawerId, open) => {
+        const drawer = document.getElementById(drawerId);
+        const backdrop = document.getElementById(`${drawerId}-backdrop`);
+        if (!drawer || !backdrop) return;
+
+        const closedClass = drawer.dataset.drawerSide === 'left' ? '-translate-x-full' : 'translate-x-full';
+        if (open) {
+            backdrop.classList.remove('hidden');
+            drawer.classList.remove(closedClass);
+            drawer.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+        } else {
+            backdrop.classList.add('hidden');
+            drawer.classList.add(closedClass);
+            drawer.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('overflow-hidden');
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        const openBtn = event.target.closest('[data-drawer-toggle]');
+        if (openBtn) {
+            event.preventDefault();
+            const targetId = openBtn.getAttribute('data-drawer-toggle');
+            if (targetId) {
+                const drawer = document.getElementById(targetId);
+                const isOpen = drawer && drawer.getAttribute('aria-hidden') === 'false';
+                toggleDrawer(targetId, !isOpen);
+            }
+            return;
+        }
+
+        const closeBtn = event.target.closest('[data-drawer-close]');
+        if (closeBtn) {
+            event.preventDefault();
+            const targetId = closeBtn.getAttribute('data-drawer-close');
+            if (targetId) toggleDrawer(targetId, false);
+            return;
+        }
+
+        const backdropEl = event.target.closest('[data-drawer-backdrop]');
+        if (backdropEl) {
+            const targetId = backdropEl.getAttribute('data-drawer-backdrop');
+            if (targetId) toggleDrawer(targetId, false);
+            return;
+        }
+
+        // Tutup drawer mobile saat memilih modal aksi di dalamnya (misalnya tombol Keluar / Logout)
+        const modalInDrawer = event.target.closest('[data-open-modal]');
+        if (modalInDrawer) {
+            document.querySelectorAll('[data-mobile-drawer][aria-hidden="false"]').forEach((d) => {
+                toggleDrawer(d.id, false);
+            });
+        }
+
+        // Toggle Collapsible Card/Filter pada Mobile
+        const collapseBtn = event.target.closest('[data-collapse-toggle]');
+        if (collapseBtn) {
+            event.preventDefault();
+            const targetId = collapseBtn.getAttribute('data-collapse-toggle');
+            const targetEl = targetId ? document.getElementById(targetId) : null;
+            if (!targetEl) return;
+
+            const isCurrentlyHidden = targetEl.classList.contains('hidden');
+            targetEl.classList.toggle('hidden', !isCurrentlyHidden);
+            collapseBtn.setAttribute('aria-expanded', isCurrentlyHidden ? 'true' : 'false');
+
+            const chevron = collapseBtn.querySelector('[data-collapse-chevron]');
+            if (chevron) {
+                chevron.classList.toggle('rotate-180', isCurrentlyHidden);
+            }
+            return;
+        }
+
+        // Tampilkan Lebih Banyak (Load More Mobile)
+        const loadMoreBtn = event.target.closest('[data-load-more-btn]');
+        if (loadMoreBtn) {
+            event.preventDefault();
+            const group = loadMoreBtn.closest('[data-load-more-group]');
+            if (!group) return;
+
+            const step = parseInt(loadMoreBtn.getAttribute('data-load-more-step') || '5', 10);
+            const hiddenItems = Array.from(group.querySelectorAll('[data-load-more-item].kelana-mobile-hidden, [data-load-more-item].kelana-tablet-hidden'));
+            hiddenItems.slice(0, step).forEach((item) => {
+                item.classList.remove('kelana-mobile-hidden', 'kelana-tablet-hidden');
+            });
+
+            const remaining = Math.max(0, hiddenItems.length - step);
+            if (remaining === 0) {
+                const wrapper = loadMoreBtn.closest('[data-load-more-wrapper]') || loadMoreBtn;
+                wrapper.classList.add('hidden');
+            } else {
+                const countEl = loadMoreBtn.querySelector('[data-load-more-remaining]');
+                if (countEl) countEl.textContent = String(remaining);
+            }
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('[data-mobile-drawer][aria-hidden="false"]').forEach((d) => {
+                toggleDrawer(d.id, false);
+            });
+        }
+    });
 });

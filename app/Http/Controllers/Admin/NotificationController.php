@@ -90,6 +90,31 @@ class NotificationController extends Controller
     }
 
     /**
+     * Mengembalikan ringkasan notifikasi belum dibaca terbaru untuk pop-up real-time Admin.
+     */
+    public function poll(): JsonResponse
+    {
+        $baseQuery = UserNotification::query()
+            ->where('audience', 'admin')
+            ->whereNull('read_at');
+
+        $unreadCount = (clone $baseQuery)->count();
+        $latest = (clone $baseQuery)->latest()->first();
+
+        return response()->json([
+            'unread_count' => $unreadCount,
+            'latest' => $latest ? [
+                'id' => $latest->id,
+                'title' => $latest->title,
+                'message' => $latest->message,
+                'category' => $latest->category,
+                'action_url' => $latest->action_url ?: route('admin.notifications.index'),
+                'created_human' => $latest->created_at?->diffForHumans(),
+            ] : null,
+        ]);
+    }
+
+    /**
      * Menampilkan daftar template teks notifikasi pesanan & sistem untuk diedit Admin.
      */
     public function templates(): View
@@ -216,10 +241,7 @@ class NotificationController extends Controller
             ]);
 
             if ($validated['channel'] === 'whatsapp_manual' && $recipient->phone) {
-                $digits = preg_replace('/[^0-9]/', '', $recipient->phone) ?? '';
-                if (str_starts_with($digits, '0')) {
-                    $digits = '62'.substr($digits, 1);
-                }
+                $digits = StoreSetting::normalizePhone($recipient->phone);
                 if ($digits !== '') {
                     $waLaunchUrl = 'https://wa.me/'.$digits.'?text='.urlencode($renderedMessage);
                 }

@@ -3,24 +3,26 @@
 @section('title', 'Katalog Produk — Brownies Kelana')
 
 @section('content')
-    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <section class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         {{-- Breadcrumb Navigasi Katalog Produk --}}
         @include('partials.breadcrumb', ['items' => ['Katalog Produk' => null]])
 
-        <div class="grid gap-5 lg:grid-cols-12 lg:gap-8">
-            {{-- Sidebar Filter Kategori Tanpa Kotak + Kartu K3Mart (Horizontal scroll pill di mobile/tablet) --}}
-            <aside class="min-w-0 lg:col-span-3 lg:pt-14">
+        <div data-seamless-container="catalog-content" class="grid gap-4 lg:grid-cols-12 lg:gap-8">
+            {{-- Sidebar Filter Kategori Tanpa Kotak + Kartu K3Mart (Sticky saat scroll di >= lg; pill scroll di mobile/tablet) --}}
+            <aside class="min-w-0 lg:sticky lg:top-24 lg:col-span-3 lg:mt-14 lg:self-start">
                 <ul class="flex items-center gap-2 overflow-x-auto pb-2 text-xs font-semibold no-scrollbar lg:block lg:space-y-1 lg:overflow-visible lg:pb-0 lg:text-sm">
                     <li class="shrink-0">
                         <a href="{{ route('products.index', $searchKeyword !== '' ? ['q' => $searchKeyword] : []) }}"
-                            class="block whitespace-nowrap rounded-full px-4 py-2 transition {{ $selectedCategorySlug === '' && !$isK3martFilter ? 'bg-[#593822] text-white' : 'bg-[#f7ebd5]/80 text-[#3b2a1e] hover:bg-[#f7ebd5] lg:bg-transparent' }}">
+                            data-seamless-link="catalog-content"
+                            class="block whitespace-nowrap rounded-full px-3.5 py-1.5 transition sm:px-4 sm:py-2 {{ $selectedCategorySlug === '' && !$isK3martFilter ? 'bg-[#593822] text-white' : 'bg-[#f7ebd5]/80 text-[#3b2a1e] hover:bg-[#f7ebd5] lg:bg-transparent' }}">
                             Semua Produk
                         </a>
                     </li>
                     @foreach($categories as $category)
                         <li class="shrink-0">
                             <a href="{{ route('products.index', array_filter(['kategori' => $category->slug, 'q' => $searchKeyword ?: null])) }}"
-                                class="block whitespace-nowrap rounded-full px-4 py-2 transition {{ $selectedCategorySlug === $category->slug ? 'bg-[#593822] text-white' : 'bg-[#f7ebd5]/80 text-[#3b2a1e] hover:bg-[#f7ebd5] lg:bg-transparent' }}">
+                                data-seamless-link="catalog-content"
+                                class="block whitespace-nowrap rounded-full px-3.5 py-1.5 transition sm:px-4 sm:py-2 {{ $selectedCategorySlug === $category->slug ? 'bg-[#593822] text-white' : 'bg-[#f7ebd5]/80 text-[#3b2a1e] hover:bg-[#f7ebd5] lg:bg-transparent' }}">
                                 {{ $category->name }}
                             </a>
                         </li>
@@ -29,15 +31,15 @@
 
                 <hr class="my-3 border-[#8f6743]/50 lg:my-5">
 
-                <a href="{{ route('products.index', ['k3mart' => 1]) }}"
-                    class="block rounded-2xl border bg-white p-4 shadow-xs transition hover:shadow-md {{ $isK3martFilter ? 'border-[#593822] ring-2 ring-[#593822]/25' : 'border-[#efe2ce]' }}">
+                <a href="{{ route('products.index', ['k3mart' => 1]) }}" data-seamless-link="catalog-content"
+                    class="block rounded-2xl border bg-white p-3 shadow-xs transition hover:shadow-md sm:p-4 {{ $isK3martFilter ? 'border-[#593822] ring-2 ring-[#593822]/25' : 'border-[#efe2ce]' }}">
                     <p class="text-[10px] font-bold text-[#593822] uppercase">Tersedia di</p>
-                    <div class="mt-2 flex items-center justify-between gap-2">
+                    <div class="mt-1.5 flex items-center justify-between gap-2 sm:mt-2">
                         <div class="flex items-center gap-2.5">
-                            <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart Corner" class="h-8 w-8 shrink-0 object-contain">
+                            <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart Corner" class="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8">
                             <div>
-                                <span class="block text-sm font-bold text-[#2f2118]">K3Mart</span>
-                                <span class="block text-[11px] text-[#796b62]">Lihat produk</span>
+                                <span class="block text-xs font-bold text-[#2f2118] sm:text-sm">K3Mart</span>
+                                <span class="block text-[10px] text-[#796b62] sm:text-[11px]">Lihat produk</span>
                             </div>
                         </div>
                         <span class="text-sm font-semibold text-[#593822]">&rsaquo;</span>
@@ -47,8 +49,8 @@
 
             {{-- Kolom Kanan: Judul + Pencarian Pill + Grid Produk --}}
             <div class="min-w-0 lg:col-span-9">
-                <div class="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-center">
-                    <h1 class="font-serif text-2xl font-bold text-[#2f2118] sm:text-3xl">Temukan Rasa Yang Kamu suka !</h1>
+                <div class="flex flex-col justify-between gap-3 pb-4 sm:flex-row sm:items-center sm:gap-4 sm:pb-6">
+                    <h1 class="font-serif text-xl font-bold text-[#2f2118] sm:text-3xl">Temukan Rasa Yang Kamu suka !</h1>
 
                     <form method="GET" action="{{ route('products.index') }}" class="flex w-full items-center gap-2 sm:w-64">
                         @if($selectedCategorySlug !== '')
@@ -100,44 +102,44 @@
                         </div>
                     </div>
                 @else
-                    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                    <div class="grid grid-cols-2 gap-2.5 sm:gap-6 xl:grid-cols-3">
                         @foreach($products as $product)
-                            <div class="flex flex-col rounded-2xl border border-[#efe2ce] bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-                                <a href="{{ route('products.show', $product->slug) }}" class="relative block aspect-square overflow-hidden rounded-xl bg-[#f7ebd5]">
+                            <div data-product-card class="flex flex-col rounded-xl border border-[#efe2ce] bg-white p-2 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-2xl sm:p-3.5">
+                                <a href="{{ route('products.show', $product->slug) }}" class="relative block aspect-4/3 overflow-hidden rounded-lg bg-[#f7ebd5] sm:aspect-square sm:rounded-xl">
                                     <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}"
                                         class="h-full w-full object-cover transition duration-300 hover:scale-105 {{ $product->is_available ? '' : 'opacity-65 grayscale-[30%]' }}">
                                     @if(! $product->is_available)
-                                        <span class="absolute left-2.5 top-2.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-bold text-white uppercase">Habis</span>
+                                        <span class="absolute left-1.5 top-1.5 rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-bold text-white uppercase sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:text-[10px]">Habis</span>
                                     @elseif($product->is_k3mart)
-                                        <span class="absolute left-2.5 top-2.5 rounded-full bg-[#593822] px-2.5 py-0.5 text-[10px] font-bold text-white">K3Mart</span>
+                                        <span class="absolute left-1.5 top-1.5 rounded-full bg-[#593822] px-2 py-0.5 text-[8px] font-bold text-white sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:text-[10px]">K3Mart</span>
                                     @endif
                                 </a>
 
-                                <div class="mt-3.5 flex flex-1 flex-col">
-                                    <a href="{{ route('products.show', $product->slug) }}" class="font-serif text-base font-semibold text-[#2f2118] hover:text-[#593822]">
+                                <div class="mt-1.5 flex flex-1 flex-col sm:mt-3.5">
+                                    <a href="{{ route('products.show', $product->slug) }}" class="line-clamp-2 font-serif text-[11px] font-semibold leading-tight text-[#2f2118] hover:text-[#593822] sm:text-base">
                                         {{ $product->name }}
                                     </a>
 
-                                    <div class="mt-auto flex items-center justify-between pt-4">
-                                        <span class="text-sm font-semibold text-[#2f2118]">Rp {{ number_format($product->base_price, 0, ',', '.') }}</span>
+                                    <div class="mt-auto flex items-center justify-between pt-1.5 sm:pt-4">
+                                        <span class="text-[11px] font-bold text-[#2f2118] sm:text-sm sm:font-semibold">Rp {{ number_format($product->base_price, 0, ',', '.') }}</span>
 
                                         @if(auth()->check() && auth()->user()->isAdmin())
                                             <a href="{{ route('admin.products.edit', $product) }}"
-                                                class="rounded-full bg-[#f7ebd5] px-2.5 py-1 text-[11px] font-bold text-[#593822] hover:bg-[#ebdcc3] transition"
+                                                class="rounded-full bg-[#f7ebd5] px-2.5 py-1 text-[10px] font-bold text-[#593822] hover:bg-[#ebdcc3] transition sm:text-[11px]"
                                                 title="Mode Admin: Kelola Produk">
                                                 Kelola
                                             </a>
                                         @elseif($product->is_available)
-                                            <form method="POST" action="{{ route('cart.items.store') }}" data-ajax-cart-form data-open-drawer-on-add="1">
+                                            <form method="POST" action="{{ route('cart.items.store') }}" data-ajax-cart-form data-fly-to-cart="1">
                                                 @csrf
                                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                                 <input type="hidden" name="product_variant_id" value="{{ $product->variants->first()?->id }}">
-                                                <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-full bg-[#a67251] text-base font-bold text-white transition hover:bg-[#593822]" title="Tambah ke Keranjang">
+                                                <button type="submit" class="flex h-6 w-6 items-center justify-center rounded-full bg-[#a67251] text-xs font-bold text-white transition hover:bg-[#593822] sm:h-8 sm:w-8 sm:text-base" title="Tambah ke Keranjang">
                                                     +
                                                 </button>
                                             </form>
                                         @else
-                                            <a href="{{ route('products.show', $product->slug) }}" class="rounded-full bg-[#efe2ce] px-3 py-1 text-[10px] font-bold text-[#796b62]">Detail</a>
+                                            <a href="{{ route('products.show', $product->slug) }}" class="rounded-full bg-[#efe2ce] px-2 py-0.5 text-[9px] font-bold text-[#796b62] sm:px-3 sm:py-1 sm:text-[10px]">Detail</a>
                                         @endif
                                     </div>
                                 </div>
@@ -145,7 +147,7 @@
                         @endforeach
                     </div>
 
-                    <div class="mt-8">
+                    <div class="mt-6 sm:mt-8" data-seamless-pagination>
                         {{ $products->links() }}
                     </div>
                 @endif

@@ -107,8 +107,9 @@
                             <form method="POST" action="{{ route('cart.items.update', $item) }}" data-ajax-cart-form>
                                 @csrf
                                 @method('PATCH')
-                                <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
-                                <button type="submit" class="px-3 py-1.5 text-xs font-bold text-[#593822] hover:bg-[#e8decb]">+</button>
+                                <input type="hidden" name="quantity" value="{{ min(50, $item->quantity + 1) }}">
+                                <button type="submit" @disabled($item->quantity >= 50)
+                                    class="px-3 py-1.5 text-xs font-bold text-[#593822] transition hover:bg-[#e8decb] disabled:cursor-not-allowed disabled:opacity-40">+</button>
                             </form>
                         </div>
 
@@ -154,9 +155,9 @@
                     </div>
 
                     <div class="mt-4 space-y-1.5 text-xs">
-                        <div class="flex justify-between text-[#6f5a4a]">
+                        <div class="flex justify-between gap-2 text-[#6f5a4a]">
                             <span>Subtotal &middot; <span data-cart-selected-qty>{{ $selectedQuantity }}</span> item dipilih</span>
-                            <span data-cart-selected-subtotal class="text-base font-bold text-[#593822]">Rp {{ number_format($selectedSubtotal, 0, ',', '.') }}</span>
+                            <span data-cart-selected-subtotal class="shrink-0 whitespace-nowrap text-base font-bold text-[#593822]">Rp {{ number_format($selectedSubtotal, 0, ',', '.') }}</span>
                         </div>
                         <p class="text-[11px] text-[#8f7968]">Ongkos kirim atau pickup dihitung saat halaman checkout.</p>
                     </div>

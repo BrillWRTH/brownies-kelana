@@ -22,6 +22,12 @@ class AdminAuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
+        // 2. Jika user login sebagai pelanggan, kembalikan ke dashboard pelanggan agar peran tidak tercampur
+        if (Auth::check()) {
+            return redirect()->route('dashboard')
+                ->with('error', 'Anda sedang masuk sebagai akun pelanggan. Keluar terlebih dahulu untuk membuka login Admin.');
+        }
+
         return view('admin.auth.login');
     }
 
@@ -30,6 +36,10 @@ class AdminAuthController extends Controller
      */
     public function login(Request $request): RedirectResponse
     {
+        if (Auth::check() && Auth::user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         // 1. Validasi input kredensial email/username dan password admin
         $validated = $request->validate([
             'email' => ['required', 'string', 'max:255'],
@@ -66,9 +76,14 @@ class AdminAuthController extends Controller
                 ->with('error', 'Akun admin sedang dinonaktifkan.');
         }
 
-        // 4. Aktifkan sesi login admin dan regenerasi ID sesi
+        // 4. Pastikan sesi non-admin sebelumnya dibersihkan, lalu aktifkan sesi login admin
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+        }
         Auth::login($adminUser, $request->boolean('remember'));
         $request->session()->regenerate();
+        $request->session()->flash('admin_just_logged_in', true);
 
         return redirect()->route('admin.dashboard')
             ->with('success', 'Selamat datang di Panel Admin Brownies Kelana.');

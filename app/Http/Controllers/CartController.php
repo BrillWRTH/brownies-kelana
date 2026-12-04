@@ -58,6 +58,9 @@ class CartController extends Controller
             'quantity' => ['nullable', 'integer', 'min:1', 'max:50'],
             'custom_note' => ['nullable', 'string', 'max:100'],
             'buy_now' => ['nullable', 'boolean'],
+        ], [
+            'quantity.min' => 'Jumlah minimal adalah 1 kotak.',
+            'quantity.max' => 'Jumlah maksimal per item adalah 50 kotak.',
         ]);
 
         // 2. Pastikan produk aktif dan tersedia untuk dipesan
@@ -147,12 +150,11 @@ class CartController extends Controller
 
         $successMsg = $product->name.' berhasil ditambahkan ke keranjang.';
         if ($request->expectsJson()) {
-            return $this->cartAjaxResponse($cart, $successMsg, $request, ['open_drawer' => true]);
+            return $this->cartAjaxResponse($cart, $successMsg, $request, ['open_drawer' => false]);
         }
 
         return back()
-            ->with('success', $successMsg)
-            ->with('open_cart_drawer', true);
+            ->with('success', $successMsg);
     }
 
     /**
@@ -169,6 +171,8 @@ class CartController extends Controller
         // 2. Validasi perubahan kuantitas atau aksi tambah/kurang
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:0', 'max:50'],
+        ], [
+            'quantity.max' => 'Jumlah maksimal per item adalah 50 kotak.',
         ]);
 
         // 3. Hapus item apabila kuantitas bernilai 0, atau simpan jumlah baru jika masih tersedia

@@ -44,14 +44,15 @@ class CartAndCheckoutShippingTest extends TestCase
         ])->assertRedirect()
             ->assertSessionHas('error');
 
-        // Produk tersedia berhasil masuk keranjang dengan custom note
+        // Produk tersedia berhasil masuk keranjang dengan custom note tanpa memaksa buka panel keranjang
         $this->post(route('cart.items.store'), [
             'product_id' => $fudgy->id,
             'product_variant_id' => $fudgy->variants->first()->id,
             'quantity' => 2,
             'custom_note' => 'Happy Birthday!',
         ])->assertRedirect()
-            ->assertSessionHas('open_cart_drawer', true);
+            ->assertSessionHas('success')
+            ->assertSessionMissing('open_cart_drawer');
 
         $cart = Cart::query()->where('user_id', $customer->id)->with('items')->firstOrFail();
         $item = $cart->items->firstOrFail();
@@ -475,7 +476,7 @@ class CartAndCheckoutShippingTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('open_drawer', true)
+            ->assertJsonPath('open_drawer', false)
             ->assertJsonStructure(['success', 'message', 'total_quantity', 'drawer_html', 'cart_page_html']);
 
         $cart = Cart::query()->where('user_id', $customer->id)->with('items')->firstOrFail();

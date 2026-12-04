@@ -3,18 +3,18 @@
 @section('title', 'Dashboard Pelanggan — Brownies Kelana')
 
 @section('content')
-    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <section class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         {{-- Breadcrumb Navigasi Dashboard --}}
         @include('partials.breadcrumb', ['items' => ['Dashboard Pelanggan' => null]])
 
-        <div class="flex flex-col gap-6 lg:flex-row">
+        <div class="flex flex-col gap-5 lg:flex-row lg:gap-6">
             @include('partials.customer-sidebar')
 
-            <div class="min-w-0 flex-1 space-y-6">
+            <div class="min-w-0 flex-1 space-y-5 sm:space-y-6">
                 {{-- Banner Sapaan Pelanggan Emas Karamel Persis Figma --}}
-                <div class="relative overflow-hidden rounded-2xl bg-[#a4804f] px-5 py-5 text-white shadow-xs sm:px-8 sm:py-6">
+                <div class="relative overflow-hidden rounded-2xl bg-[#a4804f] px-4 py-4 text-white shadow-xs sm:px-8 sm:py-6">
                     <div class="relative z-10 max-w-md pr-16 sm:pr-0">
-                        <h1 class="font-serif text-3xl font-bold sm:text-4xl">
+                        <h1 class="font-serif text-2xl font-bold sm:text-4xl">
                             Halo, {{ explode(' ', $user->name)[0] }}
                         </h1>
                         <p class="mt-2 max-w-md text-xs leading-relaxed text-[#fcf3e3]">
@@ -34,7 +34,7 @@
                 <div id="cek-pembayaran" class="rounded-2xl border border-[#d9c8b4] bg-white p-5 shadow-xs sm:p-6">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#efe2ce] pb-3.5">
                         <div class="flex items-center gap-2.5">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#593822] text-white">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#593822] text-white">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
                                 </svg>
@@ -111,9 +111,9 @@
                     </div>
                 @endif
 
-                {{-- Kartu Pesanan Aktif & Track 5 Langkah dengan Ikon Lingkaran --}}
-                <div class="rounded-2xl border border-[#8f6743] bg-white p-5 shadow-xs sm:p-6">
-                    <h2 class="font-serif text-lg font-bold text-[#2f2118]">Pesanan Aktif</h2>
+                {{-- Kartu Pesanan Aktif & Track 5 Langkah Sesuai UI/UX --}}
+                <div class="rounded-2xl border border-[#8f6743] bg-white p-4 shadow-xs sm:p-6">
+                    <h2 class="font-serif text-base font-bold text-[#2f2118] sm:text-lg">Pesanan Aktif</h2>
 
                     @if($activeOrder)
                         @php
@@ -128,49 +128,51 @@
                             $currentIdx = $currentIdx === false ? 0 : $currentIdx;
                         @endphp
 
-                        <div class="mt-4 rounded-xl border border-[#8f6743]/70 bg-white p-4">
-                            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                                <div class="flex items-start gap-4">
+                        <div class="mt-3 rounded-xl border border-[#8f6743]/70 bg-white p-3.5 sm:mt-4 sm:p-4">
+                            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
+                                <div class="flex items-start gap-3 sm:gap-4">
                                     <img src="{{ $firstItem?->product?->primaryImageUrl() ?? asset('images/kelana/prod-brownies-panggang.png') }}"
                                         alt="{{ $firstItem?->product_name ?? 'Produk' }}"
-                                        class="h-20 w-24 shrink-0 rounded-lg object-cover">
-                                    <div class="text-xs">
-                                        <p class="text-sm font-bold text-[#2f2118]">
+                                        class="h-16 w-20 shrink-0 rounded-lg object-cover sm:h-20 sm:w-24">
+                                    <div class="min-w-0 text-xs">
+                                        <p class="text-xs font-bold leading-snug text-[#2f2118] sm:text-sm">
                                             {{ $firstItem?->product_name ?? 'Pesanan Kelana' }}
                                             @if($activeOrder->items->count() > 1)
-                                                <span class="text-xs font-normal text-[#6f5a4a]">(+{{ $activeOrder->items->count() - 1 }} lainnya)</span>
+                                                <span class="text-[11px] font-normal text-[#6f5a4a] sm:text-xs">(+{{ $activeOrder->items->count() - 1 }} lainnya)</span>
                                             @endif
                                         </p>
                                         <p class="mt-0.5 text-[11px] text-[#796b62]">
                                             x{{ $activeOrder->items->sum('quantity') }} kotak &middot; {{ $firstItem?->variant_name ?? 'Reguler' }} &middot; {{ $activeOrder->order_number }}
                                         </p>
-                                        <p class="mt-2 font-semibold text-[#2f2118]">
+                                        <p class="mt-1.5 font-semibold text-[#2f2118] sm:mt-2">
                                             Rp {{ number_format($activeOrder->subtotal, 0, ',', '.') }}
                                             @if($activeOrder->shipping_fee > 0)
-                                                <span class="block text-[11px] font-normal text-[#6f5a4a]">+ Rp {{ number_format($activeOrder->shipping_fee, 0, ',', '.') }} (ongkir)</span>
+                                                <span class="block text-[10px] font-normal text-[#6f5a4a] sm:text-[11px]">+ Rp {{ number_format($activeOrder->shipping_fee, 0, ',', '.') }} (ongkir)</span>
                                             @endif
                                         </p>
-                                        <p class="mt-2 text-[11px] text-[#796b62]">
+                                        <p class="mt-1 text-[10px] text-[#796b62] sm:mt-2 sm:text-[11px]">
                                             Jadwal: {{ $activeOrder->scheduled_date?->locale('id')->isoFormat('D MMMM YYYY') }}, {{ $activeOrder->scheduled_time_slot }}
                                         </p>
                                     </div>
                                 </div>
 
-                                <div class="flex flex-col items-start gap-2 sm:items-end">
-                                    <span class="rounded-full bg-[#e8decb] px-3 py-0.5 text-[11px] font-semibold text-[#593822]">
-                                        {{ $activeOrder->orderStatusLabel() }}
-                                    </span>
-                                    <p class="text-lg font-bold text-[#2f2118]">
-                                        Rp {{ number_format($activeOrder->total_amount, 0, ',', '.') }}
-                                    </p>
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#efe2ce] pt-2.5 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                                    <div class="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
+                                        <span class="rounded-full bg-[#e8decb] px-2.5 py-0.5 text-[10px] font-semibold text-[#593822] sm:px-3 sm:text-[11px]">
+                                            {{ $activeOrder->orderStatusLabel() }}
+                                        </span>
+                                        <p class="text-sm font-bold text-[#2f2118] sm:text-lg">
+                                            Rp {{ number_format($activeOrder->total_amount, 0, ',', '.') }}
+                                        </p>
+                                    </div>
                                     @if(in_array($activeOrder->payment_status, ['belum_dibayar', 'menunggu_verifikasi'], true))
                                         <a href="{{ route('payments.show', $activeOrder) }}"
-                                            class="btn-kelana-primary rounded-lg px-5 py-2 text-xs">
+                                            class="btn-kelana-primary rounded-lg px-4 py-1.5 text-[11px] sm:px-5 sm:py-2 sm:text-xs">
                                             {{ $activeOrder->payment_status === 'menunggu_verifikasi' ? 'Lihat Bukti Bayar' : 'Bayar via QRIS' }}
                                         </a>
                                     @else
                                         <a href="{{ route('orders.show', $activeOrder->order_number) }}"
-                                            class="btn-kelana-outline rounded-lg px-4 py-2 text-xs">
+                                            class="btn-kelana-outline rounded-lg px-3.5 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-xs">
                                             Lihat Detail Pesanan
                                         </a>
                                     @endif
@@ -178,62 +180,44 @@
                             </div>
                         </div>
 
-                        {{-- Track 5 Langkah Mobile Vertikal (< sm) --}}
-                        <div class="mt-5 space-y-3 sm:hidden">
-                            @foreach($stepLabels as $idx => $label)
-                                @php $reached = $idx <= $currentIdx; @endphp
-                                <div class="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 {{ $reached ? 'border-[#593822]/30 bg-[#fcf3e3]' : 'border-[#efe2ce] bg-[#faf7f2]' }}">
-                                    <div class="flex items-center gap-3">
-                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $reached ? 'bg-[#593822] text-white' : 'bg-[#d8d3cc] text-white' }}">
-                                            <span class="text-[11px] font-bold">{{ $idx + 1 }}</span>
-                                        </div>
-                                        <p class="text-xs font-bold {{ $reached ? 'text-[#593822]' : 'text-[#796b62]' }}">{{ $label }}</p>
-                                    </div>
-                                    <span class="shrink-0 text-[10px] font-semibold {{ $reached ? 'text-[#593822]' : 'text-[#9e8a79]' }}">
-                                        {{ $reached ? 'Tercapai' : 'Menunggu' }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        {{-- Track 5 Langkah Horizontal Tablet & Desktop (>= sm) --}}
-                        <div class="relative mt-6 hidden grid-cols-5 gap-2 text-center sm:grid">
+                        {{-- Track 5 Langkah Horizontal Ikon Bulat (Konsisten di Mobile & Desktop) --}}
+                        <div class="relative mt-4 grid grid-cols-5 gap-1 text-center sm:mt-6 sm:gap-2">
                             @foreach($stepLabels as $idx => $label)
                                 @php $reached = $idx <= $currentIdx; @endphp
                                 <div class="relative flex flex-col items-center">
                                     @if($idx < 4)
-                                        <span class="pointer-events-none absolute left-1/2 top-4 hidden h-0.5 w-full sm:block {{ $idx < $currentIdx ? 'bg-[#593822]' : 'bg-[#d9c8b4]' }}"></span>
+                                        <span class="pointer-events-none absolute left-1/2 top-3.5 h-0.5 w-full sm:top-4 {{ $idx < $currentIdx ? 'bg-[#593822]' : 'bg-[#d9c8b4]' }}"></span>
                                     @endif
-                                    <div class="relative z-10 flex h-9 w-9 items-center justify-center rounded-full {{ $reached ? 'bg-[#593822] text-white' : 'bg-[#d8d3cc] text-white' }}">
+                                    <div class="relative z-10 flex h-7 w-7 items-center justify-center rounded-full sm:h-9 sm:w-9 {{ $reached ? 'bg-[#593822] text-white' : 'bg-[#d8d3cc] text-white' }}">
                                         @if($idx === 0)
-                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
                                         @elseif($idx === 1)
-                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
                                             </svg>
                                         @elseif($idx === 2)
-                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                                             </svg>
                                         @elseif($idx === 3)
-                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
                                             </svg>
                                         @else
-                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                                             </svg>
                                         @endif
                                     </div>
-                                    <p class="mt-1.5 text-[10px] font-bold leading-tight {{ $reached ? 'text-[#593822]' : 'text-[#796b62]' }}">{{ $label }}</p>
-                                    <span class="mt-0.5 text-[9px] text-[#9e8a79]">{{ $reached ? 'Tercapai' : 'Belum tercapai' }}</span>
+                                    <p class="mt-1 text-[9px] font-bold leading-tight sm:mt-1.5 sm:text-[10px] {{ $reached ? 'text-[#593822]' : 'text-[#796b62]' }}">{{ $label }}</p>
+                                    <span class="mt-0.5 text-[8px] leading-tight text-[#9e8a79] sm:text-[9px]">{{ $reached ? 'Tercapai' : 'Belum tercapai' }}</span>
                                 </div>
                             @endforeach
                         </div>
 
-                        <div class="mt-4 flex justify-end">
+                        <div class="mt-3.5 flex justify-end sm:mt-4">
                             <a href="{{ route('orders.show', $activeOrder->order_number) }}" class="text-xs font-bold text-[#593822] hover:underline">
                                 Lihat Detail Lengkap &rarr;
                             </a>
@@ -279,9 +263,9 @@
                     </div>
                 </div>
 
-                {{-- Riwayat Pesanan + Filter Tab (dengan fragment id #riwayat-pesanan agar tidak lompat ke atas) --}}
-                <div id="riwayat-pesanan" class="scroll-mt-24 rounded-2xl border border-[#8f6743] bg-white p-5 shadow-xs sm:p-6">
-                    <h2 class="font-serif text-lg font-bold text-[#2f2118]">Riwayat Pesanan</h2>
+                {{-- Riwayat Pesanan + Filter Tab Seamless (Tanpa Reload / Tanpa Lompat ke Atas) --}}
+                <div id="riwayat-pesanan" data-seamless-container="customer-orders" class="scroll-mt-24 rounded-2xl border border-[#8f6743] bg-white p-4 shadow-xs sm:p-6">
+                    <h2 class="font-serif text-base font-bold text-[#2f2118] sm:text-lg">Riwayat Pesanan</h2>
 
                     @php
                         $filterTabs = [
@@ -295,63 +279,74 @@
                         ];
                     @endphp
 
-                    <div class="mt-4 flex flex-wrap gap-2">
+                    <div class="mt-3 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2">
                         @foreach($filterTabs as $tabKey => $tabLabel)
-                            <a href="{{ route('dashboard', $tabKey === 'semua' ? [] : ['status' => $tabKey]) . '#riwayat-pesanan' }}"
-                                class="rounded-full border px-3.5 py-1 text-xs font-semibold transition {{ $statusFilter === $tabKey ? 'border-[#593822] bg-[#593822] text-white' : 'border-[#8f6743] bg-white text-[#593822] hover:bg-[#f7ebd5]' }}">
+                            <a href="{{ route('dashboard', $tabKey === 'semua' ? [] : ['status' => $tabKey]) }}"
+                                data-seamless-link="customer-orders"
+                                class="rounded-full border px-3 py-1 text-[11px] font-semibold transition sm:px-3.5 sm:text-xs {{ $statusFilter === $tabKey ? 'border-[#593822] bg-[#593822] text-white' : 'border-[#8f6743] bg-white text-[#593822] hover:bg-[#f7ebd5]' }}">
                                 {{ $tabLabel }}
                             </a>
                         @endforeach
                     </div>
 
                     @if($orders->isEmpty())
-                        <div class="mt-6 rounded-2xl border border-[#efe2ce] bg-[#fcf3e3] p-8 text-center">
+                        <div class="mt-5 rounded-2xl border border-[#efe2ce] bg-[#fcf3e3] p-6 text-center sm:mt-6 sm:p-8">
                             <p class="text-sm font-bold text-[#593822]">Belum ada pesanan pada kategori ini</p>
                             <p class="mt-1 text-xs text-[#796b62]">Temukan pilihan produk favoritmu di katalog kami.</p>
                             <a href="{{ route('products.index') }}" class="btn-kelana-primary mt-4 rounded-lg text-xs">Jelajahi Produk</a>
                         </div>
                     @else
-                        <div class="mt-5 divide-y divide-[#efe2ce]">
+                        {{-- Kumpulan Order Card Vertikal (Ringkas di Mobile dengan Load More + Simetris di Desktop) --}}
+                        <div data-load-more-group class="mt-4 space-y-2.5 sm:mt-5 sm:space-y-3">
                             @foreach($orders as $order)
-                                @php $orderThumb = $order->items->first()?->product?->primaryImageUrl() ?? asset('images/kelana/prod-brownies-panggang.png'); @endphp
-                                <div class="flex flex-col justify-between gap-4 py-4 transition sm:flex-row sm:items-center">
-                                    <div class="flex items-center gap-3.5">
-                                        <img src="{{ $orderThumb }}" alt="{{ $order->order_number }}" class="h-12 w-12 shrink-0 rounded-lg object-cover">
-                                        <div>
-                                            <p class="text-xs font-bold text-[#2f2118]">
+                                @php
+                                    $orderThumb = $order->items->first()?->product?->primaryImageUrl() ?? asset('images/kelana/prod-brownies-panggang.png');
+                                    $isHiddenOnMobile = $loop->index >= 4;
+                                @endphp
+                                <div data-load-more-item
+                                    class="{{ $isHiddenOnMobile ? 'kelana-mobile-hidden' : '' }} rounded-xl border border-[#d9c8b4]/80 bg-[#fdfbf6] p-3.5 shadow-2xs transition hover:border-[#8f6743] hover:bg-white sm:flex sm:items-center sm:justify-between sm:gap-4 sm:p-4">
+                                    <div class="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+                                        <img src="{{ $orderThumb }}" alt="{{ $order->order_number }}" class="h-12 w-12 shrink-0 rounded-lg border border-[#efe2ce] object-cover">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center justify-between gap-1 sm:hidden">
+                                                <span class="text-[11px] font-bold text-[#593822]">{{ $order->order_number }}</span>
+                                                <span class="text-[10px] font-medium text-[#796b62]">{{ $order->scheduled_date?->locale('id')->isoFormat('D MMM YYYY') }}</span>
+                                            </div>
+                                            <p class="mt-0.5 line-clamp-2 text-xs font-bold leading-snug text-[#2f2118] sm:mt-0 sm:line-clamp-none">
                                                 {{ $order->items->map(fn ($i) => $i->quantity.'x '.$i->product_name)->implode(', ') }}
                                             </p>
                                             <p class="mt-0.5 text-[11px] text-[#796b62]">
-                                                {{ $order->order_number }} &middot; {{ $order->items->sum('quantity') }} kotak &middot;
+                                                <span class="hidden sm:inline">{{ $order->order_number }} &middot; </span>{{ $order->items->sum('quantity') }} kotak &middot;
                                                 <strong class="text-[#593822]">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong>
                                             </p>
                                         </div>
                                     </div>
 
-                                    <div class="flex flex-wrap items-center justify-between gap-3 sm:justify-end sm:gap-4">
-                                        <div class="flex flex-row flex-wrap items-center gap-1.5 sm:flex-col sm:items-center sm:gap-1">
-                                            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold
+                                    {{-- Susunan Rapi & Simetris: Status, Tanggal, Aksi --}}
+                                    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#efe2ce] pt-2.5 sm:mt-0 sm:grid sm:shrink-0 sm:grid-cols-[140px_108px_132px] sm:items-center sm:gap-3.5 sm:border-t-0 sm:pt-0">
+                                        <div class="flex flex-row flex-wrap items-center gap-1 sm:flex-col sm:items-center">
+                                            <span class="rounded-full px-2.5 py-0.5 text-center text-[10px] font-bold
                                                 {{ in_array($order->order_status, ['dibatalkan', 'kedaluwarsa'], true) ? 'bg-red-100 text-red-700' : 'bg-[#e8decb] text-[#593822]' }}">
                                                 {{ $order->orderStatusLabel() }}
                                             </span>
-                                            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold
+                                            <span class="rounded-full px-2.5 py-0.5 text-center text-[10px] font-bold
                                                 {{ $order->payment_status === 'lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f7ebd5] text-[#8f6743]' }}">
                                                 {{ $order->paymentStatusLabel() }}
                                             </span>
                                         </div>
 
-                                        <span class="text-[11px] text-[#6f5a4a]">
+                                        <span class="hidden text-[11px] font-medium text-[#6f5a4a] sm:block sm:text-center">
                                             {{ $order->scheduled_date?->locale('id')->isoFormat('D MMMM YYYY') }}
                                         </span>
 
-                                        <div class="flex w-full gap-2 sm:w-auto sm:flex-col sm:gap-1.5">
+                                        <div class="flex w-full gap-2 sm:w-full sm:flex-col sm:gap-1.5">
                                             <a href="{{ route('orders.show', $order->order_number) }}"
-                                                class="flex-1 rounded-lg border border-[#8f6743] bg-white px-4 py-1.5 text-center text-[11px] font-bold text-[#593822] hover:bg-[#f7ebd5] sm:flex-none sm:py-1">
+                                                class="flex-1 rounded-lg border border-[#8f6743] bg-white px-3 py-1.5 text-center text-[11px] font-bold text-[#593822] transition hover:bg-[#f7ebd5] sm:w-full sm:flex-none sm:py-1">
                                                 Detail
                                             </a>
                                             @if(in_array($order->payment_status, ['belum_dibayar', 'menunggu_verifikasi'], true))
                                                 <a href="{{ route('payments.show', $order) }}"
-                                                    class="flex-1 rounded-lg bg-[#593822] px-4 py-1.5 text-center text-[11px] font-bold text-white hover:bg-[#492d1a] sm:flex-none sm:py-1">
+                                                    class="flex-1 rounded-lg bg-[#593822] px-3 py-1.5 text-center text-[11px] font-bold text-white transition hover:bg-[#492d1a] sm:w-full sm:flex-none sm:py-1">
                                                     {{ $order->payment_status === 'menunggu_verifikasi' ? 'Cek Bukti Bayar' : 'Bayar QRIS' }}
                                                 </a>
                                             @endif
@@ -359,10 +354,19 @@
                                     </div>
                                 </div>
                             @endforeach
+
+                            @if($orders->count() > 4)
+                                <div data-load-more-wrapper class="pt-1 text-center md:hidden">
+                                    <button type="button" data-load-more-btn data-load-more-step="4"
+                                        class="btn-kelana-outline w-full rounded-xl text-xs">
+                                        Tampilkan Pesanan Lainnya (<span data-load-more-remaining>{{ $orders->count() - 4 }}</span> lagi)
+                                    </button>
+                                </div>
+                            @endif
                         </div>
 
-                        <div class="mt-6">
-                            {{ $orders->fragment('riwayat-pesanan')->links() }}
+                        <div class="mt-5 sm:mt-6" data-seamless-pagination>
+                            {{ $orders->links() }}
                         </div>
                     @endif
                 </div>

@@ -61,10 +61,16 @@ class AuthController extends Controller
         $this->mergeGuestCart($guestSessionId, $loggedInUser);
         $request->session()->regenerate();
 
-        // 5. Arahkan sesuai role pengguna
+        // 5. Blokir akun admin agar tidak bisa masuk melalui form login pelanggan
         if ($loggedInUser->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang kembali, Admin.');
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Akun Admin tidak diperbolehkan masuk melalui halaman login pelanggan. Gunakan halaman Login Admin.'])
+                ->with('error', 'Akun Admin wajib masuk melalui portal Login Admin.');
         }
 
         return redirect()->intended(route('dashboard'))

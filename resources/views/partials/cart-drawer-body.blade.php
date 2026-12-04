@@ -116,8 +116,9 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="from_drawer" value="1">
-                                    <input type="hidden" name="quantity" value="{{ $item->quantity + 1 }}">
-                                    <button type="submit" class="px-2.5 py-1 text-xs font-bold text-[#593822] hover:bg-[#f7ebd5]">+</button>
+                                    <input type="hidden" name="quantity" value="{{ min(50, $item->quantity + 1) }}">
+                                    <button type="submit" @disabled($item->quantity >= 50)
+                                        class="px-2.5 py-1 text-xs font-bold text-[#593822] transition hover:bg-[#f7ebd5] disabled:cursor-not-allowed disabled:opacity-40">+</button>
                                 </form>
                             </div>
 
@@ -149,11 +150,11 @@
 
 <div class="border-t border-[#efe2ce] bg-white px-4 py-4 sm:px-6 sm:py-5">
     @if($cart && $cart->items->isNotEmpty())
-        <div class="mb-2.5 flex items-center justify-between">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-[#6f5d50]">
                 Subtotal terpilih (<span data-cart-selected-qty>{{ $cartSelectedQty }}</span> item)
             </span>
-            <span data-cart-selected-subtotal class="text-base font-bold text-[#593822]">
+            <span data-cart-selected-subtotal class="shrink-0 whitespace-nowrap text-base font-bold text-[#593822]">
                 Rp {{ number_format($cartSelectedSubtotal, 0, ',', '.') }}
             </span>
         </div>

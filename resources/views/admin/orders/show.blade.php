@@ -65,14 +65,14 @@
 
                 {{-- Navigasi Breadcrumb Kartu: Menghemat Screen & Anti Terpotong --}}
                 <nav data-card-breadcrumbs data-default-tab="items"
-                    class="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs">
+                    class="flex flex-wrap items-center justify-start gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:justify-between">
                     <button type="button" data-card-tab="items"
                         class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
                         <span>Rincian Item</span>
                     </button>
 
-                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
@@ -82,7 +82,7 @@
                         <span>Pemesan &amp; Kirim</span>
                     </button>
 
-                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
@@ -114,7 +114,7 @@
                                         </p>
                                     @endif
                                 </div>
-                                <p class="font-bold text-[#28211c]">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</p>
+                                <p class="shrink-0 whitespace-nowrap font-bold text-[#28211c]">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</p>
                             </div>
                         @endforeach
                     </div>
@@ -410,10 +410,15 @@
                             </p>
                         </div>
 
-                        <form method="POST" action="{{ route('admin.orders.mark-paid', $order) }}">
+                        <form method="POST" action="{{ route('admin.orders.mark-paid', $order) }}"
+                            data-swal-confirm="Konfirmasi pembayaran QRIS untuk pesanan {{ $order->order_number }} sebesar Rp {{ number_format($order->total_amount, 0, ',', '.') }} sudah diterima &amp; valid?"
+                            data-swal-title="Verifikasi Pembayaran QRIS"
+                            data-swal-icon="question"
+                            data-swal-confirm-text="Ya, Pembayaran Valid"
+                            data-swal-cancel-text="Periksa Lagi"
+                            data-swal-confirm-color="#047857">
                             @csrf
                             <button type="submit"
-                                onclick="return confirm('Konfirmasi pembayaran QRIS untuk pesanan {{ $order->order_number }} sebesar Rp {{ number_format($order->total_amount, 0, ',', '.') }} sudah diterima & valid?');"
                                 class="btn-kelana-success w-full text-xs">
                                 &#10003; Verifikasi Pembayaran Berhasil (Lunas &amp; Proses)
                             </button>
@@ -483,28 +488,39 @@
 
                 {{-- Pembatalan / Hapus Arsip Pesanan --}}
                 @if(!in_array($order->order_status, ['dibatalkan', 'kedaluwarsa']))
-                    <div class="rounded-2xl border border-red-200 bg-white p-5 shadow-xs">
-                        <h3 class="text-sm font-semibold text-red-800">Batalkan Pesanan</h3>
-                        <p class="mt-1 text-[11px] text-[#796b62]">
-                            Pembatalan wajib menyertakan alasan agar terekam di riwayat pelanggan.
-                        </p>
-                        <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="mt-3 space-y-3">
-                            @csrf
-                            <div>
-                                <label for="cancellation_reason" class="kelana-label text-red-800">Alasan Pembatalan *</label>
-                                <input id="cancellation_reason" name="cancellation_reason" type="text" required
-                                    placeholder="Contoh: Dibatalkan atas permintaan pelanggan via WA" class="kelana-input text-xs">
-                            </div>
-                            @if($order->payment_status === 'lunas')
-                                <label class="inline-flex items-center gap-2 text-xs text-[#5e524a]">
-                                    <input type="checkbox" name="mark_refund" value="1" class="rounded border-red-300 text-red-700">
-                                    <span>Tandai status pembayaran menjadi Refund</span>
-                                </label>
-                            @endif
-                            <button type="submit" class="btn-kelana-danger w-full text-xs">
-                                Batalkan Pesanan Ini
+                    <div class="rounded-2xl border border-red-200 bg-white p-4 shadow-xs sm:p-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-red-800">Batalkan Pesanan</h3>
+                            <button type="button" data-collapse-toggle="admin-cancel-order-body" aria-expanded="false"
+                                class="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700 lg:hidden">
+                                <span>Buka</span>
+                                <svg data-collapse-chevron class="h-3.5 w-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
                             </button>
-                        </form>
+                        </div>
+                        <div id="admin-cancel-order-body" class="hidden lg:block">
+                            <p class="mt-1 text-[11px] text-[#796b62]">
+                                Pembatalan wajib menyertakan alasan agar terekam di riwayat pelanggan.
+                            </p>
+                            <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="mt-3 space-y-3">
+                                @csrf
+                                <div>
+                                    <label for="cancellation_reason" class="kelana-label text-red-800">Alasan Pembatalan *</label>
+                                    <input id="cancellation_reason" name="cancellation_reason" type="text" required
+                                        placeholder="Contoh: Dibatalkan atas permintaan pelanggan via WA" class="kelana-input text-xs">
+                                </div>
+                                @if($order->payment_status === 'lunas')
+                                    <label class="inline-flex items-center gap-2 text-xs text-[#5e524a]">
+                                        <input type="checkbox" name="mark_refund" value="1" class="rounded border-red-300 text-red-700">
+                                        <span>Tandai status pembayaran menjadi Refund</span>
+                                    </label>
+                                @endif
+                                <button type="submit" class="btn-kelana-danger w-full text-xs">
+                                    Batalkan Pesanan Ini
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @else
                     <div class="rounded-2xl border border-red-200 bg-red-50/60 p-5 shadow-xs">

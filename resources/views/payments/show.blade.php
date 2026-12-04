@@ -37,7 +37,7 @@
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="{{ route('orders.show', $order->order_number) }}" aria-label="Kembali ke Detail Pesanan"
-                    class="flex h-8 w-8 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white text-[#593822] transition hover:bg-[#f7ebd5]">
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white text-[#593822] transition hover:bg-[#f7ebd5]">
                     &larr;
                 </a>
                 <div>
@@ -87,14 +87,14 @@
 
                 {{-- Navigasi Breadcrumb Langkah Pembayaran: Menghemat Screen & Anti Terpotong --}}
                 <nav data-card-breadcrumbs data-default-tab="{{ $isWaitingVerification || $payment?->proof_path ? 'proof' : 'qris' }}"
-                    class="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs">
+                    class="flex flex-wrap items-center justify-start gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:justify-between">
                     <button type="button" data-card-tab="qris"
                         class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                         <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
                         <span>Scan QRIS</span>
                     </button>
 
-                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
@@ -107,7 +107,7 @@
                         @endif
                     </button>
 
-                    <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
 
@@ -239,10 +239,10 @@
 
                             <div>
                                 <label for="payment_proof" class="kelana-label">
-                                    {{ $payment?->proof_path ? 'Unggah Ulang Foto / Screenshot Bukti Bayar (Opsional)' : 'Foto / Screenshot Bukti Pembayaran QRIS *' }}
+                                    {{ $payment?->proof_path ? 'Unggah Ulang Foto / Screenshot Bukti Bayar (Pilih File Baru)' : 'Foto / Screenshot Bukti Pembayaran QRIS *' }}
                                 </label>
                                 <input id="payment_proof" name="payment_proof" type="file" accept="image/jpeg,image/png,image/webp" required
-                                    class="kelana-input py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#593822] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#432917]">
+                                    class="kelana-input min-w-0 max-w-full overflow-hidden py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#593822] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#432917]">
                                 <p class="mt-1 text-[11px] text-[#796b62]">Format JPG, PNG, atau WEBP (maks. 5MB). Pastikan nominal dan status berhasil terlihat jelas.</p>
                                 @error('payment_proof')
                                     <p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>
@@ -437,21 +437,41 @@
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', () => {
-                // 1. Tombol Salin Nominal Pembayaran
+                // 1. Tombol Salin Nominal Pembayaran (dengan fallback clipboard HTTP)
                 const copyAmountBtn = document.getElementById('copy-amount-btn');
                 if (copyAmountBtn) {
-                    copyAmountBtn.addEventListener('click', () => {
+                    const markCopied = () => {
+                        const original = copyAmountBtn.textContent;
+                        copyAmountBtn.textContent = 'Nominal Tersalin \u2713';
+                        window.Toast?.fire({
+                            icon: 'success',
+                            title: 'Nominal pembayaran berhasil disalin!'
+                        });
+                        setTimeout(() => copyAmountBtn.textContent = original, 1800);
+                    };
+
+                    copyAmountBtn.addEventListener('click', async () => {
                         const amount = copyAmountBtn.dataset.amount || '';
                         if (!amount) return;
-                        navigator.clipboard?.writeText(amount).then(() => {
-                            const original = copyAmountBtn.textContent;
-                            copyAmountBtn.textContent = 'Nominal Tersalin ✓';
-                            window.Toast?.fire({
-                                icon: 'success',
-                                title: 'Nominal pembayaran berhasil disalin!'
-                            });
-                            setTimeout(() => copyAmountBtn.textContent = original, 1800);
-                        });
+                        try {
+                            if (navigator.clipboard?.writeText) {
+                                await navigator.clipboard.writeText(amount);
+                                markCopied();
+                                return;
+                            }
+                        } catch {
+                            // Lanjutkan ke fallback copy di bawah
+                        }
+                        const tmp = document.createElement('textarea');
+                        tmp.value = amount;
+                        tmp.setAttribute('readonly', '');
+                        tmp.style.position = 'fixed';
+                        tmp.style.opacity = '0';
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        document.execCommand('copy');
+                        tmp.remove();
+                        markCopied();
                     });
                 }
 
@@ -479,19 +499,25 @@
                 const countdownEl = document.getElementById('payment-countdown');
                 if (countdownEl) {
                     const deadlineUnix = parseInt(countdownEl.dataset.deadline || '0', 10);
-                    const tick = () => {
-                        const diff = deadlineUnix - Math.floor(Date.now() / 1000);
-                        if (diff <= 0) {
-                            countdownEl.textContent = '00:00';
-                            window.location.href = @json(route('payments.result', ['order' => $order, 'state' => 'kedaluwarsa']));
-                            return;
-                        }
-                        const mins = String(Math.floor(diff / 60)).padStart(2, '0');
-                        const secs = String(diff % 60).padStart(2, '0');
-                        countdownEl.textContent = `${mins}:${secs}`;
-                    };
-                    tick();
-                    setInterval(tick, 1000);
+                    if (deadlineUnix > 0) {
+                        let countdownTimer = null;
+                        const tick = () => {
+                            const diff = deadlineUnix - Math.floor(Date.now() / 1000);
+                            if (diff <= 0) {
+                                countdownEl.textContent = '00:00';
+                                if (countdownTimer) clearInterval(countdownTimer);
+                                window.location.href = @json(route('payments.result', ['order' => $order, 'state' => 'kedaluwarsa']));
+                                return;
+                            }
+                            const mins = String(Math.floor(diff / 60)).padStart(2, '0');
+                            const secs = String(diff % 60).padStart(2, '0');
+                            countdownEl.textContent = `${mins}:${secs}`;
+                        };
+                        tick();
+                        countdownTimer = setInterval(tick, 1000);
+                    } else {
+                        countdownEl.textContent = 'Menunggu Pembayaran';
+                    }
                 }
             });
         </script>

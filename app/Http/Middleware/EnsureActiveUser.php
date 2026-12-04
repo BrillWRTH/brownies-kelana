@@ -23,6 +23,12 @@ class EnsureActiveUser
                 ->with('error', 'Akun Anda sedang dinonaktifkan. Hubungi CS WhatsApp Brownies Kelana untuk bantuan.');
         }
 
+        // 2. Akun admin tidak mengakses halaman dashboard atau checkout pelanggan
+        if ($request->user() && $request->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard')
+                ->with('error', 'Akun admin tidak mengakses halaman pelanggan.');
+        }
+
         return $next($request);
     }
 }

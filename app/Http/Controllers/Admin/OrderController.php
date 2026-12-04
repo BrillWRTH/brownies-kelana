@@ -613,16 +613,20 @@ class OrderController extends Controller
         ]);
 
         // 4. Simpan log operasional kurir dan beri notifikasi pelanggan
+        $courierPhone = $validated['courier_phone'] ?? null;
+        $courierPlate = $validated['courier_vehicle_plate'] ?? null;
+        $receivedBy = $validated['received_by'] ?? null;
+
         $courierSummary = 'Kurir '.$validated['courier_name']
-            .($validated['courier_vehicle_plate'] ? ' ('.$validated['courier_vehicle_plate'].')' : '')
-            .($validated['courier_phone'] ? ' · HP '.$validated['courier_phone'] : '');
+            .($courierPlate ? ' ('.$courierPlate.')' : '')
+            .($courierPhone ? ' · HP '.$courierPhone : '');
 
         $order->logs()->create([
             'user_id' => Auth::id(),
             'actor_name' => Auth::user()->name,
             'event_type' => 'courier_updated',
             'title' => $newStatus === 'sampai_tujuan' ? 'Sampai Tujuan · Bukti Diunggah' : 'Informasi Kurir Diperbarui',
-            'description' => $courierSummary.($validated['received_by'] ? ' · Diterima oleh: '.$validated['received_by'] : ''),
+            'description' => $courierSummary.($receivedBy ? ' · Diterima oleh: '.$receivedBy : ''),
         ]);
 
         if (in_array($newStatus, ['dalam_pengiriman', 'sampai_tujuan'], true)) {

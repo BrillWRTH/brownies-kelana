@@ -56,14 +56,17 @@ class AppServiceProvider extends ServiceProvider
             $customerNotifications = collect();
             $customerUnreadCount = 0;
             $adminUnreadCount = 0;
+            $latestAdminNotification = null;
 
             if (Schema::hasTable('user_notifications') && Auth::check()) {
                 $currentUser = Auth::user();
                 if ($currentUser->isAdmin()) {
-                    $adminUnreadCount = UserNotification::query()
+                    $adminUnreadQuery = UserNotification::query()
                         ->where('audience', 'admin')
-                        ->whereNull('read_at')
-                        ->count();
+                        ->whereNull('read_at');
+
+                    $adminUnreadCount = (clone $adminUnreadQuery)->count();
+                    $latestAdminNotification = (clone $adminUnreadQuery)->latest()->first();
                 } else {
                     $customerNotifications = UserNotification::query()
                         ->where('audience', 'customer')
@@ -86,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
                 'sharedCustomerNotifications' => $customerNotifications,
                 'sharedCustomerUnreadCount' => $customerUnreadCount,
                 'sharedAdminUnreadCount' => $adminUnreadCount,
+                'sharedLatestAdminNotification' => $latestAdminNotification,
             ]);
         });
     }

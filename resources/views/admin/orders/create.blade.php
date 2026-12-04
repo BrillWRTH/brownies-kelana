@@ -26,14 +26,14 @@
     @endphp
 
     <div class="mx-auto max-w-5xl space-y-5">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="font-serif text-xl font-bold text-[#28211c]">Buat Pesanan Manual WhatsApp</h1>
                 <p class="mt-1 text-xs text-[#796b62]">
                     Catat pesanan pelanggan yang masuk lewat chat WhatsApp agar ikut terhitung di rekap produksi &amp; kuota harian.
                 </p>
             </div>
-            <a href="{{ route('admin.orders.index') }}" class="btn-kelana-outline px-4 py-2 text-xs">&larr; Kembali</a>
+            <a href="{{ route('admin.orders.index') }}" class="btn-kelana-outline shrink-0 whitespace-nowrap px-4 py-2 text-xs">&larr; Kembali</a>
         </div>
 
         <form method="POST" action="{{ route('admin.orders.store') }}" class="grid gap-6 lg:grid-cols-12">

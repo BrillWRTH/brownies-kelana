@@ -220,9 +220,9 @@ class StoreSetting extends Model
                 ];
             }
 
-            $baseKm = (float) ($this->distance_base_km ?: 3.0);
-            $baseFee = (int) ($this->distance_base_fee ?: 10000);
-            $perKmFee = (int) ($this->distance_per_km_fee ?: 2500);
+            $baseKm = (float) ($this->distance_base_km ?? 3.0);
+            $baseFee = (int) ($this->distance_base_fee ?? 10000);
+            $perKmFee = (int) ($this->distance_per_km_fee ?? 2500);
             $extraKm = (float) max(0.0, ceil($jarak - $baseKm));
             $additionalFee = (int) ($extraKm * $perKmFee);
             $subtotalFee = $baseFee + $additionalFee;
@@ -233,7 +233,7 @@ class StoreSetting extends Model
 
             $rawFee = $subtotalFee + $marginFee;
 
-            $rounding = (int) ($this->shipping_rounding ?: 500);
+            $rounding = (int) ($this->shipping_rounding ?? 500);
             $finalFee = $rounding > 0 ? (int) (ceil($rawFee / $rounding) * $rounding) : $rawFee;
 
             $serviceName = $this->shipping_service_name ?: 'Kurir Kelana / GoSend';

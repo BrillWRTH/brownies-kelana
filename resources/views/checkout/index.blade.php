@@ -19,12 +19,12 @@
         $initialSlot = old('scheduled_time_slot', ($storeSetting->delivery_slots ?? ['09.00-11.00 WIB'])[0] ?? '09.00-11.00 WIB');
     @endphp
 
-    <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <section class="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {{-- Header Ringkas Checkout + Indikator Langkah --}}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="{{ route('cart.index') }}" aria-label="Kembali ke Keranjang"
-                    class="flex h-8 w-8 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white text-[#593822] transition hover:bg-[#f7ebd5]">
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white text-[#593822] transition hover:bg-[#f7ebd5]">
                     &larr;
                 </a>
                 <div>
@@ -41,14 +41,14 @@
         {{-- Navigasi Breadcrumb Stepper Checkout ala Online Shop --}}
         <nav data-checkout-breadcrumbs data-default-tab="{{ $defaultCheckoutTab }}"
             aria-label="Tahapan Checkout"
-            class="mb-5 flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:gap-2">
+            class="mb-5 flex flex-wrap items-center justify-start gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:justify-between sm:gap-2">
             <a href="{{ route('cart.index') }}"
                 class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-[#6f5a4a] transition hover:bg-[#f7ebd5] hover:text-[#593822] sm:px-3">
                 <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700">&#10003;</span>
                 <span>Keranjang</span>
             </a>
 
-            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
 
@@ -58,7 +58,7 @@
                 <span>Pemesan &amp; Penerima</span>
             </button>
 
-            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
 
@@ -68,7 +68,7 @@
                 <span>Pengiriman &amp; Alamat</span>
             </button>
 
-            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
 
@@ -78,7 +78,7 @@
                 <span>Jadwal H-1</span>
             </button>
 
-            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
 
@@ -97,9 +97,9 @@
 
                 {{-- LANGKAH 1: Data Pemesan & Informasi Penerima --}}
                 <div data-checkout-panel="buyer" class="kelana-card">
-                    <div class="kelana-card-header flex items-center justify-between">
+                    <div class="kelana-card-header flex items-center justify-between gap-3">
                         <span>1. Informasi Pemesan &amp; Penerima</span>
-                        <span class="text-[11px] font-normal text-[#f7ebd5]">Langkah 1/4</span>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 1/4</span>
                     </div>
 
                     <div class="space-y-4 p-5">
@@ -167,9 +167,9 @@
 
                 {{-- LANGKAH 2: Metode Penerimaan & Alamat / Lokasi Pickup --}}
                 <div data-checkout-panel="shipping" class="hidden kelana-card">
-                    <div class="kelana-card-header flex items-center justify-between">
+                    <div class="kelana-card-header flex items-center justify-between gap-3">
                         <span>2. Metode Pengiriman &amp; Alamat</span>
-                        <span class="text-[11px] font-normal text-[#f7ebd5]">Langkah 2/4</span>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 2/4</span>
                     </div>
 
                     <div class="p-5">
@@ -336,9 +336,9 @@
 
                 {{-- LANGKAH 3: Jadwal Pengiriman / Pengambilan (Kalender Pre-Order H-1 Ringkas) --}}
                 <div data-checkout-panel="schedule" class="hidden kelana-card">
-                    <div class="kelana-card-header flex items-center justify-between">
+                    <div class="kelana-card-header flex items-center justify-between gap-3">
                         <span>3. Jadwal Pengiriman / Pengambilan</span>
-                        <span class="text-[11px] font-normal text-[#f7ebd5]">Langkah 3/4</span>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 3/4</span>
                     </div>
 
                     <div class="p-5">
@@ -443,9 +443,9 @@
 
                 {{-- LANGKAH 4: Catatan Pesanan & Metode Pembayaran QRIS --}}
                 <div data-checkout-panel="payment" class="hidden kelana-card">
-                    <div class="kelana-card-header flex items-center justify-between">
+                    <div class="kelana-card-header flex items-center justify-between gap-3">
                         <span>4. Catatan &amp; Metode Pembayaran</span>
-                        <span class="text-[11px] font-normal text-[#f7ebd5]">Langkah 4/4</span>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 4/4</span>
                     </div>
 
                     <div class="space-y-4 p-5">
@@ -536,13 +536,13 @@
                         </div>
 
                         <div class="mt-3 space-y-1.5 border-b border-[#efe2ce] pb-3 text-xs">
-                            <div class="flex justify-between text-[#5e4d3e]">
+                            <div class="flex justify-between gap-3 text-[#5e4d3e]">
                                 <span>Total Harga</span>
-                                <span class="font-bold text-[#2f2118]">Rp {{ number_format($selectedSubtotal, 0, ',', '.') }}</span>
+                                <span class="shrink-0 whitespace-nowrap font-bold text-[#2f2118]">Rp {{ number_format($selectedSubtotal, 0, ',', '.') }}</span>
                             </div>
-                            <div class="flex justify-between text-[#5e4d3e]">
-                                <span id="summary-shipping-label">{{ $initialShipping['label'] }}</span>
-                                <span class="font-bold text-[#2f2118]" id="summary-shipping-fee">Rp {{ number_format($initialShipping['fee'], 0, ',', '.') }}</span>
+                            <div class="flex justify-between gap-3 text-[#5e4d3e]">
+                                <span id="summary-shipping-label" class="min-w-0">{{ $initialShipping['label'] }}</span>
+                                <span class="shrink-0 whitespace-nowrap font-bold text-[#2f2118]" id="summary-shipping-fee">Rp {{ number_format($initialShipping['fee'], 0, ',', '.') }}</span>
                             </div>
                         </div>
 

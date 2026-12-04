@@ -96,7 +96,7 @@ class CustomerDashboardController extends Controller
             $notificationsQuery->where('category', $categoryFilter);
         }
 
-        $notifications = $notificationsQuery->paginate(12)->withQueryString();
+        $notifications = $notificationsQuery->paginate(6)->withQueryString();
         $storeSetting = StoreSetting::current();
 
         return view('customer.notifications', compact(
@@ -169,9 +169,23 @@ class CustomerDashboardController extends Controller
      */
     public function profile(): View
     {
+        $user = Auth::user();
+        $totalOrdersCount = $user->orders()->count();
+        $activeOrdersCount = $user->orders()
+            ->whereNotIn('order_status', ['sampai_tujuan', 'sudah_diambil', 'dibatalkan', 'kedaluwarsa'])
+            ->count();
+        $savedAddresses = $user->addresses()
+            ->orderByDesc('is_default')
+            ->latest()
+            ->limit(2)
+            ->get();
+
         return view('customer.profile', [
-            'user' => Auth::user(),
+            'user' => $user,
             'storeSetting' => StoreSetting::current(),
+            'totalOrdersCount' => $totalOrdersCount,
+            'activeOrdersCount' => $activeOrdersCount,
+            'savedAddresses' => $savedAddresses,
         ]);
     }
 
@@ -220,7 +234,24 @@ class CustomerDashboardController extends Controller
             }
         }
 
-        // 3. Simpan perubahan data profil pelanggan ke database
+        // 3. Simpan perubahan data profil pelanggan ke database dan beri notifikasi admin jika ada pembaruan
+        $changedFields = [];
+        if ($validated['name'] !== $user->name) {
+            $changedFields[] = 'nama';
+        }
+        if ($validated['email'] !== $user->email) {
+            $changedFields[] = 'email';
+        }
+        if ($validated['phone'] !== $user->phone) {
+            $changedFields[] = 'no. HP';
+        }
+        if (($validated['secondary_phone'] ?? null) !== $user->secondary_phone) {
+            $changedFields[] = 'no. HP cadangan';
+        }
+        if (($validated['saved_address'] ?? null) !== $user->saved_address) {
+            $changedFields[] = 'alamat';
+        }
+
         $emailChanged = $validated['email'] !== $user->email;
         $updatePayload = [
             'name' => $validated['name'],
@@ -236,9 +267,24 @@ class CustomerDashboardController extends Controller
 
         if (! empty($validated['password'])) {
             $updatePayload['password'] = Hash::make($validated['password']);
+            $changedFields[] = 'kata sandi';
         }
 
         $user->update($updatePayload);
+
+        if (! empty($changedFields)) {
+            UserNotification::create([
+                'user_id' => null,
+                'order_id' => null,
+                'audience' => 'admin',
+                'category' => 'sistem',
+                'channel' => 'dashboard',
+                'title' => 'Perubahan Data Pelanggan',
+                'message' => $user->name.' ('.$user->customer_code.') memperbarui '.implode(', ', $changedFields).'.',
+                'delivery_status' => 'terkirim',
+                'action_url' => route('admin.customers.show', $user),
+            ]);
+        }
 
         return redirect()->route('profile.show')
             ->with('success', 'Profil akun berhasil diperbarui.');

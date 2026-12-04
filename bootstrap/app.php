@@ -33,6 +33,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return route('login');
         });
+
+        // 4. Arahkan pengguna yang sudah login ketika mengakses rute guest sesuai perannya
+        $middleware->redirectUsersTo(function (Request $request): string {
+            if ($request->user()?->isAdmin()) {
+                return route('admin.dashboard');
+            }
+
+            return route('dashboard');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

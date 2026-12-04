@@ -167,7 +167,7 @@
                         <div class="mt-2 flex items-center justify-between text-[11px]">
                             <span class="font-semibold text-[#52311a]">{{ $image->is_primary ? 'Thumbnail Utama' : 'Galeri' }}</span>
                             <form method="POST" action="{{ route('admin.product-images.destroy', $image) }}"
-                                onsubmit="return confirm('Hapus foto ini dari galeri produk?');">
+                                data-swal-confirm="Hapus foto ini dari galeri produk?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="font-bold text-red-700 hover:underline">Hapus</button>

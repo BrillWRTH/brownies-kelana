@@ -199,7 +199,7 @@ class DatabaseSeeder extends Seeder
         $catBolu = Category::create(['name' => 'Bolu', 'slug' => 'bolu', 'description' => 'Bolu klasik lembut untuk camilan keluarga.', 'image' => 'images/kelana/prod-bolu-pisang.png', 'sort_order' => 2]);
         $catBrookies = Category::create(['name' => 'Brookies', 'slug' => 'brookies', 'description' => 'Perpaduan brownies fudgy dan cookie renyah.', 'image' => 'images/kelana/prod-brookies-stack.png', 'sort_order' => 3]);
         $catCake = Category::create(['name' => 'Cake', 'slug' => 'cake', 'description' => 'Basque burnt cheesecake dan signature cake.', 'image' => 'images/kelana/prod-cheesecake.png', 'sort_order' => 4]);
-        $catDimsum = Category::create(['name' => 'Dimsum', 'slug' => 'dimsum', 'description' => 'Sajian gurih pilihan dan jajanan K3Mart.', 'image' => 'images/kelana/prod-dimsum-mentai.png', 'sort_order' => 5]);
+        $catDimsum = Category::create(['name' => 'Camilan', 'slug' => 'camilan', 'description' => 'Aneka camilan gurih & manis pilihan serta jajanan K3Mart.', 'image' => 'images/kelana/prod-dimsum-mentai.png', 'sort_order' => 5]);
 
         // 7. Produk & Varian & Galeri
         $productsData = [

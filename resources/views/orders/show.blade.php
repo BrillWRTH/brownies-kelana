@@ -24,17 +24,17 @@
         $isTerminated = in_array($order->order_status, ['dibatalkan', 'kedaluwarsa'], true);
     @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-6 lg:flex-row">
+    <section class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+        <div class="flex flex-col gap-5 lg:flex-row lg:gap-6">
             @include('partials.customer-sidebar')
 
-            <div class="min-w-0 flex-1 space-y-6">
+            <div class="min-w-0 flex-1 space-y-5 sm:space-y-6">
                 <div class="flex items-center gap-3">
                     <a href="{{ route('dashboard') }}" aria-label="Kembali ke Dashboard"
-                        class="flex h-8 w-8 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white text-[#593822] transition hover:bg-[#f7ebd5]">
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#8f6743]/50 bg-white text-[#593822] transition hover:bg-[#f7ebd5]">
                         &larr;
                     </a>
-                    <h1 class="font-serif text-2xl font-bold text-[#593822] sm:text-3xl">Detail Pesanan</h1>
+                    <h1 class="font-serif text-xl font-bold text-[#593822] sm:text-3xl">Detail Pesanan</h1>
                 </div>
 
                 @if($isTerminated)
@@ -76,14 +76,14 @@
 
                         {{-- Navigasi Breadcrumb Kartu: Menghemat Screen & Anti Terpotong --}}
                         <nav data-card-breadcrumbs data-default-tab="items"
-                            class="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs">
+                            class="flex flex-wrap items-center justify-start gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:justify-between">
                             <button type="button" data-card-tab="items"
                                 class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
                                 <span>Rincian Produk</span>
                             </button>
 
-                            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
 
@@ -93,7 +93,7 @@
                                 <span>Penerima &amp; Jadwal</span>
                             </button>
 
-                            <svg class="h-3.5 w-3.5 shrink-0 text-[#8f7968]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
 
@@ -117,7 +117,7 @@
                                                 <p class="mt-0.5 text-[11px] font-semibold text-[#8f6743]">Tulisan kue: “{{ $item->custom_note }}”</p>
                                             @endif
                                         </div>
-                                        <span class="text-xs font-bold text-[#593822]">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                                        <span class="shrink-0 whitespace-nowrap text-xs font-bold text-[#593822]">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
                                     </div>
                                 @endforeach
 
@@ -136,7 +136,7 @@
                                     </div>
                                 </div>
 
-                                <div class="mt-4 flex justify-end border-t border-[#efe2ce] pt-3">
+                                <div class="mt-3 flex justify-end pt-3">
                                     <button type="button" onclick="switchCardBreadcrumb('recipient')"
                                         class="text-xs font-bold text-[#593822] hover:underline inline-flex items-center gap-1">
                                         <span>Lanjut ke Info Penerima &amp; Jadwal</span> &rarr;

@@ -56,7 +56,12 @@ class StorefrontAndCatalogTest extends TestCase
         $this->get(route('products.index'))
             ->assertOk()
             ->assertSee('Brownies Original')
-            ->assertSee('Basque Burnt Cheesecake');
+            ->assertSee('Basque Burnt Cheesecake')
+            ->assertSee('Camilan');
+
+        $this->get(route('products.index', ['kategori' => 'camilan']))
+            ->assertOk()
+            ->assertSee('Dimsum Ayam Mentai');
 
         $this->get(route('products.index', ['q' => 'Cheesecake']))
             ->assertOk()

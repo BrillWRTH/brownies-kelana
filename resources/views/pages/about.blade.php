@@ -3,64 +3,74 @@
 @section('title', 'Tentang Kami — Brownies Kelana')
 
 @section('content')
-    {{-- 1. Hero Cerita Brand Brownies Kelana (Caramel Bronze Banner #9b7643 - Persis Figma: Luas, Lebar & Tulisan di Atas, Gambar di Bawah) --}}
-    <section class="relative overflow-hidden bg-[#9b7643] text-white pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-20 lg:pb-24 min-h-[500px] sm:min-h-[560px] lg:min-h-[620px] flex flex-col justify-center">
-        <div class="mx-auto max-w-[1400px] w-full px-4 sm:px-8 lg:px-12">
-            {{-- Bagian Atas: Tulisan Luas dan Terstruktur Sesuai Figma --}}
-            <div class="max-w-2xl lg:max-w-3xl xl:max-w-4xl">
-                <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight tracking-tight text-white">
-                    Selamat Datang di {{ $storeSetting->store_name }}
-                </h1>
-                <p class="mt-4 sm:mt-6 text-sm sm:text-base lg:text-lg leading-relaxed text-[#fcf5eb]/95 max-w-xl lg:max-w-2xl xl:max-w-3xl">
-                    {{ $storeSetting->about_story ?: 'Berdiri sejak tahun 2018, Brownies Kelana hadir untuk menemani setiap momen spesial Anda dengan aneka kue yang lezat dan berkualitas. Kami percaya bahwa setiap gigitan memiliki cerita dan setiap hidangan manis dapat menghadirkan kebahagiaan. Dengan beragam pilihan brownies dan kue yang menggugah selera, kami berusaha menghadirkan cita rasa istimewa untuk berbagai kesempatan, mulai dari camilan sehari-hari, hadiah untuk orang tersayang, hingga pelengkap perayaan spesial.' }}
-                </p>
-            </div>
-
-            {{-- Bagian Bawah: Tombol di Kiri & Gambar Platter Lebar di Bawah Kanan Berjarak Lega Persis Figma --}}
-            <div class="mt-8 sm:mt-10 lg:mt-12 flex flex-col md:flex-row md:items-end md:justify-between gap-8 lg:gap-12">
-                {{-- Tombol Kunjungi Katalog Produk --}}
-                <div class="shrink-0 pb-2 sm:pb-4">
-                    <a href="{{ route('products.index') }}"
-                        class="inline-flex items-center gap-2.5 rounded-lg bg-[#2b201a] px-6 py-3 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-[#1a130f] hover:shadow-lg hover:-translate-y-0.5">
-                        <svg class="h-4 w-4 shrink-0 text-white/90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                        <span>Kunjungi Katalog Produk</span>
-                    </a>
+    {{-- 1. Hero Cerita Brand Brownies Kelana (Proporsional & Nyaman Dilihat di Desktop maupun Mobile) --}}
+    <section class="relative overflow-hidden bg-[#9b7643] py-6 text-white sm:py-10 lg:py-12">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col items-center gap-5 text-center md:flex-row md:items-center md:justify-between md:text-left lg:gap-10">
+                {{-- Kiri: Judul, Narasi & Tombol Katalog --}}
+                <div class="max-w-xl">
+                    <span class="inline-block rounded-full bg-[#2b201a]/30 px-3 py-1 text-[10px] font-bold tracking-wider text-[#f7ebd5] uppercase">
+                        Tentang Brownies Kelana
+                    </span>
+                    <h1 class="mt-2.5 text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl lg:text-3xl">
+                        Selamat Datang di {{ $storeSetting->store_name }}
+                    </h1>
+                    <p class="mt-2 text-xs leading-relaxed text-[#fcf5eb]/95 sm:mt-3.5 sm:text-sm lg:text-[15px]">
+                        {{ $storeSetting->about_story ?: 'Berdiri sejak tahun 2018, Brownies Kelana hadir untuk menemani setiap momen spesial Anda dengan aneka kue yang lezat dan berkualitas. Kami percaya bahwa setiap gigitan memiliki cerita dan setiap hidangan manis dapat menghadirkan kebahagiaan. Dengan beragam pilihan brownies dan kue yang menggugah selera, kami berusaha menghadirkan cita rasa istimewa untuk berbagai kesempatan, mulai dari camilan sehari-hari, hadiah untuk orang tersayang, hingga pelengkap perayaan spesial.' }}
+                    </p>
+                    <div class="mt-4 sm:mt-6">
+                        <a href="{{ route('products.index') }}"
+                            class="inline-flex items-center gap-2 rounded-lg bg-[#2b201a] px-4 py-2 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:bg-[#1a130f] hover:shadow-lg sm:px-6 sm:py-2.5 sm:text-sm">
+                            <svg class="h-4 w-4 shrink-0 text-white/90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <span>Kunjungi Katalog Produk</span>
+                        </a>
+                    </div>
                 </div>
 
-                {{-- Gambar Platter Lebar di Bawah Kanan (Urutan Kue Persis Figma & Ukuran Pas Proporsional) --}}
-                <div class="w-full max-w-[540px] sm:max-w-[620px] md:max-w-[560px] lg:max-w-[700px] xl:max-w-[760px] flex justify-center md:justify-end">
+                {{-- Kanan: Gambar Platter Berukuran Ringkas & Proporsional --}}
+                <div class="mx-auto w-full max-w-[270px] shrink-0 sm:max-w-[340px] md:mx-0 lg:max-w-[430px]">
                     <img src="{{ asset('images/kelana/hero-about-platter-exact.png') }}" alt="Aneka Kue Brownies Kelana di atas Platter"
-                        class="w-full object-contain drop-shadow-2xl">
+                        class="max-h-[210px] w-full object-contain drop-shadow-2xl sm:max-h-[280px]">
                 </div>
             </div>
         </div>
     </section>
 
     {{-- 2. Bagian Fresh-Baked Pre-order & Whisk Cokelat Mepet Dinding Kiri Sesuai Figma --}}
-    <section class="relative overflow-hidden bg-[#f9eedd] py-14 sm:py-20 lg:py-24 min-h-[500px] lg:min-h-[600px] flex items-center">
+    <section class="relative overflow-hidden bg-[#f9eedd] py-7 sm:py-14 lg:py-16 lg:min-h-[430px] flex items-center">
         {{-- Whisk Cokelat Desktop: Mepet Dinding Kiri & Masuk dari Sudut Kiri Atas Persis Figma --}}
         <div class="pointer-events-none absolute left-0 top-0 hidden md:block">
             <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh"
-                class="h-[520px] lg:h-[590px] xl:h-[620px] w-auto object-contain object-left-top origin-top-left">
+                class="h-[370px] lg:h-[420px] xl:h-[450px] w-auto object-contain object-left-top origin-top-left">
         </div>
 
         <div class="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-12 items-center gap-4 sm:gap-6">
-                {{-- Mobile Whisk (mepet tepi kiri layar atas di layar kecil agar paragraf mendapat ruang penuh) --}}
-                <div class="col-span-12 md:hidden -ml-4 flex justify-start">
+            {{-- Header + Whisk Rapi Sejajar di Mobile (< md) agar tidak tampak terpisah acak --}}
+            <div class="mb-4 flex items-center gap-3 md:hidden">
+                <div class="-ml-4 w-24 shrink-0 sm:w-32">
                     <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh"
-                        class="h-36 w-auto max-w-[200px] sm:h-48 sm:max-w-[240px] object-contain object-left-top origin-top-left">
+                        class="h-28 w-full object-contain object-left-top sm:h-36">
                 </div>
+                <div class="min-w-0 flex-1">
+                    <span class="inline-block rounded-full bg-[#e8decb] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#593822] uppercase">
+                        Fresh Baked H-1
+                    </span>
+                    <h2 class="mt-1.5 text-lg font-bold leading-snug tracking-tight text-[#593822] sm:text-2xl">
+                        Ingin Menikmati Kelezatan Brownies Kelana?
+                    </h2>
+                </div>
+            </div>
 
-                {{-- Teks Konten Sesuai Figma: Full-width rapi di mobile, Berjarak Harmonis di desktop --}}
+            <div class="grid grid-cols-12 items-center gap-4 sm:gap-6">
+                {{-- Teks Konten Sesuai Figma: Kartu Cream Rapi di Mobile, Berjarak Harmonis di Desktop --}}
                 <div class="col-span-12 md:col-start-6 md:col-span-7 lg:col-start-6 lg:col-span-6 md:pl-8 lg:pl-12">
-                    <div class="max-w-[430px]">
-                        <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-bold leading-snug tracking-tight text-[#593822]">
+                    <div class="max-w-[430px] rounded-2xl border border-[#d9c8b4]/70 bg-white/75 p-4 shadow-2xs md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+                        <h2 class="hidden md:block text-3xl lg:text-[32px] font-bold leading-snug tracking-tight text-[#593822]">
                             Ingin Menikmati Kelezatan<br>Brownies Kelana?
                         </h2>
-                        <div class="mt-5 sm:mt-6 space-y-4 text-xs sm:text-sm lg:text-[15px] leading-relaxed text-[#593822]">
+                        <div class="space-y-3 text-xs leading-relaxed text-[#593822] md:mt-6 md:space-y-4 md:text-sm lg:text-[15px]">
                             <p>
                                 Kami selalu menyajikan kue yang baru dipanggang. Pastikan Kamu memesan minimal 1 hari sebelumnya agar kami dapat menyiapkannya dengan sempurna.
                             </p>
@@ -74,48 +84,48 @@
         </div>
     </section>
 
-    {{-- 3. Kolase 3 Foto "Temukan kebahagiaan di setiap Rasa" - PERSIS FIGMA (TANGGA ATAS & BAWAH DENGAN PITA COKELAT HORIZONTAL) --}}
-    <section class="relative overflow-hidden bg-[#f9eedd] pt-8 sm:pt-14 lg:pt-16 pb-16 sm:pb-28 lg:pb-36">
-        {{-- Pita Cokelat Horizontal (#54311a) di Bagian Tengah sesuai Figma (Atas Cream, Tengah Pita Cokelat, Bawah Cream) --}}
-        <div class="pointer-events-none absolute inset-x-0 top-[155px] sm:top-[250px] md:top-[280px] lg:top-[310px] h-[280px] sm:h-[320px] md:h-[360px] lg:h-[400px] bg-[#54311a]">
+    {{-- 3. Kolase 3 Foto "Temukan kebahagiaan di setiap Rasa" - TANGGA BERTINGKAT SEPERTI DESKTOP --}}
+    <section class="relative overflow-hidden bg-[#f9eedd] pt-6 sm:pt-14 lg:pt-16 pb-10 sm:pb-28 lg:pb-36">
+        {{-- Pita Cokelat Horizontal (#54311a) di Bagian Tengah sesuai Figma (Proporsional di Mobile & Desktop) --}}
+        <div class="pointer-events-none absolute inset-x-0 top-[108px] h-[152px] sm:top-[250px] sm:h-[320px] md:top-[280px] md:h-[360px] lg:top-[310px] lg:h-[400px] bg-[#54311a]">
             <img src="{{ asset('images/kelana/about-ngisoran.png') }}" alt=""
-                class="absolute bottom-0 left-0 w-full min-h-[140px] sm:min-h-[180px] lg:min-h-[240px] object-cover opacity-90">
+                class="absolute bottom-0 left-0 w-full min-h-[76px] sm:min-h-[180px] lg:min-h-[240px] object-cover opacity-90">
         </div>
 
-        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {{-- Judul Khusus Mobile di Atas Kolase Foto --}}
-            <div class="mb-4 sm:hidden">
+        <div class="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+            {{-- Judul Khusus Mobile di Atas Kolase Tangga --}}
+            <div class="mb-4 flex justify-center sm:hidden">
                 <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa"
-                    class="h-14 object-contain object-left">
+                    class="h-12 object-contain">
             </div>
 
-            {{-- Mobile: 2 kolom atas + 1 lebar bawah; Tablet/Desktop (>= sm): Grid 3 Kolom Bertangga Nyata Persis Figma --}}
-            <div class="grid grid-cols-2 items-start gap-3 sm:grid-cols-12 sm:gap-6 lg:gap-10">
-                {{-- Foto 1 (Kiri): culkle 1.png - TANGGA 1 (Atas Tinggi, Bawah Berhenti di Paruh Atas Pita Cokelat) --}}
+            {{-- Tangga 3 Kolom Nyata di Mobile & Desktop (>= sm menjaga skala Desktop penuh) --}}
+            <div class="grid grid-cols-3 items-start gap-2.5 sm:grid-cols-12 sm:gap-6 lg:gap-10">
+                {{-- Foto 1 (Kiri): TANGGA 1 (Keluar Sedikit di Atas Pita) --}}
                 <div class="col-span-1 self-start sm:col-span-4">
-                    <div class="overflow-hidden shadow-2xl">
+                    <div class="overflow-hidden rounded-lg sm:rounded-none shadow-lg sm:shadow-2xl">
                         <img src="{{ asset('images/kelana/about-cukle.png') }}" alt="Brookies Brownies Kelana"
-                            class="h-48 sm:h-76 md:h-88 lg:h-[400px] w-full object-cover">
+                            class="h-[138px] sm:h-76 md:h-88 lg:h-[400px] w-full object-cover">
                     </div>
                 </div>
 
-                {{-- Kolom Tengah: Judul Left-Aligned + Foto 2 senyum 1.png - TANGGA 2 (Tengah Atas & Bawah Mencapai Ujung Bawah Pita Cokelat) --}}
-                <div class="col-span-1 flex flex-col items-start sm:col-span-4">
+                {{-- Kolom Tengah: Judul Left-Aligned (Desktop) + Foto 2 - TANGGA 2 (Tepat di Tengah Pita) --}}
+                <div class="col-span-1 flex flex-col items-start pt-5 sm:col-span-4 sm:pt-0">
                     <div class="hidden sm:flex mb-4 sm:mb-6 w-full justify-start">
                         <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa"
                             class="h-12 sm:h-16 md:h-20 lg:h-24 object-contain object-left">
                     </div>
-                    <div class="w-full overflow-hidden shadow-2xl">
+                    <div class="w-full overflow-hidden rounded-lg sm:rounded-none shadow-lg sm:shadow-2xl">
                         <img src="{{ asset('images/kelana/about-senyum.png') }}" alt="Kebahagiaan Bersama Brownies Kelana"
-                            class="h-48 sm:h-88 md:h-[430px] lg:h-[490px] w-full object-cover">
+                            class="h-[152px] sm:h-88 md:h-[430px] lg:h-[490px] w-full object-cover">
                     </div>
                 </div>
 
-                {{-- Foto 3 (Kanan): tepunglop 1.png - TANGGA 3 (Atas Paling Turun, Bawah Paling Turun Menembus Pita Cokelat ke Area Cream Bawah) --}}
-                <div class="col-span-2 self-start sm:col-span-4 sm:pt-52 md:pt-64 lg:pt-80 flex justify-end">
-                    <div class="w-full sm:max-w-[320px] lg:max-w-[360px] overflow-hidden shadow-2xl">
+                {{-- Foto 3 (Kanan): TANGGA 3 (Turun Bertingkat Lebih Keluar di Bawah Pita) --}}
+                <div class="col-span-1 self-start pt-12 flex justify-end sm:col-span-4 sm:pt-52 md:pt-64 lg:pt-80">
+                    <div class="w-full sm:max-w-[320px] lg:max-w-[360px] overflow-hidden rounded-lg sm:rounded-none shadow-lg sm:shadow-2xl">
                         <img src="{{ asset('images/kelana/about-tepunglop.png') }}" alt="Proses Adonan Penuh Cinta Brownies Kelana"
-                            class="h-48 sm:h-76 md:h-88 lg:h-[420px] w-full object-cover">
+                            class="h-[148px] sm:h-76 md:h-88 lg:h-[420px] w-full object-cover">
                     </div>
                 </div>
             </div>
@@ -123,7 +133,7 @@
     </section>
 
     {{-- 4. Jam Operasional, Kontak WhatsApp & Peta Lokasi Toko + Titik Pickup --}}
-    <section class="bg-[#f9eedd] py-14 sm:py-20">
+    <section class="bg-[#f9eedd] py-8 sm:py-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div class="grid gap-6 lg:grid-cols-12">
                 {{-- Jam Operasional Dinamis dari Database --}}
