@@ -674,8 +674,9 @@ class OrderController extends Controller
             'cancellation_reason' => trim($validated['cancellation_reason']),
         ]);
 
-        if ($order->latestPayment && $newPaymentStatus === 'dibatalkan') {
-            $order->latestPayment->update(['status' => 'cancel']);
+        $latestPayment = $order->latestPayment;
+        if ($latestPayment && $newPaymentStatus === 'dibatalkan') {
+            $latestPayment->update(['status' => 'cancel']);
         }
 
         // 3. Catat log dan kirim pemberitahuan ke dashboard pelanggan
@@ -720,8 +721,9 @@ class OrderController extends Controller
             'paid_at' => $now,
         ]);
 
-        if ($order->latestPayment) {
-            $order->latestPayment->update([
+        $latestPayment = $order->latestPayment;
+        if ($latestPayment) {
+            $latestPayment->update([
                 'status' => 'verified',
                 'paid_at' => $now,
                 'verified_by' => Auth::id(),
@@ -794,8 +796,9 @@ class OrderController extends Controller
                 : $extendedDeadline,
         ]);
 
-        if ($order->latestPayment) {
-            $order->latestPayment->update([
+        $latestPayment = $order->latestPayment;
+        if ($latestPayment) {
+            $latestPayment->update([
                 'status' => 'rejected',
                 'rejection_reason' => $reason,
                 'verified_by' => Auth::id(),
@@ -878,7 +881,7 @@ class OrderController extends Controller
             ->get();
 
         // 3. Kelompokkan pesanan per tanggal jadwal beserta agregasi item produksi
-        $dailyGroups = $orders->groupBy(fn (Order $order): string => $order->scheduled_date->toDateString())
+        $dailyGroups = $orders->groupBy(fn (Order $order): string => $order->scheduled_date?->toDateString() ?? '')
             ->map(function ($dayOrders, string $dateString) use ($storeSetting): array {
                 $itemSummary = [];
                 $customNotes = [];
@@ -968,7 +971,7 @@ class OrderController extends Controller
 
             $itemAggregation = [];
             foreach ($orders as $order) {
-                $dateKey = $order->scheduled_date->toDateString();
+                $dateKey = $order->scheduled_date?->toDateString() ?? '';
                 foreach ($order->items as $item) {
                     $key = $dateKey.'|'.$item->product_name.'|'.($item->variant_name ?? 'Standar');
                     $itemAggregation[$key] = ($itemAggregation[$key] ?? 0) + $item->quantity;
@@ -976,7 +979,7 @@ class OrderController extends Controller
             }
 
             foreach ($itemAggregation as $aggKey => $qty) {
-                [$d, $pName, $vName] = explode('|', $aggKey);
+                [$d, $pName, $vName] = explode('|', (string) $aggKey);
                 fputcsv($handle, [$d, $pName, $vName, $qty]);
             }
 
@@ -990,7 +993,7 @@ class OrderController extends Controller
                     if ($item->custom_note) {
                         $hasNotes = true;
                         fputcsv($handle, [
-                            $order->scheduled_date->toDateString(),
+                            $order->scheduled_date?->toDateString() ?? '',
                             $order->order_number,
                             $order->customer_name,
                             $item->product_name,
@@ -1021,13 +1024,13 @@ class OrderController extends Controller
             ]);
 
             foreach ($orders as $order) {
-                $itemStr = $order->items->map(fn ($it) => $it->product_name.' ('.($it->variant_name ?? 'Standar').') x'.$it->quantity)->join('; ');
+                $itemStr = $order->items->map(fn (OrderItem $it): string => $it->product_name.' ('.($it->variant_name ?? 'Standar').') x'.$it->quantity)->join('; ');
                 $locationStr = $order->delivery_type === 'pickup'
                     ? 'Pickup: '.($order->pickupLocation?->name ?? 'Toko')
                     : $order->delivery_address;
 
                 fputcsv($handle, [
-                    $order->scheduled_date->toDateString(),
+                    $order->scheduled_date?->toDateString() ?? '',
                     $order->scheduled_time_slot,
                     $order->order_number,
                     $order->customer_name,
