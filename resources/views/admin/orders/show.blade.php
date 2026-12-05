@@ -183,7 +183,7 @@
                                         <button type="button"
                                             onclick="viewPaymentProof('{{ asset($payment->proof_path) }}', '{{ $order->order_number }}', 'Rp {{ number_format($order->total_amount, 0, ',', '.') }}', '{{ $payment->proof_uploaded_at?->format('d M Y H:i') ?? '-' }} WIB')"
                                             class="block shrink-0 text-left group">
-                                            <img src="{{ asset($payment->proof_path) }}" alt="Bukti Pembayaran QRIS {{ $order->order_number }}"
+                                            <img src="{{ asset($payment->proof_path) }}" alt="Bukti Pembayaran QRIS {{ $order->order_number }}" loading="lazy"
                                                 class="h-44 w-44 rounded-xl border border-[#d6c5b3] bg-white object-cover shadow-xs transition group-hover:scale-[1.02] group-hover:shadow-md cursor-pointer">
                                         </button>
                                         <div class="space-y-2.5 text-[11px] text-[#5e524a]">
@@ -325,7 +325,7 @@
                                 @if($order->delivery_proof_path)
                                     <div class="mt-3">
                                         <p class="mb-1 text-[11px] font-semibold text-emerald-700">Foto bukti tersimpan saat ini:</p>
-                                        <img src="{{ asset($order->delivery_proof_path) }}" alt="Bukti Pengiriman"
+                                        <img src="{{ asset($order->delivery_proof_path) }}" alt="Bukti Pengiriman" loading="lazy"
                                             class="h-36 rounded-xl border border-[#e8dfd3] object-cover">
                                     </div>
                                 @endif
@@ -394,54 +394,72 @@
 
             {{-- Kolom Kanan (4 kolom): Kontrol Status, Pelunasan Manual, Pembatalan & Ulasan --}}
             <div class="space-y-5 lg:col-span-4">
-                {{-- Verifikasi Pembayaran QRIS Manual oleh Admin --}}
+                {{-- Verifikasi Pembayaran Manual (QRIS) oleh Admin --}}
+                @php
+                    $isMidtransPayment = $order->latestPayment?->gateway === 'midtrans_snap';
+                @endphp
                 @if($order->payment_status !== 'lunas' && !in_array($order->order_status, ['dibatalkan', 'kedaluwarsa']))
-                    <div class="rounded-2xl border {{ $order->payment_status === 'menunggu_verifikasi' ? 'border-blue-300 bg-blue-50/70' : 'border-amber-300 bg-amber-50' }} p-5 shadow-xs space-y-4">
-                        <div>
-                            <h3 class="text-sm font-bold {{ $order->payment_status === 'menunggu_verifikasi' ? 'text-blue-950' : 'text-amber-900' }}">
-                                Verifikasi Pembayaran Manual (QRIS)
-                            </h3>
-                            <p class="mt-1 text-xs {{ $order->payment_status === 'menunggu_verifikasi' ? 'text-blue-900' : 'text-amber-800' }}">
-                                @if($order->latestPayment?->proof_path)
-                                    Pelanggan telah melampirkan bukti pembayaran QRIS. Periksa kecocokan nominal <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong> di mutasi rekening/QRIS, lalu klik verifikasi berhasil.
-                                @else
-                                    Verifikasi pembayaran dilakukan secara manual oleh admin setelah dana masuk ke QRIS Brownies Kelana (baik lewat bukti unggahan website maupun WhatsApp).
-                                @endif
-                            </p>
-                        </div>
-
-                        <form method="POST" action="{{ route('admin.orders.mark-paid', $order) }}"
-                            data-swal-confirm="Konfirmasi pembayaran QRIS untuk pesanan {{ $order->order_number }} sebesar Rp {{ number_format($order->total_amount, 0, ',', '.') }} sudah diterima &amp; valid?"
-                            data-swal-title="Verifikasi Pembayaran QRIS"
-                            data-swal-icon="question"
-                            data-swal-confirm-text="Ya, Pembayaran Valid"
-                            data-swal-cancel-text="Periksa Lagi"
-                            data-swal-confirm-color="#047857">
-                            @csrf
-                            <button type="submit"
-                                class="btn-kelana-success w-full text-xs">
-                                &#10003; Verifikasi Pembayaran Berhasil (Lunas &amp; Proses)
-                            </button>
-                        </form>
-
-                        @if($order->latestPayment?->proof_path)
-                            <div class="border-t border-blue-200/80 pt-3">
-                                <form method="POST" action="{{ route('admin.orders.reject-payment', $order) }}" class="space-y-2">
-                                    @csrf
-                                    <label for="rejection_reason" class="block text-[11px] font-bold text-red-800">
-                                        Atau Tolak Bukti Pembayaran (Minta Unggah Ulang):
-                                    </label>
-                                    <input id="rejection_reason" name="rejection_reason" type="text" required
-                                        placeholder="Contoh: Nominal tidak sesuai / gambar buram"
-                                        class="kelana-input bg-white py-1.5 text-xs">
-                                    <button type="submit"
-                                        class="btn-kelana-outline w-full border-red-300 text-xs text-red-700 hover:bg-red-50">
-                                        Tolak Bukti Pembayaran
-                                    </button>
-                                </form>
+                    @if($isMidtransPayment)
+                        <div class="rounded-2xl border border-blue-300 bg-blue-50/70 p-5 shadow-xs space-y-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-blue-950">Pembayaran Midtrans Snap</h3>
+                                <p class="mt-1 text-xs text-blue-900">
+                                    Pesanan ini menggunakan Midtrans Snap. Status pembayaran diperbarui otomatis oleh webhook Midtrans.
+                                    Jika terlambat, pelanggan dapat mengganti token pembayaran baru atau menggunakan Cek Status.
+                                </p>
                             </div>
-                        @endif
-                    </div>
+                            <a href="{{ route('payments.check-status', $order) }}" class="btn-kelana-primary block w-full text-center text-xs">
+                                Cek Status Pembayaran
+                            </a>
+                        </div>
+                    @else
+                        <div class="rounded-2xl border {{ $order->payment_status === 'menunggu_verifikasi' ? 'border-blue-300 bg-blue-50/70' : 'border-amber-300 bg-amber-50' }} p-5 shadow-xs space-y-4">
+                            <div>
+                                <h3 class="text-sm font-bold {{ $order->payment_status === 'menunggu_verifikasi' ? 'text-blue-950' : 'text-amber-900' }}">
+                                    Verifikasi Pembayaran Manual (QRIS)
+                                </h3>
+                                <p class="mt-1 text-xs {{ $order->payment_status === 'menunggu_verifikasi' ? 'text-blue-900' : 'text-amber-800' }}">
+                                    @if($order->latestPayment?->proof_path)
+                                        Pelanggan telah melampirkan bukti pembayaran QRIS. Periksa kecocokan nominal <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong> di mutasi rekening/QRIS, lalu klik verifikasi berhasil.
+                                    @else
+                                        Verifikasi pembayaran dilakukan secara manual oleh admin setelah dana masuk ke QRIS Brownies Kelana (baik lewat bukti unggahan website maupun WhatsApp).
+                                    @endif
+                                </p>
+                            </div>
+
+                            <form method="POST" action="{{ route('admin.orders.mark-paid', $order) }}"
+                                data-swal-confirm="Konfirmasi pembayaran QRIS untuk pesanan {{ $order->order_number }} sebesar Rp {{ number_format($order->total_amount, 0, ',', '.') }} sudah diterima &amp; valid?"
+                                data-swal-title="Verifikasi Pembayaran QRIS"
+                                data-swal-icon="question"
+                                data-swal-confirm-text="Ya, Pembayaran Valid"
+                                data-swal-cancel-text="Periksa Lagi"
+                                data-swal-confirm-color="#047857">
+                                @csrf
+                                <button type="submit"
+                                    class="btn-kelana-success w-full text-xs">
+                                    &#10003; Verifikasi Pembayaran Berhasil (Lunas &amp; Proses)
+                                </button>
+                            </form>
+
+                            @if($order->latestPayment?->proof_path)
+                                <div class="border-t border-blue-200/80 pt-3">
+                                    <form method="POST" action="{{ route('admin.orders.reject-payment', $order) }}" class="space-y-2">
+                                        @csrf
+                                        <label for="rejection_reason" class="block text-[11px] font-bold text-red-800">
+                                            Atau Tolak Bukti Pembayaran (Minta Unggah Ulang):
+                                        </label>
+                                        <input id="rejection_reason" name="rejection_reason" type="text" required
+                                            placeholder="Contoh: Nominal tidak sesuai / gambar buram"
+                                            class="kelana-input bg-white py-1.5 text-xs">
+                                        <button type="submit"
+                                            class="btn-kelana-outline w-full border-red-300 text-xs text-red-700 hover:bg-red-50">
+                                            Tolak Bukti Pembayaran
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                 @endif
 
                 {{-- Perbarui Progres Status Pesanan --}}

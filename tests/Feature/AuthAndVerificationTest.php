@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Models\Cart;
 use App\Models\Product;
 use App\Models\User;
+use App\Notifications\ResetPasswordNotification;
+use App\Notifications\VerifyEmailNotification;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -45,7 +48,14 @@ class AuthAndVerificationTest extends TestCase
         $this->assertStringStartsWith('CUS-', (string) $user->customer_code);
         $this->assertNull($user->email_verified_at);
 
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, VerifyEmailNotification::class, function (VerifyEmailNotification $notification) use ($user): bool {
+            $html = (string) $notification->toMail($user)->render();
+
+            return $notification instanceof VerifyEmail
+                && $notification instanceof ShouldQueue
+                && str_contains($html, 'logo-kelana.png')
+                && str_contains($html, 'Verifikasi Email');
+        });
 
         $signedUrl = URL::temporarySignedRoute(
             'verification.verify',
@@ -114,7 +124,22 @@ class AuthAndVerificationTest extends TestCase
      */
     public function test_customer_can_reset_password_with_broker_token(): void
     {
+        Notification::fake();
+
         $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+
+        $this->post(route('password.email'), [
+            'email' => $customer->email,
+        ])->assertRedirect();
+
+        Notification::assertSentTo($customer, ResetPasswordNotification::class, function (ResetPasswordNotification $notification) use ($customer): bool {
+            $html = (string) $notification->toMail($customer)->render();
+
+            return $notification instanceof ShouldQueue
+                && str_contains($html, 'logo-kelana.png')
+                && str_contains($html, 'Atur Ulang Kata Sandi');
+        });
+
         $token = Password::createToken($customer);
 
         $this->get(route('password.reset', ['token' => $token, 'email' => $customer->email]))
@@ -176,5 +201,42 @@ class AuthAndVerificationTest extends TestCase
         $this->actingAs($admin)
             ->get(route('checkout.index'))
             ->assertRedirect(route('admin.dashboard'));
+    }
+
+    /**
+     * Memastikan pelanggan yang belum verifikasi email dialihkan ke halaman verifikasi saat mencoba checkout.
+     */
+    public function test_unverified_customer_is_redirected_from_checkout_to_verification_notice(): void
+    {
+        $unverifiedCustomer = User::query()->where('email', 'sari@example.com')->firstOrFail();
+        $this->assertNull($unverifiedCustomer->email_verified_at);
+
+        $this->actingAs($unverifiedCustomer)
+            ->get(route('checkout.index'))
+            ->assertRedirect(route('verification.notice'));
+    }
+
+    /**
+     * Memastikan kolom honeypot anti-bot menolak pendaftaran otomatis dan tidak menyimpan ke database.
+     */
+    public function test_honeypot_field_blocks_automated_bot_registration(): void
+    {
+        $initialUserCount = User::query()->count();
+
+        $response = $this->post(route('register.store'), [
+            'name' => 'Spam Bot',
+            'email' => 'bot@spammer.test',
+            'phone' => '081234567890',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'agree_terms' => '1',
+            'website_hp' => 'http://spam-link.xyz',
+        ]);
+
+        $response->assertRedirect()
+            ->assertSessionHasErrors('email');
+
+        $this->assertSame($initialUserCount, User::query()->count());
+        $this->assertDatabaseMissing('users', ['email' => 'bot@spammer.test']);
     }
 }

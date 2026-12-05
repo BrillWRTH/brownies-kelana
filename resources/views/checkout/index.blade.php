@@ -250,6 +250,20 @@
                                 @error('delivery_address') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
                             </div>
 
+                            @if(!empty($googleMapsApiKey))
+                                {{-- Interactive Google Maps Picker & Autocomplete --}}
+                                <div class="mt-3 rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/50 p-3">
+                                    <div class="mb-2 flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-[#593822]">Pilih Titik Presisi Google Maps (Opsional)</span>
+                                        <button type="button" id="btn-locate-me" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8f6743] hover:underline">
+                                            <span>&bull; Lokasi Saya Saat Ini</span>
+                                        </button>
+                                    </div>
+                                    <div id="google-checkout-map" class="h-48 w-full rounded-lg border border-[#e8decb] bg-gray-100"></div>
+                                    <p class="mt-1.5 text-[10px] text-[#6f5a4a]">Geser penanda peta di atas untuk menyesuaikan titik rumah Anda secara tepat.</p>
+                                </div>
+                            @endif
+
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <div>
                                     <label for="delivery_address_detail" class="kelana-label">Patokan &amp; petunjuk kurir (opsional)</label>
@@ -458,23 +472,47 @@
 
                         <div class="border-t border-[#efe2ce] pt-4">
                             <label class="kelana-label">Metode Pembayaran *</label>
-                            <label class="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-[#593822] bg-[#fcf3e3]/80 px-4 py-3">
+
+                            {{-- QRIS Manual --}}
+                            <label class="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 {{ old('payment_method', 'qris') === 'qris' ? 'border-[#593822] bg-[#fcf3e3]/80' : 'border-[#d9c8b4] bg-white/80' }} px-4 py-3 transition">
                                 <div class="flex items-center gap-3">
-                                    <input type="radio" name="payment_method" value="qris" checked
+                                    <input type="radio" name="payment_method" value="qris"
+                                        {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }}
                                         class="h-4 w-4 text-[#593822] focus:ring-[#a4804f]">
                                     <img src="{{ asset('images/kelana/pay-qris.png') }}" alt="QRIS Brownies Kelana" class="h-6 w-12 shrink-0 object-contain">
                                     <div>
                                         <p class="text-xs font-bold text-[#2f2118]">QRIS Brownies Kelana</p>
-                                        <p class="text-[11px] text-[#6f5a4a]">Menerima semua bank (BCA, Mandiri, BRI, BNI, dll.) &amp; e-wallet (GoPay, OVO, DANA, ShopeePay)</p>
+                                        <p class="text-[11px] text-[#6f5a4a]">Scan QRIS, lampirkan bukti bayar, verifikasi manual admin (semua bank & e-wallet)</p>
                                     </div>
                                 </div>
-                                <span class="shrink-0 rounded-full bg-[#593822] px-2.5 py-0.5 text-[10px] font-bold text-white">Aktif</span>
+                                <span class="shrink-0 rounded-full {{ old('payment_method', 'qris') === 'qris' ? 'bg-[#593822] text-white' : 'bg-[#efe2ce] text-[#8f7968]' }} px-2.5 py-0.5 text-[10px] font-bold">
+                                    {{ old('payment_method', 'qris') === 'qris' ? 'Dipilih' : 'Pilih' }}
+                                </span>
+                            </label>
+
+                            {{-- Midtrans Snap (Primary) --}}
+                            <label class="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 {{ old('payment_method') === 'midtrans_snap' ? 'border-emerald-600 bg-emerald-50/80' : 'border-[#d9c8b4] bg-white/80' }} px-4 py-3 transition">
+                                <div class="flex items-center gap-3">
+                                    <input type="radio" name="payment_method" value="midtrans_snap"
+                                        {{ old('payment_method') === 'midtrans_snap' ? 'checked' : '' }}
+                                        class="h-4 w-4 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="inline-flex h-7 w-14 shrink-0 items-center justify-center rounded-lg bg-[#002855] px-1.5 text-[10px] font-extrabold tracking-tight text-white">
+                                        midtrans
+                                    </span>
+                                    <div>
+                                        <p class="text-xs font-bold text-[#2f2118]">Midtrans Snap (Rekomendasi)</p>
+                                        <p class="text-[11px] text-[#6f5a4a]">Transfer Bank (VA), e-Wallet (GoPay, ShopeePay, DANA, OVO), Kartu Kredit, Minimarket, QRIS — otomatis & instan</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 rounded-full {{ old('payment_method') === 'midtrans_snap' ? 'bg-emerald-600 text-white' : 'bg-[#efe2ce] text-[#8f7968]' }} px-2.5 py-0.5 text-[10px] font-bold">
+                                    {{ old('payment_method') === 'midtrans_snap' ? 'Dipilih' : 'Pilih' }}
+                                </span>
                             </label>
 
                             <div class="mt-3 rounded-xl border border-[#efe2ce] bg-[#fdfbf6] p-3 text-[11px] leading-relaxed text-[#5e4d3e]">
-                                <p class="font-bold text-[#593822]">NMID: ID1025429266147 &middot; a.n. BROWNIES KELANA</p>
+                                <p class="font-bold text-[#593822]">QRIS Manual: NMID ID1025429266147 &middot; a.n. BROWNIES KELANA</p>
                                 <p class="mt-1">
-                                    Setelah menekan tombol <strong>BAYAR</strong>, kode QRIS resmi akan tampil di halaman berikutnya. Scan QRIS, lampirkan bukti pembayaran (atau hubungi penjual via WhatsApp), lalu admin akan memverifikasi pesananmu secara manual.
+                                    <strong>Midtrans Snap:</strong> Setelah bayar, popup pembayaran muncul otomatis. Pilih metode favoritmu (VA Bank, e-Wallet, Kartu, Minimarket, QRIS). Status pembayaran terupdate real-time via webhook — <strong>tidak perlu unggah bukti manual</strong>.
                                 </p>
                             </div>
                         </div>
@@ -849,6 +887,8 @@
                     }
                 };
 
+                window.triggerCheckoutShippingUpdate = updateShippingSummary;
+
                 // Toggle Kirim ke Alamat vs Pickup
                 document.querySelectorAll('.delivery-type-radio').forEach((radio) => {
                     radio.addEventListener('change', () => {
@@ -892,6 +932,10 @@
                             if (latInput) latInput.value = opt.dataset.lat || '';
                             if (lngInput) lngInput.value = opt.dataset.lng || '';
 
+                            if (typeof window.updateGoogleMapMarker === 'function' && opt.dataset.lat && opt.dataset.lng) {
+                                window.updateGoogleMapMarker(parseFloat(opt.dataset.lat), parseFloat(opt.dataset.lng));
+                            }
+
                             updateShippingSummary();
                         }
                     });
@@ -926,4 +970,115 @@
             });
         </script>
     @endpush
+
+    @if(!empty($googleMapsApiKey))
+        @push('scripts')
+            <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initGoogleCheckoutMap" async defer></script>
+            <script>
+                function initGoogleCheckoutMap() {
+                    const latInput = document.getElementById('delivery_latitude');
+                    const lngInput = document.getElementById('delivery_longitude');
+                    const addressInput = document.getElementById('delivery_address');
+
+                    const storeLat = {{ (float) ($storeSetting->store_latitude ?? -7.2574719) }};
+                    const storeLng = {{ (float) ($storeSetting->store_longitude ?? 112.7520883) }};
+
+                    let initialLat = parseFloat(latInput?.value) || storeLat;
+                    let initialLng = parseFloat(lngInput?.value) || storeLng;
+
+                    const mapContainer = document.getElementById('google-checkout-map');
+                    if (!mapContainer) return;
+
+                    const map = new google.maps.Map(mapContainer, {
+                        center: { lat: initialLat, lng: initialLng },
+                        zoom: 14,
+                        disableDefaultUI: false,
+                        zoomControl: true,
+                    });
+
+                    const marker = new google.maps.Marker({
+                        position: { lat: initialLat, lng: initialLng },
+                        map: map,
+                        draggable: true,
+                        title: 'Geser ke lokasi Anda',
+                    });
+
+                    const updatePosition = (lat, lng, fetchAddress = false) => {
+                        if (latInput) latInput.value = lat.toFixed(7);
+                        if (lngInput) lngInput.value = lng.toFixed(7);
+
+                        if (typeof window.triggerCheckoutShippingUpdate === 'function') {
+                            window.triggerCheckoutShippingUpdate();
+                        }
+
+                        if (fetchAddress && addressInput) {
+                            const geocoder = new google.maps.Geocoder();
+                            geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                                if (status === 'OK' && results[0]) {
+                                    addressInput.value = results[0].formatted_address;
+                                }
+                            });
+                        }
+                    };
+
+                    marker.addListener('dragend', function (e) {
+                        const lat = e.latLng.lat();
+                        const lng = e.latLng.lng();
+                        updatePosition(lat, lng, true);
+                    });
+
+                    map.addListener('click', function (e) {
+                        const lat = e.latLng.lat();
+                        const lng = e.latLng.lng();
+                        marker.setPosition(e.latLng);
+                        updatePosition(lat, lng, true);
+                    });
+
+                    if (addressInput) {
+                        const autocomplete = new google.maps.places.Autocomplete(addressInput, {
+                            componentRestrictions: { country: 'id' },
+                            fields: ['geometry', 'formatted_address', 'name'],
+                        });
+
+                        autocomplete.addListener('place_changed', () => {
+                            const place = autocomplete.getPlace();
+                            if (place.geometry && place.geometry.location) {
+                                const lat = place.geometry.location.lat();
+                                const lng = place.geometry.location.lng();
+                                map.setCenter(place.geometry.location);
+                                map.setZoom(16);
+                                marker.setPosition(place.geometry.location);
+                                updatePosition(lat, lng, false);
+                            }
+                        });
+                    }
+
+                    document.getElementById('btn-locate-me')?.addEventListener('click', () => {
+                        if (navigator.geolocation) {
+                            navigator.geolocation.getCurrentPosition(
+                                (pos) => {
+                                    const lat = pos.coords.latitude;
+                                    const lng = pos.coords.longitude;
+                                    const latLng = new google.maps.LatLng(lat, lng);
+                                    map.setCenter(latLng);
+                                    map.setZoom(16);
+                                    marker.setPosition(latLng);
+                                    updatePosition(lat, lng, true);
+                                },
+                                () => {
+                                    alert('Gagal mendapatkan lokasi saat ini. Pastikan GPS/Izin Lokasi aktif.');
+                                }
+                            );
+                        }
+                    });
+
+                    window.updateGoogleMapMarker = (lat, lng) => {
+                        const latLng = new google.maps.LatLng(lat, lng);
+                        map.setCenter(latLng);
+                        marker.setPosition(latLng);
+                    };
+                }
+            </script>
+        @endpush
+    @endif
 @endsection

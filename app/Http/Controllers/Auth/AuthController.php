@@ -57,11 +57,7 @@ class AuthController extends Controller
             return back()->with('error', 'Akun Anda sedang dinonaktifkan. Hubungi CS WhatsApp untuk bantuan.');
         }
 
-        // 4. Gabungkan keranjang belanja tamu ke keranjang akun pelanggan
-        $this->mergeGuestCart($guestSessionId, $loggedInUser);
-        $request->session()->regenerate();
-
-        // 5. Blokir akun admin agar tidak bisa masuk melalui form login pelanggan
+        // 4. Blokir akun admin agar tidak bisa masuk melalui form login pelanggan (sebelum merge cart)
         if ($loggedInUser->isAdmin()) {
             Auth::logout();
             $request->session()->invalidate();
@@ -71,6 +67,15 @@ class AuthController extends Controller
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Akun Admin tidak diperbolehkan masuk melalui halaman login pelanggan. Gunakan halaman Login Admin.'])
                 ->with('error', 'Akun Admin wajib masuk melalui portal Login Admin.');
+        }
+
+        // 5. Gabungkan keranjang belanja tamu ke keranjang akun pelanggan
+        $this->mergeGuestCart($guestSessionId, $loggedInUser);
+        $request->session()->regenerate();
+
+        if (! $loggedInUser->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('warning', 'Email Anda belum diverifikasi. Verifikasi email terlebih dahulu sebelum melakukan checkout.');
         }
 
         return redirect()->intended(route('dashboard'))
@@ -90,11 +95,18 @@ class AuthController extends Controller
      */
     public function register(Request $request): RedirectResponse
     {
+        // 0. Blokir pendaftaran otomatis dari bot melalui jebakan honeypot
+        if ($request->filled('website_hp')) {
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation', 'website_hp']))
+                ->withErrors(['email' => 'Pendaftaran tidak valid. Pastikan Anda mengisi formulir secara normal.']);
+        }
+
         // 1. Validasi data pendaftaran pelanggan baru
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'string', 'max:25'],
+            'phone' => ['required', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'agree_terms' => ['accepted'],
         ], [
@@ -102,6 +114,7 @@ class AuthController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.unique' => 'Email sudah terdaftar.',
             'phone.required' => 'Nomor HP/WhatsApp wajib diisi.',
+            'phone.regex' => 'Nomor HP / WhatsApp harus berupa nomor telepon Indonesia yang valid (contoh: 08123456789 atau +628123456789), minimal 10 digit.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'agree_terms.accepted' => 'Anda harus menyetujui syarat dan ketentuan.',

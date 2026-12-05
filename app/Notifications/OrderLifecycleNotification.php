@@ -4,10 +4,11 @@ namespace App\Notifications;
 
 use App\Models\Order;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class OrderLifecycleNotification extends Notification
+class OrderLifecycleNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -57,6 +58,11 @@ class OrderLifecycleNotification extends Notification
 
         if ($this->actionLabel && $this->actionUrl) {
             $mail->action($this->actionLabel, $this->actionUrl);
+        }
+
+        $adminEmail = config('services.admin.email');
+        if (is_string($adminEmail) && $adminEmail !== '') {
+            $mail->bcc($adminEmail);
         }
 
         return $mail->salutation('Salam hangat, Dapur Brownies Kelana');

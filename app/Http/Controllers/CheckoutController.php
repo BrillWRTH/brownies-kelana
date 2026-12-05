@@ -9,17 +9,15 @@ use App\Models\Payment;
 use App\Models\PickupLocation;
 use App\Models\ShippingZone;
 use App\Models\StoreSetting;
-use App\Models\UserAddress;
 use App\Models\UserNotification;
 use App\Notifications\OrderLifecycleNotification;
+use App\Services\MidtransService;
 use App\Services\OpenRouteService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
@@ -97,6 +95,7 @@ class CheckoutController extends Controller
         $initialShipping = $storeSetting->calculateShippingFee('delivery', $shippingZones->first()?->id, $defaultDistance);
         $initialShipping['duration_minutes'] = $defaultRoute['duration_minutes'];
         $initialShipping['source'] = $defaultRoute['source'];
+        $googleMapsApiKey = (string) config('services.google_maps.api_key', '');
 
         return view('checkout.index', compact(
             'user',
@@ -110,7 +109,8 @@ class CheckoutController extends Controller
             'calendarDays',
             'defaultAvailableDay',
             'initialShipping',
-            'userAddresses'
+            'userAddresses',
+            'googleMapsApiKey'
         ));
     }
 
@@ -324,13 +324,13 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_email' => ['nullable', 'email', 'max:255'],
-            'customer_phone' => ['required', 'string', 'max:25'],
-            'customer_secondary_phone' => ['nullable', 'string', 'max:25'],
+            'customer_phone' => ['required', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
+            'customer_secondary_phone' => ['nullable', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
             'delivery_type' => ['required', 'in:delivery,pickup'],
             'pickup_location_id' => ['required_if:delivery_type,pickup', 'nullable', 'exists:pickup_locations,id'],
             'recipient_name' => ['required', 'string', 'max:255'],
-            'recipient_phone' => ['required', 'string', 'max:25'],
-            'recipient_secondary_phone' => ['nullable', 'string', 'max:25'],
+            'recipient_phone' => ['required', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
+            'recipient_secondary_phone' => ['nullable', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
             'delivery_address' => ['required_if:delivery_type,delivery', 'nullable', 'string', 'max:1000'],
             'delivery_address_detail' => ['nullable', 'string', 'max:500'],
             'maps_url' => ['nullable', 'string', 'max:1000'],
@@ -340,19 +340,23 @@ class CheckoutController extends Controller
             'scheduled_date' => ['required', 'date'],
             'scheduled_time_slot' => ['required', 'string', 'max:50'],
             'customer_note' => ['nullable', 'string', 'max:1000'],
-            'payment_method' => ['required', 'in:qris'],
+            'payment_method' => ['required', 'in:qris,midtrans_snap'],
         ], [
             'customer_name.required' => 'Nama pemesan wajib diisi.',
             'customer_phone.required' => 'Nomor telepon pemesan wajib diisi.',
+            'customer_phone.regex' => 'Nomor telepon pemesan harus berupa nomor HP Indonesia yang valid (contoh: 08123456789 atau +628123456789), minimal 10 digit.',
+            'customer_secondary_phone.regex' => 'Nomor telepon pemesan cadangan harus berupa nomor HP Indonesia yang valid, minimal 10 digit.',
             'pickup_location_id.required_if' => 'Pilih lokasi pickup yang tersedia.',
             'recipient_name.required' => 'Nama penerima atau pengambil wajib diisi.',
             'recipient_phone.required' => 'Nomor telepon penerima/pengambil wajib diisi.',
+            'recipient_phone.regex' => 'Nomor telepon penerima/pengambil harus berupa nomor HP Indonesia yang valid (contoh: 08123456789 atau +628123456789), minimal 10 digit.',
+            'recipient_secondary_phone.regex' => 'Nomor telepon penerima cadangan harus berupa nomor HP Indonesia yang valid, minimal 10 digit.',
             'delivery_address.required_if' => 'Alamat pengiriman wajib diisi.',
             'delivery_latitude.between' => 'Koordinat lintang pengiriman tidak valid.',
             'delivery_longitude.between' => 'Koordinat bujur pengiriman tidak valid.',
             'scheduled_date.required' => 'Pilih tanggal pengiriman atau pengambilan.',
-            'payment_method.required' => 'Pilih metode pembayaran QRIS.',
-            'payment_method.in' => 'Metode pembayaran yang tersedia saat ini adalah QRIS Brownies Kelana.',
+            'payment_method.required' => 'Pilih metode pembayaran.',
+            'payment_method.in' => 'Metode pembayaran yang tersedia: QRIS atau Midtrans Snap (VA, e-Wallet, Transfer Bank).',
         ]);
 
         // 3. Periksa lokasi pickup aktif, zona ongkir aktif, serta slot waktu operasional
@@ -608,27 +612,36 @@ class CheckoutController extends Controller
                     'description' => 'Pesanan dibuat melalui checkout website. Batas pembayaran '.(int) $storeSetting->payment_timeout_minutes.' menit.',
                 ]);
 
-                // 7. Buat catatan pembayaran QRIS Brownies Kelana (verifikasi manual admin)
+                // 7. Buat catatan pembayaran sesuai metode (Midtrans Snap / QRIS Manual)
+                $isMidtrans = $validated['payment_method'] === 'midtrans_snap';
+                $gateway = $isMidtrans ? 'midtrans_snap' : 'qris_manual';
+                $paymentMethod = $isMidtrans ? 'midtrans_snap' : 'qris';
+                $channelLabel = $isMidtrans ? 'Midtrans Snap' : 'QRIS Brownies Kelana';
+
                 Payment::create([
                     'order_id' => $createdOrder->id,
-                    'gateway' => 'qris_manual',
-                    'payment_method' => 'qris',
-                    'channel_label' => 'QRIS Brownies Kelana',
-                    'qris_url' => 'images/kelana/qris-brownies-kelana.jpg',
+                    'gateway' => $gateway,
+                    'payment_method' => $paymentMethod,
+                    'channel_label' => $channelLabel,
+                    'qris_url' => $isMidtrans ? null : 'images/kelana/qris-brownies-kelana.jpg',
                     'amount' => $totalAmount,
                     'status' => 'pending',
                     'expires_at' => $deadline,
                 ]);
 
                 // 8. Kirim notifikasi ke dashboard pelanggan & inbox admin
+                $paymentDesc = $isMidtrans
+                    ? 'via Midtrans (Transfer Bank, VA, e-Wallet, Minimarket, QRIS)'
+                    : 'via QRIS Manual (unggah bukti, verifikasi admin)';
+
                 UserNotification::create([
                     'user_id' => $user->id,
                     'order_id' => $createdOrder->id,
                     'audience' => 'customer',
                     'category' => 'pesanan',
                     'channel' => 'dashboard',
-                    'title' => 'Menunggu Pembayaran QRIS',
-                    'message' => 'Pesanan '.$orderNumber.' berhasil dibuat. Scan QRIS Brownies Kelana & lampirkan bukti bayar dalam '.(int) $storeSetting->payment_timeout_minutes.' menit.',
+                    'title' => 'Menunggu Pembayaran '.$channelLabel,
+                    'message' => 'Pesanan '.$orderNumber.' berhasil dibuat. Silakan lanjutkan pembayaran '.$paymentDesc.' dalam '.(int) $storeSetting->payment_timeout_minutes.' menit.',
                     'delivery_status' => 'terkirim',
                     'action_url' => route('payments.show', $createdOrder),
                 ]);
@@ -640,7 +653,7 @@ class CheckoutController extends Controller
                     'category' => 'pesanan',
                     'channel' => 'dashboard',
                     'title' => 'Pesanan Baru Masuk',
-                    'message' => $orderNumber.' · '.$createdOrder->customer_name.' · Rp '.number_format($totalAmount, 0, ',', '.').' via Checkout Website (QRIS).',
+                    'message' => $orderNumber.' · '.$createdOrder->customer_name.' · Rp '.number_format($totalAmount, 0, ',', '.').' via Checkout Website ('.$channelLabel.').',
                     'delivery_status' => 'terkirim',
                     'action_url' => route('admin.orders.show', $createdOrder),
                 ]);
@@ -680,6 +693,19 @@ class CheckoutController extends Controller
             throw $exception;
         }
 
+        // 9. Buat Snap token Midtrans setelah transaksi DB commit (order & payment sudah tersimpan)
+        $isMidtrans = $validated['payment_method'] === 'midtrans_snap';
+        $channelLabel = $isMidtrans ? 'Midtrans Snap' : 'QRIS Manual';
+
+        if ($isMidtrans) {
+            try {
+                $midtransService = app(MidtransService::class);
+                $midtransService->createSnapTransaction($order);
+            } catch (Throwable $exception) {
+                Log::warning('Gagal membuat Snap token Midtrans untuk pesanan '.$order->order_number.' (order tetap disimpan): '.$exception->getMessage());
+            }
+        }
+
         // 10. Perbarui data alamat tersimpan profil jika belum ada atau diminta
         if ($user && $order->delivery_type === 'delivery' && ! empty($order->delivery_address)) {
             if (empty($user->saved_address) || $request->boolean('save_to_profile')) {
@@ -696,13 +722,17 @@ class CheckoutController extends Controller
         // 11. Kirim email konfirmasi pesanan dibuat tanpa mengganggu redirect checkout
         if (! empty($order->customer_email)) {
             try {
+                $emailTitle = 'Pesanan '.$order->order_number.' Menunggu Pembayaran '.$channelLabel.' — Brownies Kelana';
+                $emailBody = 'Pesanan Anda berhasil dibuat dan menunggu pembayaran melalui '.$channelLabel.($isMidtrans ? ' (Transfer Bank, VA, e-Wallet, Minimarket, QRIS)' : ' (unggah bukti, verifikasi admin)').'.';
+                $emailAction = $isMidtrans ? 'Bayar via Midtrans Sekarang' : 'Lanjutkan ke Halaman Pembayaran';
+
                 Notification::route('mail', $order->customer_email)->notify(
                     new OrderLifecycleNotification(
                         $order,
-                        'Pesanan '.$order->order_number.' Menunggu Pembayaran QRIS — Brownies Kelana',
-                        'Pesanan Anda berhasil dibuat dan menunggu pembayaran melalui QRIS Brownies Kelana.',
-                        'Silakan scan QRIS dan lampirkan bukti pembayaran dalam '.(int) $storeSetting->payment_timeout_minutes.' menit sebelum pesanan kedaluwarsa otomatis.',
-                        'Bayar via QRIS Sekarang',
+                        $emailTitle,
+                        $emailBody,
+                        'Silakan lanjutkan pembayaran di halaman pembayaran dalam '.(int) $storeSetting->payment_timeout_minutes.' menit sebelum pesanan kedaluwarsa otomatis.',
+                        $emailAction,
                         route('payments.show', $order)
                     )
                 );
@@ -712,7 +742,7 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('payments.show', $order)
-            ->with('success', 'Pesanan '.$order->order_number.' berhasil dibuat! Silakan scan QRIS Brownies Kelana dan lampirkan bukti bayar.');
+            ->with('success', 'Pesanan '.$order->order_number.' berhasil dibuat! Silakan lanjutkan pembayaran via '.$channelLabel.'.');
     }
 
     /**

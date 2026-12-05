@@ -8,6 +8,7 @@ use App\Models\PickupLocation;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\StoreSetting;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -15,7 +16,7 @@ class HomeController extends Controller
     /**
      * Menampilkan halaman utama (Landing Page) Brownies Kelana.
      */
-    public function index(): View|\Illuminate\Http\RedirectResponse
+    public function index(): View|RedirectResponse
     {
         // Admin diarahkan langsung ke Panel Admin dan tidak mengakses etalase belanja pelanggan
         if (auth()->check() && auth()->user()->isAdmin()) {

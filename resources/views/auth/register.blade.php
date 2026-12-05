@@ -15,6 +15,12 @@
 
                 <form method="POST" action="{{ route('register.store') }}" class="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
                     @csrf
+
+                    {{-- Honeypot Anti-Bot (disembunyikan dari manusia, diisi bot otomatis) --}}
+                    <div class="hidden" aria-hidden="true" style="display:none !important;">
+                        <label for="website_hp">Jangan isi kolom ini</label>
+                        <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off" value="">
+                    </div>
                     <div>
                         <label for="name" class="kelana-label text-sm">Nama Lengkap</label>
                         <input id="name" name="name" type="text" value="{{ old('name') }}" required

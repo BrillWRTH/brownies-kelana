@@ -19,7 +19,7 @@
                     @foreach($recommendedProducts as $rec)
                         <div data-product-card class="flex items-center justify-between gap-2.5 rounded-2xl border border-[#efe2ce] bg-white p-2.5 shadow-xs sm:gap-3 sm:p-3">
                             <a href="{{ route('products.show', $rec->slug) }}" class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                                <img src="{{ $rec->primaryImageUrl() }}" alt="{{ $rec->name }}" class="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14">
+                                    <img src="{{ $rec->primaryImageUrl() }}" alt="{{ $rec->name }}" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14">
                                 <div class="min-w-0">
                                     <p class="truncate font-serif text-xs font-semibold text-[#2f2118]">{{ $rec->name }}</p>
                                     <p class="text-xs font-semibold text-[#593822]">Rp {{ number_format($rec->base_price, 0, ',', '.') }}</p>

@@ -47,7 +47,7 @@ Route::patch('/keranjang/catatan', [CartController::class, 'updateNote'])->name(
 Route::delete('/keranjang/item/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 
 // Webhook Midtrans (tanpa CSRF & auth session)
-Route::post('/midtrans/callback', [PaymentController::class, 'callback'])->name('midtrans.callback');
+Route::post('/midtrans/callback', [PaymentController::class, 'midtransCallback'])->name('midtrans.callback');
 
 /*
 |--------------------------------------------------------------------------
@@ -87,22 +87,10 @@ Route::middleware('auth')->group(function (): void {
 
 /*
 |--------------------------------------------------------------------------
-| 3. Route Pelanggan (Checkout, Pembayaran Midtrans, Dashboard & Pesanan)
+| 3. Route Pelanggan (Dashboard, Profil & Transaksi Wajib Verifikasi Email)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'active'])->group(function (): void {
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout/cek-ongkir', [CheckoutController::class, 'checkShipping'])->middleware('throttle:45,1')->name('checkout.check-shipping');
-    Route::post('/checkout/geocode', [CheckoutController::class, 'geocode'])->middleware('throttle:60,1')->name('checkout.geocode');
-    Route::post('/checkout/reverse-geocode', [CheckoutController::class, 'reverseGeocode'])->middleware('throttle:60,1')->name('checkout.reverse-geocode');
-    Route::post('/checkout/simpan-alamat', [CheckoutController::class, 'saveAddress'])->name('checkout.save-address');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:15,1')->name('checkout.store');
-
-    Route::get('/pembayaran/{order}', [PaymentController::class, 'show'])->name('payments.show');
-    Route::post('/pembayaran/{order}/bukti-bayar', [PaymentController::class, 'uploadProof'])->middleware('throttle:15,1')->name('payments.upload-proof');
-    Route::match(['GET', 'POST'], '/pembayaran/{order}/cek-status', [PaymentController::class, 'checkStatus'])->middleware('throttle:20,1')->name('payments.check-status');
-    Route::get('/pembayaran/{order}/status/{state}', [PaymentController::class, 'result'])->name('payments.result');
-
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/notifikasi', [CustomerDashboardController::class, 'notifications'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [CustomerDashboardController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
@@ -111,6 +99,21 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/profil', [CustomerDashboardController::class, 'profile'])->name('profile.show');
     Route::get('/profil/edit', [CustomerDashboardController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profil', [CustomerDashboardController::class, 'updateProfile'])->name('profile.update');
+});
+
+Route::middleware(['auth', 'active', 'verified'])->group(function (): void {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/cek-ongkir', [CheckoutController::class, 'checkShipping'])->middleware('throttle:45,1')->name('checkout.check-shipping');
+    Route::post('/checkout/geocode', [CheckoutController::class, 'geocode'])->middleware('throttle:60,1')->name('checkout.geocode');
+    Route::post('/checkout/reverse-geocode', [CheckoutController::class, 'reverseGeocode'])->middleware('throttle:60,1')->name('checkout.reverse-geocode');
+    Route::post('/checkout/simpan-alamat', [CheckoutController::class, 'saveAddress'])->name('checkout.save-address');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:15,1')->name('checkout.store');
+
+    Route::get('/pembayaran/{order}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::post('/pembayaran/{order}/snap-token', [PaymentController::class, 'generateSnapToken'])->middleware('throttle:10,1')->name('payments.generate-snap-token');
+    Route::post('/pembayaran/{order}/bukti-bayar', [PaymentController::class, 'uploadProof'])->middleware('throttle:15,1')->name('payments.upload-proof');
+    Route::match(['GET', 'POST'], '/pembayaran/{order}/cek-status', [PaymentController::class, 'checkStatus'])->middleware('throttle:20,1')->name('payments.check-status');
+    Route::get('/pembayaran/{order}/status/{state}', [PaymentController::class, 'result'])->name('payments.result');
 
     Route::get('/pesanan/{orderNumber}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');

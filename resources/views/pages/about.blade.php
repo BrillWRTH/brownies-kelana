@@ -42,7 +42,7 @@
     <section class="relative overflow-hidden bg-[#f9eedd] py-7 sm:py-14 lg:py-16 lg:min-h-[430px] flex items-center">
         {{-- Whisk Cokelat Desktop: Mepet Dinding Kiri & Masuk dari Sudut Kiri Atas Persis Figma --}}
         <div class="pointer-events-none absolute left-0 top-0 hidden md:block">
-            <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh"
+            <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh" loading="lazy"
                 class="h-[370px] lg:h-[420px] xl:h-[450px] w-auto object-contain object-left-top origin-top-left">
         </div>
 
@@ -50,7 +50,7 @@
             {{-- Header + Whisk Rapi Sejajar di Mobile (< md) agar tidak tampak terpisah acak --}}
             <div class="mb-4 flex items-center gap-3 md:hidden">
                 <div class="-ml-4 w-24 shrink-0 sm:w-32">
-                    <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh"
+                    <img src="{{ asset('images/kelana/whisk-glossy.png') }}" alt="Whisk Berlumur Cokelat Leleh" loading="lazy"
                         class="h-28 w-full object-contain object-left-top sm:h-36">
                 </div>
                 <div class="min-w-0 flex-1">
@@ -88,14 +88,14 @@
     <section class="relative overflow-hidden bg-[#f9eedd] pt-6 sm:pt-14 lg:pt-16 pb-10 sm:pb-28 lg:pb-36">
         {{-- Pita Cokelat Horizontal (#54311a) di Bagian Tengah sesuai Figma (Proporsional di Mobile & Desktop) --}}
         <div class="pointer-events-none absolute inset-x-0 top-[108px] h-[152px] sm:top-[250px] sm:h-[320px] md:top-[280px] md:h-[360px] lg:top-[310px] lg:h-[400px] bg-[#54311a]">
-            <img src="{{ asset('images/kelana/about-ngisoran.png') }}" alt=""
+            <img src="{{ asset('images/kelana/about-ngisoran.png') }}" alt="" loading="lazy"
                 class="absolute bottom-0 left-0 w-full min-h-[76px] sm:min-h-[180px] lg:min-h-[240px] object-cover opacity-90">
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
             {{-- Judul Khusus Mobile di Atas Kolase Tangga --}}
             <div class="mb-4 flex justify-center sm:hidden">
-                <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa"
+                <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa" loading="lazy"
                     class="h-12 object-contain">
             </div>
 
@@ -104,7 +104,7 @@
                 {{-- Foto 1 (Kiri): TANGGA 1 (Keluar Sedikit di Atas Pita) --}}
                 <div class="col-span-1 self-start sm:col-span-4">
                     <div class="overflow-hidden rounded-lg sm:rounded-none shadow-lg sm:shadow-2xl">
-                        <img src="{{ asset('images/kelana/about-cukle.png') }}" alt="Brookies Brownies Kelana"
+                        <img src="{{ asset('images/kelana/about-cukle.png') }}" alt="Brookies Brownies Kelana" loading="lazy"
                             class="h-[138px] sm:h-76 md:h-88 lg:h-[400px] w-full object-cover">
                     </div>
                 </div>
@@ -112,11 +112,11 @@
                 {{-- Kolom Tengah: Judul Left-Aligned (Desktop) + Foto 2 - TANGGA 2 (Tepat di Tengah Pita) --}}
                 <div class="col-span-1 flex flex-col items-start pt-5 sm:col-span-4 sm:pt-0">
                     <div class="hidden sm:flex mb-4 sm:mb-6 w-full justify-start">
-                        <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa"
+                        <img src="{{ asset('images/kelana/about-heading-rasa.png') }}" alt="Temukan kebahagiaan di setiap Rasa" loading="lazy"
                             class="h-12 sm:h-16 md:h-20 lg:h-24 object-contain object-left">
                     </div>
                     <div class="w-full overflow-hidden rounded-lg sm:rounded-none shadow-lg sm:shadow-2xl">
-                        <img src="{{ asset('images/kelana/about-senyum.png') }}" alt="Kebahagiaan Bersama Brownies Kelana"
+                        <img src="{{ asset('images/kelana/about-senyum.png') }}" alt="Kebahagiaan Bersama Brownies Kelana" loading="lazy"
                             class="h-[152px] sm:h-88 md:h-[430px] lg:h-[490px] w-full object-cover">
                     </div>
                 </div>
@@ -124,7 +124,7 @@
                 {{-- Foto 3 (Kanan): TANGGA 3 (Turun Bertingkat Lebih Keluar di Bawah Pita) --}}
                 <div class="col-span-1 self-start pt-12 flex justify-end sm:col-span-4 sm:pt-52 md:pt-64 lg:pt-80">
                     <div class="w-full sm:max-w-[320px] lg:max-w-[360px] overflow-hidden rounded-lg sm:rounded-none shadow-lg sm:shadow-2xl">
-                        <img src="{{ asset('images/kelana/about-tepunglop.png') }}" alt="Proses Adonan Penuh Cinta Brownies Kelana"
+                        <img src="{{ asset('images/kelana/about-tepunglop.png') }}" alt="Proses Adonan Penuh Cinta Brownies Kelana" loading="lazy"
                             class="h-[148px] sm:h-76 md:h-88 lg:h-[420px] w-full object-cover">
                     </div>
                 </div>
@@ -182,7 +182,8 @@
                 {{-- Lokasi Dapur Utama & Titik Pickup Resmi --}}
                 <div class="flex flex-col rounded-2xl border border-[#8f6743]/60 bg-[#fdfaf5] p-5 sm:p-6 lg:col-span-6 space-y-3 shadow-sm">
                     <div class="overflow-hidden rounded-xl border border-[#d9c8b4]">
-                        <img src="{{ asset('images/kelana/map-sidoarjo.png') }}" alt="Peta Lokasi Sidoarjo Surabaya" class="h-36 w-full object-cover sm:h-40">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63298.60408126546!2d112.66562151629536!3d-7.447238696256175!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xa71c5986b58b2ccf%3A0x4ea9615977e24680!2sBrownies%20Kelana!5e0!3m2!1sid!2sid!4v1796472169183!5m2!1sid!2sid"
+                            class="h-56 w-full border-0 sm:h-64" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
 
                     @if($storeSetting->google_maps_url)

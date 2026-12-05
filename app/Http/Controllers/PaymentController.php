@@ -4,21 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentNotificationLog;
 use App\Models\StoreSetting;
+use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\MidtransService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class PaymentController extends Controller
 {
     /**
-     * Menampilkan halaman pembayaran QRIS Brownies Kelana, form unggah bukti bayar, dan tombol hubungi penjual.
+     * Menampilkan halaman pembayaran: Midtrans Snap popup atau QRIS manual + form bukti bayar.
      */
     public function show(Order $order): View|RedirectResponse
     {
@@ -50,18 +55,18 @@ class PaymentController extends Controller
             return redirect()->route('payments.result', ['order' => $order, 'state' => 'gagal']);
         }
 
-        // 4. Pastikan selalu ada catatan pembayaran QRIS aktif
-        if (! $payment) {
-            $payment = Payment::create([
-                'order_id' => $order->id,
-                'gateway' => 'qris_manual',
-                'payment_method' => 'qris',
-                'channel_label' => 'QRIS Brownies Kelana',
-                'qris_url' => 'images/kelana/qris-brownies-kelana.jpg',
-                'amount' => $order->total_amount,
-                'status' => 'pending',
-                'expires_at' => $order->payment_deadline_at,
-            ]);
+        // 4. Jika pesanan menggunakan Midtrans Snap, pastikan ada snap_token (buat ulang jika perlu)
+        $isMidtrans = $payment && in_array($payment->gateway, ['midtrans_snap'], true);
+
+        if ($isMidtrans && ! $payment->snap_token) {
+            try {
+                $midtransService = app(MidtransService::class);
+                $midtransService->createSnapTransaction($order);
+                $order->refresh();
+                $payment = $order->latestPayment;
+            } catch (Throwable $exception) {
+                Log::warning('Gagal membuat Snap token untuk pesanan '.$order->order_number.': '.$exception->getMessage());
+            }
         }
 
         $storeSetting = StoreSetting::current();
@@ -71,7 +76,7 @@ class PaymentController extends Controller
             ."• No. Pesanan: {$order->order_number}\n"
             ."• Nama: {$order->customer_name}\n"
             .'• Total Tagihan: Rp '.number_format($order->total_amount, 0, ',', '.')."\n"
-            ."Berikut saya lampirkan bukti pembayarannya. Terima kasih!";
+            .'Berikut saya lampirkan bukti pembayarannya. Terima kasih!';
         $sellerWhatsappUrl = $storeSetting->whatsappUrl($waMessage);
 
         return view('payments.show', compact(
@@ -79,12 +84,45 @@ class PaymentController extends Controller
             'payment',
             'storeSetting',
             'qrisImagePath',
-            'sellerWhatsappUrl'
+            'sellerWhatsappUrl',
+            'isMidtrans'
         ));
     }
 
     /**
-     * Menyimpan bukti pembayaran QRIS yang dilampirkan pelanggan dan mengirim notifikasi ke admin untuk verifikasi manual.
+     * Memproses pembuatan ulang Snap token Midtrans (AJAX).
+     */
+    public function generateSnapToken(Request $request, Order $order): RedirectResponse
+    {
+        if ($order->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $order->load('latestPayment');
+        $payment = $order->latestPayment;
+
+        if (! $payment || $payment->gateway !== 'midtrans_snap') {
+            return back()->with('error', 'Pesanan ini tidak menggunakan Midtrans Snap.');
+        }
+
+        if (in_array($order->payment_status, ['lunas', 'kedaluwarsa', 'dibatalkan', 'gagal'], true)) {
+            return back()->with('error', 'Status pembayaran pesanan sudah final.');
+        }
+
+        try {
+            $midtransService = app(MidtransService::class);
+            $midtransService->createSnapTransaction($order);
+
+            return back()->with('success', 'Token pembayaran Midtrans berhasil diperbarui. Silakan klik tombol Bayar.');
+        } catch (Throwable $exception) {
+            Log::error('Gagal regenerate Snap token untuk '.$order->order_number.': '.$exception->getMessage());
+
+            return back()->with('error', 'Gagal membuat token Midtrans: '.$exception->getMessage());
+        }
+    }
+
+    /**
+     * Menyimpan bukti pembayaran QRIS yang dilampirkan pelanggan (fallback manual).
      */
     public function uploadProof(Request $request, Order $order): RedirectResponse
     {
@@ -203,6 +241,161 @@ class PaymentController extends Controller
     }
 
     /**
+     * Endpoint webhook Midtrans (notifikasi pembayaran server-to-server).
+     */
+    public function midtransCallback(Request $request): Response
+    {
+        $payload = $request->all();
+        $signatureKey = $request->header('X-Midtrans-Signature') ?? $payload['signature_key'] ?? null;
+
+        // Catat log notifikasi untuk audit trail
+        $notificationLog = PaymentNotificationLog::create([
+            'midtrans_order_id' => $payload['order_id'] ?? null,
+            'transaction_id' => $payload['transaction_id'] ?? null,
+            'payment_type' => $payload['payment_type'] ?? null,
+            'transaction_status' => $payload['transaction_status'] ?? null,
+            'fraud_status' => $payload['fraud_status'] ?? null,
+            'gross_amount' => isset($payload['gross_amount']) ? (int) round((float) $payload['gross_amount']) : null,
+            'signature_key' => $signatureKey,
+            'payload' => $payload,
+            'processing_status' => 'received',
+        ]);
+
+        try {
+            $midtransService = app(MidtransService::class);
+
+            // Verifikasi signature key
+            if (! $midtransService->verifyWebhookSignature($payload, (string) $signatureKey)) {
+                $notificationLog->update([
+                    'processing_status' => 'signature_failed',
+                    'error_message' => 'Signature key tidak valid',
+                ]);
+                Log::warning('Midtrans webhook signature gagal untuk order_id: '.($payload['order_id'] ?? 'unknown'));
+
+                return response('Invalid signature', 400);
+            }
+
+            // Cari pembayaran terkait
+            $midtransOrderId = $payload['order_id'] ?? '';
+            $payment = Payment::query()
+                ->where('midtrans_order_id', $midtransOrderId)
+                ->with('order')
+                ->first();
+
+            if (! $payment) {
+                // Coba cari by order_number prefix (format: ORDER_NUMBER-ORDER_ID)
+                $orderId = explode('-', $midtransOrderId);
+                if (count($orderId) >= 2 && is_numeric(end($orderId))) {
+                    $payment = Payment::query()
+                        ->where('order_id', (int) end($orderId))
+                        ->with('order')
+                        ->first();
+                }
+            }
+
+            if (! $payment || ! $payment->order) {
+                $notificationLog->update([
+                    'processing_status' => 'payment_not_found',
+                    'error_message' => 'Payment record tidak ditemukan untuk order_id: '.$midtransOrderId,
+                ]);
+                Log::warning('Midtrans webhook: payment tidak ditemukan untuk '.$midtransOrderId);
+
+                return response('Payment not found', 404);
+            }
+
+            $incomingGrossAmount = isset($payload['gross_amount']) ? (int) round((float) $payload['gross_amount']) : 0;
+            if ($incomingGrossAmount !== (int) $payment->amount) {
+                $notificationLog->update([
+                    'payment_id' => $payment->id,
+                    'order_id' => $payment->order_id,
+                    'processing_status' => 'amount_mismatch',
+                    'error_message' => 'Nominal tidak sesuai: diterima '.$incomingGrossAmount.', seharusnya '.$payment->amount,
+                ]);
+                Log::warning('Midtrans webhook nominal mismatch untuk '.$midtransOrderId);
+
+                return response('Invalid amount', 400);
+            }
+
+            $transactionStatus = $payload['transaction_status'] ?? '';
+            $fraudStatus = $payload['fraud_status'] ?? '';
+
+            // Map status Midtrans ke status internal
+            $paymentRecordStatus = $midtransService->mapStatusToPaymentRecordStatus($transactionStatus);
+            $orderPaymentStatus = $midtransService->mapStatusToPaymentStatus($transactionStatus);
+
+            // Handle fraud status khusus (challenge)
+            if (in_array($transactionStatus, ['capture', 'settlement'], true) && $fraudStatus === 'challenge') {
+                $paymentRecordStatus = 'challenge';
+                $orderPaymentStatus = 'menunggu_verifikasi';
+            }
+
+            // Idempotensi: jangan pernah menimpa status final (kecuali settlement -> refund)
+            $finalStatuses = ['settlement', 'failure', 'cancel', 'expire', 'refund'];
+            $isSettlementToRefund = $payment->status === 'settlement' && $paymentRecordStatus === 'refund';
+            if (in_array($payment->status, $finalStatuses, true) && ! $isSettlementToRefund) {
+                $notificationLog->update([
+                    'payment_id' => $payment->id,
+                    'order_id' => $payment->order_id,
+                    'processing_status' => 'already_processed',
+                ]);
+
+                return response('Already processed', 200);
+            }
+
+            DB::transaction(function () use ($payment, $orderPaymentStatus, $paymentRecordStatus, $payload, $notificationLog, $transactionStatus, $fraudStatus): void {
+                $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+                $lockedOrder = Order::query()->lockForUpdate()->findOrFail($lockedPayment->order_id);
+
+                // Update payment record
+                $lockedPayment->update([
+                    'status' => $paymentRecordStatus,
+                    'paid_at' => $paymentRecordStatus === 'settlement'
+                        ? ($lockedPayment->paid_at ?? now())
+                        : $lockedPayment->paid_at,
+                    'raw_response' => array_merge($lockedPayment->raw_response ?? [], ['midtrans_webhook' => $payload]),
+                    'transaction_id' => $payload['transaction_id'] ?? $lockedPayment->transaction_id,
+                ]);
+
+                // Update order status
+                $lockedOrder->update([
+                    'payment_status' => $orderPaymentStatus,
+                    'paid_at' => in_array($orderPaymentStatus, ['lunas'], true) && ! $lockedOrder->paid_at ? now() : $lockedOrder->paid_at,
+                ]);
+
+                // Update order_status jika lunas
+                if ($orderPaymentStatus === 'lunas' && ! in_array($lockedOrder->order_status, ['diproses', 'dalam_pengiriman', 'sampai_tujuan', 'sudah_diambil'], true)) {
+                    $lockedOrder->update(['order_status' => 'diproses']);
+                }
+
+                // Log audit
+                $lockedOrder->logs()->create([
+                    'user_id' => null,
+                    'actor_name' => 'Midtrans Webhook',
+                    'event_type' => 'payment_webhook',
+                    'title' => 'Notifikasi Midtrans: '.strtoupper($transactionStatus),
+                    'description' => 'Payment type: '.($payload['payment_type'] ?? '-').', Transaction ID: '.($payload['transaction_id'] ?? '-').', Fraud status: '.($fraudStatus ?? '-'),
+                ]);
+
+                $notificationLog->update([
+                    'payment_id' => $lockedPayment->id,
+                    'order_id' => $lockedOrder->id,
+                    'processing_status' => 'processed',
+                ]);
+            });
+
+            return response('OK', 200);
+        } catch (Throwable $exception) {
+            Log::error('Midtrans webhook error: '.$exception->getMessage().' | Payload: '.json_encode($payload));
+            $notificationLog->update([
+                'processing_status' => 'error',
+                'error_message' => $exception->getMessage(),
+            ]);
+
+            return response('Internal Error', 500);
+        }
+    }
+
+    /**
      * Memeriksa pembaruan status verifikasi pembayaran di database.
      */
     public function checkStatus(Order $order): RedirectResponse
@@ -283,5 +476,13 @@ class PaymentController extends Controller
             'gagal' => 'gagal',
             default => 'pending',
         };
+    }
+
+    /**
+     * User autentikasi saat ini (nullable).
+     */
+    protected function authenticatedUser(): ?User
+    {
+        return Auth::user();
     }
 }

@@ -241,7 +241,7 @@
                             @if($order->latestPayment?->proof_path)
                                 <div class="mt-3 flex items-center gap-3 rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/60 p-2.5 text-[11px]">
                                     <a href="{{ asset($order->latestPayment->proof_path) }}" target="_blank" rel="noopener" class="shrink-0">
-                                        <img src="{{ asset($order->latestPayment->proof_path) }}" alt="Bukti Bayar"
+                                        <img src="{{ asset($order->latestPayment->proof_path) }}" alt="Bukti Bayar" loading="lazy"
                                             class="h-12 w-12 rounded-lg border border-[#d9c8b4] object-cover">
                                     </a>
                                     <div class="min-w-0 flex-1">
@@ -389,7 +389,7 @@
                                 @if($order->delivery_proof_path)
                                     <div class="mt-4 rounded-xl bg-[#e8decb] p-3">
                                         <p class="mb-2 text-[11px] font-bold text-[#593822]">Foto bukti pengiriman tersedia</p>
-                                        <img src="{{ asset($order->delivery_proof_path) }}" alt="Bukti Pengiriman" class="h-32 w-full rounded-lg object-cover">
+                                        <img src="{{ asset($order->delivery_proof_path) }}" alt="Bukti Pengiriman" loading="lazy" class="h-32 w-full rounded-lg object-cover">
                                     </div>
                                 @endif
                             </div>

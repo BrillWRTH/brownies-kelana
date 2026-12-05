@@ -79,7 +79,7 @@
                             class="h-4 w-4 shrink-0 cursor-pointer rounded border-[#8f6743] accent-[#593822] text-[#593822] focus:ring-[#a4804f] disabled:cursor-not-allowed disabled:opacity-45">
                     </div>
 
-                    <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}"
+                    <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}" loading="lazy"
                         class="h-16 w-16 shrink-0 rounded-xl object-cover {{ $isAvailable ? '' : 'grayscale opacity-70' }}">
 
                     <div class="min-w-0 flex-1">
@@ -167,6 +167,12 @@
                 {{ $cartUnselectedProductsCount }} produk lainnya tidak dicentang &amp; akan tetap tersimpan di keranjang.
             @endif
         </div>
+
+        @if(auth()->check() && ! auth()->user()->hasVerifiedEmail())
+            <div class="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                Email belum diverifikasi. <a href="{{ route('verification.notice') }}" class="font-bold text-[#593822] underline">Verifikasi dulu</a> agar bisa checkout.
+            </div>
+        @endif
 
         <div class="space-y-2.5">
             <a href="{{ route('cart.index') }}" class="btn-kelana-outline w-full text-xs">

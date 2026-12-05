@@ -70,7 +70,7 @@
                             aria-label="Pilih {{ $item->product->name }} untuk checkout"
                             class="h-4 w-4 shrink-0 cursor-pointer rounded border-[#8f6743] accent-[#593822] text-[#593822] focus:ring-[#a4804f] disabled:cursor-not-allowed disabled:opacity-45">
 
-                        <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}"
+                        <img src="{{ $item->product->primaryImageUrl() }}" alt="{{ $item->product->name }}" loading="lazy"
                             class="h-20 w-20 shrink-0 rounded-xl object-cover {{ $isAvailable ? '' : 'grayscale opacity-70' }}">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -170,6 +170,14 @@
                             {{ $unselectedProductsCount }} produk tidak dicentang &amp; akan tetap tersimpan di keranjang.
                         @endif
                     </div>
+
+                    @if(auth()->check() && ! auth()->user()->hasVerifiedEmail())
+                        <div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-900">
+                            <p class="font-bold">Email belum diverifikasi</p>
+                            <p class="mt-0.5">Verifikasi email kamu terlebih dahulu untuk bisa lanjut ke checkout.</p>
+                            <a href="{{ route('verification.notice') }}" class="mt-1.5 inline-block font-bold text-[#593822] underline">Verifikasi Sekarang &rarr;</a>
+                        </div>
+                    @endif
 
                     <div class="mt-5 space-y-2.5">
                         <a href="{{ route('checkout.index') }}"

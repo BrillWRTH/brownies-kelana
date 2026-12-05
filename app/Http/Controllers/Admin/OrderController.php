@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class OrderController extends Controller
@@ -424,25 +425,29 @@ class OrderController extends Controller
             $changes[] = 'Ongkir: Rp '.number_format((int) $validated['shipping_fee'], 0, ',', '.');
         }
 
-        // 3. Perbarui data pesanan dan hitung ulang total tagihan
-        $newTotal = (int) $order->subtotal + (int) $validated['shipping_fee'];
-        $order->update([
-            'customer_name' => $validated['customer_name'],
-            'customer_phone' => $validated['customer_phone'],
-            'delivery_type' => $validated['delivery_type'],
-            'pickup_location_id' => $validated['delivery_type'] === 'pickup' ? $validated['pickup_location_id'] : null,
-            'recipient_name' => $validated['recipient_name'],
-            'recipient_phone' => $validated['recipient_phone'],
-            'recipient_secondary_phone' => $validated['recipient_secondary_phone'] ?? null,
-            'delivery_address' => $validated['delivery_type'] === 'delivery' ? $validated['delivery_address'] : null,
-            'delivery_address_detail' => $validated['delivery_type'] === 'delivery' ? ($validated['delivery_address_detail'] ?? null) : null,
-            'maps_url' => $validated['maps_url'] ?? $order->maps_url,
-            'scheduled_date' => $validated['scheduled_date'],
-            'scheduled_time_slot' => $validated['scheduled_time_slot'],
-            'shipping_fee' => (int) $validated['shipping_fee'],
-            'total_amount' => $newTotal,
-            'customer_note' => trim((string) ($validated['customer_note'] ?? '')) ?: null,
-        ]);
+        // 3. Perbarui data pesanan dan hitung ulang total tagihan secara atomik
+        DB::transaction(function () use ($order, $validated): void {
+            /** @var Order $lockedOrder */
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $newTotal = (int) $lockedOrder->subtotal + (int) $validated['shipping_fee'];
+            $lockedOrder->update([
+                'customer_name' => $validated['customer_name'],
+                'customer_phone' => $validated['customer_phone'],
+                'delivery_type' => $validated['delivery_type'],
+                'pickup_location_id' => $validated['delivery_type'] === 'pickup' ? $validated['pickup_location_id'] : null,
+                'recipient_name' => $validated['recipient_name'],
+                'recipient_phone' => $validated['recipient_phone'],
+                'recipient_secondary_phone' => $validated['recipient_secondary_phone'] ?? null,
+                'delivery_address' => $validated['delivery_type'] === 'delivery' ? $validated['delivery_address'] : null,
+                'delivery_address_detail' => $validated['delivery_type'] === 'delivery' ? ($validated['delivery_address_detail'] ?? null) : null,
+                'maps_url' => $validated['maps_url'] ?? $lockedOrder->maps_url,
+                'scheduled_date' => $validated['scheduled_date'],
+                'scheduled_time_slot' => $validated['scheduled_time_slot'],
+                'shipping_fee' => (int) $validated['shipping_fee'],
+                'total_amount' => $newTotal,
+                'customer_note' => trim((string) ($validated['customer_note'] ?? '')) ?: null,
+            ]);
+        });
 
         // 4. Catat aktivitas pembaruan data ke log pesanan dan beritahu pelanggan
         $descriptionParts = ! empty($changes) ? implode(' · ', $changes) : 'Detail informasi pesanan diperbarui Admin.';
@@ -576,7 +581,7 @@ class OrderController extends Controller
             'courier_phone' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:25'],
             'courier_vehicle_plate' => ['nullable', 'string', 'max:40'],
             'received_by' => ['nullable', 'string', 'max:150'],
-            'delivery_proof' => ['nullable', 'image', 'max:2048'],
+            'delivery_proof' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'mark_in_delivery' => ['nullable', 'boolean'],
             'mark_delivered' => ['nullable', 'boolean'],
         ], [
@@ -704,6 +709,12 @@ class OrderController extends Controller
      */
     public function markManualPaid(Order $order): RedirectResponse
     {
+        $latestPayment = $order->latestPayment;
+
+        if ($latestPayment && $latestPayment->gateway === 'midtrans_snap') {
+            return back()->with('error', 'Pesanan ini menggunakan Midtrans Snap. Pelunasan diverifikasi otomatis oleh Midtrans atau melalui Cek Status Pembayaran.');
+        }
+
         // 1. Cegah aksi pada pesanan yang sudah lunas atau sudah dibatalkan/kedaluwarsa
         if ($order->payment_status === 'lunas') {
             return back()->with('error', 'Pesanan ini sudah tercatat Lunas.');
@@ -721,7 +732,6 @@ class OrderController extends Controller
             'paid_at' => $now,
         ]);
 
-        $latestPayment = $order->latestPayment;
         if ($latestPayment) {
             $latestPayment->update([
                 'status' => 'verified',
@@ -770,6 +780,12 @@ class OrderController extends Controller
      */
     public function rejectPayment(Request $request, Order $order): RedirectResponse
     {
+        $latestPayment = $order->latestPayment;
+
+        if ($latestPayment && $latestPayment->gateway === 'midtrans_snap') {
+            return back()->with('error', 'Penolakan bukti bayar manual tidak berlaku untuk pesanan Midtrans Snap.');
+        }
+
         if ($order->payment_status === 'lunas') {
             return back()->with('error', 'Pesanan ini sudah tercatat Lunas sehingga bukti tidak dapat ditolak.');
         }
@@ -796,7 +812,6 @@ class OrderController extends Controller
                 : $extendedDeadline,
         ]);
 
-        $latestPayment = $order->latestPayment;
         if ($latestPayment) {
             $latestPayment->update([
                 'status' => 'rejected',
@@ -938,7 +953,7 @@ class OrderController extends Controller
     /**
      * Mengunduh rekap produksi dapur dalam format file CSV (.csv).
      */
-    public function downloadProductionRecap(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function downloadProductionRecap(Request $request): StreamedResponse
     {
         $startDate = $request->query('start_date', Carbon::today()->toDateString());
         $endDate = $request->query('end_date', Carbon::today()->addDays(7)->toDateString());
@@ -958,7 +973,7 @@ class OrderController extends Controller
             if ($handle === false) {
                 return;
             }
-            fputs($handle, "\xEF\xBB\xBF");
+            fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, ['REKAP PRODUKSI DAPUR BROWNIES KELANA']);
             fputcsv($handle, ['Rentang Jadwal', $startDate.' s/d '.$endDate]);

@@ -119,7 +119,7 @@
                     class="group relative block w-32 shrink-0 snap-start overflow-hidden rounded-xl bg-[#a67251] p-2 pb-2.5 shadow-xs transition hover:-translate-y-1 hover:shadow-md sm:w-[300px] sm:p-4 sm:pb-6 md:w-[340px]">
                     <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-[#593822] sm:aspect-square">
                         <img src="{{ asset($category->image ?: 'images/kelana/prod-brownies-panggang.png') }}"
-                            alt="{{ $category->name }}"
+                            alt="{{ $category->name }}" loading="lazy"
                             class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#28211c]/65 via-transparent to-[#28211c]/20"></div>
                         <div class="absolute left-2 top-1.5 text-[8px] font-bold tracking-wide text-white/90 uppercase sm:left-3 sm:top-2.5 sm:text-[10px]">
@@ -146,7 +146,7 @@
                     @foreach($featuredProducts as $product)
                         <div data-product-card class="flex flex-col rounded-xl border border-[#efe2ce] bg-white p-2 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-2xl sm:p-4">
                             <a href="{{ route('products.show', $product->slug) }}" class="relative block aspect-4/3 overflow-hidden rounded-lg bg-[#f7ebd5] sm:aspect-square sm:rounded-xl">
-                                <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}" class="h-full w-full object-cover transition duration-300 hover:scale-105">
+                                <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}" loading="lazy" class="h-full w-full object-cover transition duration-300 hover:scale-105">
                                 @if(! $product->is_available)
                                     <span class="absolute left-1.5 top-1.5 rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-bold text-white uppercase sm:left-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[10px]">Habis</span>
                                 @endif
@@ -186,7 +186,7 @@
                 <div>
                     <div class="flex items-center gap-2 sm:gap-3">
                         <h2 class="font-serif text-base font-bold text-[#2f2118] uppercase sm:text-3xl">TERSEDIA DI K3MART</h2>
-                        <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart" class="h-5 w-auto object-contain sm:h-8">
+                        <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart" loading="lazy" class="h-5 w-auto object-contain sm:h-8">
                     </div>
                     <p class="mt-0.5 text-[11px] text-[#6f5a4a] sm:mt-1 sm:text-xs">Temukan favorit barumu di K3Mart Corner.</p>
                 </div>
@@ -201,9 +201,9 @@
                     <a href="{{ route('products.show', $k3Product->slug) }}"
                         class="group flex h-full flex-col overflow-hidden rounded-xl bg-[#a67251] p-1.5 text-white shadow-xs transition hover:-translate-y-1 hover:shadow-md sm:rounded-2xl sm:p-4">
                         <div class="relative aspect-square overflow-hidden rounded-lg bg-white sm:aspect-4/3 sm:rounded-xl">
-                            <img src="{{ $k3Product->primaryImageUrl() }}" alt="{{ $k3Product->name }}"
+                            <img src="{{ $k3Product->primaryImageUrl() }}" alt="{{ $k3Product->name }}" loading="lazy"
                                 class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
-                            <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart"
+                            <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart" loading="lazy"
                                 class="absolute left-1.5 top-1.5 h-4 w-4 rounded-full bg-white/95 object-contain p-0.5 shadow-xs sm:left-2.5 sm:top-2.5 sm:h-8 sm:w-8 sm:p-1">
                         </div>
                         <div class="flex flex-1 flex-col justify-between pt-1.5 pb-0.5 sm:pt-3.5 sm:pb-1">
@@ -254,7 +254,7 @@
                     @foreach($homeReviews as $index => $review)
                         <article class="review-slide-card flex w-[78%] shrink-0 snap-start flex-col rounded-xl border border-[#593822]/35 bg-white p-3 shadow-xs transition hover:shadow-md sm:w-[calc(50%-12px)] sm:rounded-2xl sm:p-5 md:w-[calc(33.333%-16px)]">
                             <div class="shrink-0 overflow-hidden rounded-lg border border-[#efe2ce] bg-[#fcf8f2] sm:rounded-xl">
-                                <img src="{{ asset('images/kelana/testimonial-ig.png') }}" alt="Testimoni Pelanggan Brownies Kelana"
+                                <img src="{{ asset('images/kelana/testimonial-ig.png') }}" alt="Testimoni Pelanggan Brownies Kelana" loading="lazy"
                                     class="h-32 w-full object-contain p-1 sm:h-52">
                             </div>
 

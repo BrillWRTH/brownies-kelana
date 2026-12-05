@@ -9,8 +9,6 @@ use App\Models\PickupLocation;
 use App\Models\Product;
 use App\Models\StoreSetting;
 use App\Models\User;
-use App\Models\UserAddress;
-use App\Services\OpenRouteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,7 +17,9 @@ class ZeroCostMapsAndShippingTest extends TestCase
     use RefreshDatabase;
 
     protected User $customer;
+
     protected User $admin;
+
     protected StoreSetting $storeSetting;
 
     protected function setUp(): void

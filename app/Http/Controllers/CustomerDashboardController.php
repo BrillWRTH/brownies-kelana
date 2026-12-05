@@ -211,8 +211,8 @@ class CustomerDashboardController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['required', 'string', 'max:25'],
-            'secondary_phone' => ['nullable', 'string', 'max:25'],
+            'phone' => ['required', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
+            'secondary_phone' => ['nullable', 'string', 'regex:/^(?:\+?62|0)[8][1-9][0-9]{6,11}$/'],
             'saved_address' => ['nullable', 'string', 'max:1000'],
             'current_password' => ['nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
@@ -221,6 +221,8 @@ class CustomerDashboardController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
             'phone.required' => 'Nomor telepon/WhatsApp wajib diisi.',
+            'phone.regex' => 'Nomor HP/WhatsApp harus berupa nomor telepon Indonesia yang valid (contoh: 08123456789 atau +628123456789), minimal 10 digit.',
+            'secondary_phone.regex' => 'Nomor HP cadangan harus berupa nomor telepon Indonesia yang valid (contoh: 08123456789 atau +628123456789), minimal 10 digit.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
@@ -271,6 +273,10 @@ class CustomerDashboardController extends Controller
         }
 
         $user->update($updatePayload);
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
 
         if (! empty($changedFields)) {
             UserNotification::create([

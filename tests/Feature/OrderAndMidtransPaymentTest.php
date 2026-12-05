@@ -2,18 +2,22 @@
 
 namespace Tests\Feature;
 
-use App\Models\Cart;
 use App\Models\Order;
-use App\Models\OrderLog;
+use App\Models\Payment;
+use App\Models\PaymentNotificationLog;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Notifications\OrderLifecycleNotification;
+use App\Services\MidtransService;
 use Carbon\Carbon;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -26,6 +30,25 @@ class OrderAndMidtransPaymentTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+    }
+
+    private function fakeMidtransSnap(): void
+    {
+        $counter = 0;
+
+        $this->partialMock(MidtransService::class, function ($mock) use (&$counter): void {
+            $mock->shouldAllowMockingProtectedMethods();
+            $mock->shouldReceive('requestSnapTransaction')
+                ->andReturnUsing(function () use (&$counter): array {
+                    $counter++;
+                    $token = 'snap-token-test-'.$counter.'-'.uniqid();
+
+                    return [
+                        'token' => $token,
+                        'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/'.$token,
+                    ];
+                });
+        });
     }
 
     /**
@@ -48,12 +71,12 @@ class OrderAndMidtransPaymentTest extends TestCase
             'quantity' => 2,
         ]);
 
-        // 1. Pastikan halaman checkout menampilkan QRIS Brownies Kelana dan menolak kanal lain (COD / Midtrans VA)
+        // 1. Pastikan halaman checkout menampilkan QRIS Brownies Kelana + Midtrans Snap, menolak kanal lain (COD)
         $this->get(route('checkout.index'))
             ->assertOk()
             ->assertSee('QRIS Brownies Kelana')
             ->assertSee('ID1025429266147')
-            ->assertDontSee('Midtrans Snap')
+            ->assertSee('Midtrans Snap')
             ->assertDontSee('Bayar di Tempat (COD)');
 
         $this->post(route('checkout.store'), [
@@ -90,7 +113,15 @@ class OrderAndMidtransPaymentTest extends TestCase
         $order = Order::query()->latest('id')->firstOrFail();
         $checkoutRes->assertRedirect(route('payments.show', $order));
 
-        Notification::assertSentOnDemand(OrderLifecycleNotification::class);
+        Notification::assertSentOnDemand(OrderLifecycleNotification::class, function (OrderLifecycleNotification $notification): bool {
+            config(['services.admin.email' => 'admin-bcc@example.com']);
+            $mail = $notification->toMail(new AnonymousNotifiable);
+            $html = (string) $mail->render();
+
+            return $notification instanceof ShouldQueue
+                && collect($mail->bcc)->pluck(0)->contains('admin-bcc@example.com')
+                && str_contains($html, 'logo-kelana.png');
+        });
 
         $this->assertSame('menunggu_pembayaran', $order->order_status);
         $this->assertSame('belum_dibayar', $order->payment_status);
@@ -183,6 +214,290 @@ class OrderAndMidtransPaymentTest extends TestCase
         // 8. Pelanggan diarahkan ke halaman hasil pembayaran terverifikasi
         $this->actingAs($customer)->get(route('payments.show', $order))
             ->assertRedirect(route('payments.result', ['order' => $order, 'state' => 'berhasil']));
+    }
+
+    /**
+     * Memastikan checkout Midtrans Snap membuat order, payment record, dan menampilkan Snap token popup.
+     */
+    public function test_midtrans_snap_checkout_creates_order_and_snap_token(): void
+    {
+        Storage::fake('public');
+        Notification::fake();
+        $this->fakeMidtransSnap();
+
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $fudgy = Product::query()->where('slug', 'brownies-original')->with('variants')->firstOrFail();
+        $storeSetting = StoreSetting::current();
+        $openDate = $this->findFirstAvailableDate($storeSetting);
+
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $fudgy->id,
+            'product_variant_id' => $fudgy->variants->first()->id,
+            'quantity' => 1,
+        ]);
+
+        // 1. Halaman checkout menampilkan opsi Midtrans Snap
+        $this->get(route('checkout.index'))
+            ->assertOk()
+            ->assertSee('Midtrans Snap')
+            ->assertSee('QRIS Brownies Kelana');
+
+        // 2. Checkout dengan Midtrans Snap
+        $checkoutRes = $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'delivery',
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
+            'delivery_latitude' => -7.351000,
+            'delivery_longitude' => 112.715000,
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'midtrans_snap',
+        ]);
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $checkoutRes->assertRedirect(route('payments.show', $order));
+
+        $this->assertSame('menunggu_pembayaran', $order->order_status);
+        $this->assertSame('belum_dibayar', $order->payment_status);
+        $this->assertSame('midtrans_snap', $order->latestPayment->gateway);
+        $this->assertSame('midtrans_snap', $order->latestPayment->payment_method);
+        $this->assertSame('Midtrans Snap', $order->latestPayment->channel_label);
+        $this->assertNotNull($order->latestPayment->midtrans_order_id);
+        $this->assertNotNull($order->latestPayment->snap_token);
+        $this->assertNotNull($order->latestPayment->snap_redirect_url);
+
+        // 3. Halaman pembayaran menampilkan Snap popup & tombol fallback QRIS manual
+        $this->get(route('payments.show', $order))
+            ->assertOk()
+            ->assertSee('Midtrans Snap')
+            ->assertSee('snap.js')
+            ->assertSee('Bayar Sekarang via Midtrans')
+            ->assertSee('qris-manual-fallback')
+            ->assertSee('QRIS Resmi Brownies Kelana (Manual)');
+    }
+
+    /**
+     * Memastikan webhook Midtrans settlement melunaskan pesanan otomatis, challenge -> menunggu_verifikasi.
+     */
+    public function test_midtrans_webhook_settlement_and_challenge(): void
+    {
+        Storage::fake('public');
+        Notification::fake();
+        $this->fakeMidtransSnap();
+
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $fudgy = Product::query()->where('slug', 'brownies-original')->with('variants')->firstOrFail();
+        $storeSetting = StoreSetting::current();
+        $openDate = $this->findFirstAvailableDate($storeSetting);
+
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $fudgy->id,
+            'product_variant_id' => $fudgy->variants->first()->id,
+            'quantity' => 1,
+        ]);
+
+        // Checkout dengan Midtrans Snap
+        $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'delivery',
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
+            'delivery_latitude' => -7.351000,
+            'delivery_longitude' => 112.715000,
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'midtrans_snap',
+        ]);
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $payment = $order->latestPayment;
+        $midtransOrderId = $payment->midtrans_order_id;
+        $serverKey = config('services.midtrans.server_key', 'test-server-key');
+
+        // 1. Webhook settlement (sukses) -> order lunas
+        $settlementPayload = [
+            'transaction_time' => now()->toDateTimeString(),
+            'transaction_status' => 'settlement',
+            'transaction_id' => 'midtrans-trx-123',
+            'status_code' => '200',
+            'status_message' => 'Success, transaction is found',
+            'signature_key' => hash('sha512', $midtransOrderId.'200'.(string) $order->total_amount.$serverKey),
+            'payment_type' => 'bank_transfer',
+            'order_id' => $midtransOrderId,
+            'gross_amount' => (string) $order->total_amount,
+            'fraud_status' => 'accept',
+            'va_numbers' => [['bank' => 'bca', 'va_number' => '1234567890']],
+        ];
+
+        $this->post('/midtrans/callback', $settlementPayload)
+            ->assertStatus(200);
+
+        $order->refresh();
+        $payment->refresh();
+        $this->assertSame('lunas', $order->payment_status);
+        $this->assertSame('diproses', $order->order_status);
+        $this->assertSame('settlement', $payment->status);
+        $this->assertSame('midtrans-trx-123', $payment->transaction_id);
+        $this->assertNotNull($order->paid_at);
+
+        // 2. Log notifikasi tercatat
+        $this->assertTrue(PaymentNotificationLog::query()
+            ->where('midtrans_order_id', $midtransOrderId)
+            ->where('processing_status', 'processed')
+            ->exists());
+
+        $this->assertTrue($order->logs()->where('event_type', 'payment_webhook')->where('title', 'Notifikasi Midtrans: SETTLEMENT')->exists());
+
+        // 3. Webhook challenge (fraud_status=challenge) -> menunggu_verifikasi
+        $order->update(['payment_status' => 'belum_dibayar', 'order_status' => 'menunggu_pembayaran', 'paid_at' => null]);
+        $payment->update(['status' => 'pending']);
+
+        $challengePayload = [
+            'transaction_time' => now()->toDateTimeString(),
+            'transaction_status' => 'capture',
+            'transaction_id' => 'midtrans-trx-456',
+            'status_code' => '201',
+            'status_message' => 'Transaction captured',
+            'signature_key' => hash('sha512', $midtransOrderId.'201'.(string) $order->total_amount.$serverKey),
+            'payment_type' => 'credit_card',
+            'order_id' => $midtransOrderId,
+            'gross_amount' => (string) $order->total_amount,
+            'fraud_status' => 'challenge',
+        ];
+
+        $this->post('/midtrans/callback', $challengePayload)
+            ->assertStatus(200);
+
+        $order->refresh();
+        $payment->refresh();
+        $this->assertSame('menunggu_verifikasi', $order->payment_status);
+        $this->assertSame('challenge', $payment->status);
+    }
+
+    /**
+     * Memastikan webhook idempotensi: duplicate settlement tidak memproses ulang.
+     */
+    public function test_midtrans_webhook_idempotency(): void
+    {
+        Storage::fake('public');
+        Http::fake();
+        $this->fakeMidtransSnap();
+
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $fudgy = Product::query()->where('slug', 'brownies-original')->with('variants')->firstOrFail();
+        $storeSetting = StoreSetting::current();
+        $openDate = $this->findFirstAvailableDate($storeSetting);
+
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $fudgy->id,
+            'product_variant_id' => $fudgy->variants->first()->id,
+            'quantity' => 1,
+        ]);
+
+        $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'delivery',
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
+            'delivery_latitude' => -7.351000,
+            'delivery_longitude' => 112.715000,
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'midtrans_snap',
+        ]);
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $payment = $order->latestPayment;
+        $midtransOrderId = $payment->midtrans_order_id;
+        $serverKey = config('services.midtrans.server_key', 'test-server-key');
+
+        $settlementPayload = [
+            'transaction_time' => now()->toDateTimeString(),
+            'transaction_status' => 'settlement',
+            'transaction_id' => 'midtrans-trx-123',
+            'status_code' => '200',
+            'status_message' => 'Success',
+            'signature_key' => hash('sha512', $midtransOrderId.'200'.(string) $order->total_amount.$serverKey),
+            'payment_type' => 'bank_transfer',
+            'order_id' => $midtransOrderId,
+            'gross_amount' => (string) $order->total_amount,
+            'fraud_status' => 'accept',
+        ];
+
+        // First call
+        $this->post('/midtrans/callback', $settlementPayload)->assertStatus(200);
+        $order->refresh();
+        $firstPaidAt = $order->paid_at;
+
+        // Second duplicate call
+        $this->post('/midtrans/callback', $settlementPayload)->assertStatus(200);
+        $order->refresh();
+
+        // paid_at tidak berubah
+        $this->assertEquals($firstPaidAt->timestamp, $order->paid_at->timestamp);
+
+        // Log notifikasi sudah diproses
+        $this->assertSame(1, PaymentNotificationLog::query()
+            ->where('midtrans_order_id', $midtransOrderId)
+            ->where('processing_status', 'processed')
+            ->count());
+    }
+
+    /**
+     * Memastikan regenerate Snap token AJAX untuk pesanan Midtrans.
+     */
+    public function test_regenerate_snap_token_ajax(): void
+    {
+        Storage::fake('public');
+        $this->fakeMidtransSnap();
+
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $fudgy = Product::query()->where('slug', 'brownies-original')->with('variants')->firstOrFail();
+        $storeSetting = StoreSetting::current();
+        $openDate = $this->findFirstAvailableDate($storeSetting);
+
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $fudgy->id,
+            'product_variant_id' => $fudgy->variants->first()->id,
+            'quantity' => 1,
+        ]);
+
+        $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'delivery',
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
+            'delivery_latitude' => -7.351000,
+            'delivery_longitude' => 112.715000,
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'midtrans_snap',
+        ]);
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $oldToken = $order->latestPayment->snap_token;
+
+        // Regenerate token via AJAX
+        $this->post(route('payments.generate-snap-token', $order))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $order->refresh();
+        $this->assertNotEquals($oldToken, $order->latestPayment->snap_token);
+        $this->assertNotNull($order->latestPayment->snap_token);
     }
 
     /**
@@ -307,6 +622,65 @@ class OrderAndMidtransPaymentTest extends TestCase
         // 6. Pastikan cek status pembayaran dapat diakses via GET maupun POST tanpa error 405 Method Not Allowed
         $this->get(route('payments.check-status', $completedOrder))->assertRedirect();
         $this->post(route('payments.check-status', $completedOrder))->assertRedirect();
+    }
+
+    /**
+     * Admin manual verify/reject payment diblokir untuk pesanan Midtrans Snap.
+     */
+    public function test_admin_manual_payment_actions_blocked_for_midtrans_orders(): void
+    {
+        Storage::fake('public');
+        Notification::fake();
+        Http::fake();
+
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $fudgy = Product::query()->where('slug', 'brownies-original')->with('variants')->firstOrFail();
+        $storeSetting = StoreSetting::current();
+        $openDate = $this->findFirstAvailableDate($storeSetting);
+
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $fudgy->id,
+            'product_variant_id' => $fudgy->variants->first()->id,
+            'quantity' => 1,
+        ]);
+
+        $this->post(route('checkout.store'), [
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'delivery',
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
+            'delivery_latitude' => -7.351000,
+            'delivery_longitude' => 112.715000,
+            'scheduled_date' => $openDate,
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'payment_method' => 'midtrans_snap',
+        ]);
+
+        $order = Order::query()->latest('id')->firstOrFail();
+
+        // Admin coba mark-paid manual -> diblokir
+        $this->actingAs($admin)->post(route('admin.orders.mark-paid', $order))
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Pesanan ini menggunakan Midtrans Snap. Pelunasan diverifikasi otomatis oleh Midtrans atau melalui Cek Status Pembayaran.');
+
+        // Admin coba reject-payment -> diblokir
+        $this->actingAs($admin)->post(route('admin.orders.reject-payment', $order), [
+            'rejection_reason' => 'Test tolak',
+        ])->assertRedirect()
+            ->assertSessionHas('error', 'Penolakan bukti bayar manual tidak berlaku untuk pesanan Midtrans Snap.');
+
+        // Admin view tidak menampilkan tombol manual verify/reject untuk Midtrans
+        $this->actingAs($admin)->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertDontSee('Verifikasi Pembayaran Manual (QRIS)')
+            ->assertDontSee('Verifikasi Pembayaran Berhasil')
+            ->assertDontSee('Tolak Bukti Pembayaran')
+            ->assertSee('Pembayaran Midtrans Snap')
+            ->assertSee('Cek Status Pembayaran');
     }
 
     /**

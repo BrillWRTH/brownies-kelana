@@ -16,7 +16,7 @@ class CartController extends Controller
     /**
      * Menampilkan halaman penuh keranjang belanja beserta ringkasan dan catatan pesanan.
      */
-    public function index(Request $request): View|\Illuminate\Http\RedirectResponse
+    public function index(Request $request): View|RedirectResponse
     {
         if (Auth::check() && Auth::user()->isAdmin()) {
             return redirect()->route('admin.dashboard')->with('error', 'Akun admin tidak memiliki akses untuk berbelanja.');

@@ -10,12 +10,14 @@ use Illuminate\Support\Facades\Log;
 class OpenRouteService
 {
     protected string $apiKey;
+
     protected int $timeout;
+
     protected string $baseUrl = 'https://api.openrouteservice.org';
 
     public function __construct()
     {
-        $this->apiKey = (string) (config('services.openrouteservice.api_key') ?: env('ORS_API_KEY', ''));
+        $this->apiKey = (string) config('services.openrouteservice.api_key', '');
         $this->timeout = (int) (config('services.openrouteservice.timeout') ?: 5);
     }
 
@@ -49,15 +51,15 @@ class OpenRouteService
                         'Authorization' => $this->apiKey,
                         'Accept' => 'application/json, application/geo+json',
                     ])
-                    ->timeout($this->timeout)
-                    ->post($this->baseUrl . '/v2/directions/driving-car', [
-                        'coordinates' => [
-                            [$startLng, $startLat],
-                            [$endLng, $endLat],
-                        ],
-                        'instructions' => false,
-                        'geometry' => true,
-                    ]);
+                        ->timeout($this->timeout)
+                        ->post($this->baseUrl.'/v2/directions/driving-car', [
+                            'coordinates' => [
+                                [$startLng, $startLat],
+                                [$endLng, $endLat],
+                            ],
+                            'instructions' => false,
+                            'geometry' => true,
+                        ]);
 
                     if ($response->successful()) {
                         $data = $response->json();
@@ -82,7 +84,7 @@ class OpenRouteService
                         ]);
                     }
                 } catch (Exception $e) {
-                    Log::warning('ORS API directions exception: ' . $e->getMessage());
+                    Log::warning('ORS API directions exception: '.$e->getMessage());
                 }
             }
 
@@ -103,14 +105,14 @@ class OpenRouteService
             return [];
         }
 
-        $cacheKey = 'ors_geocode_' . md5(mb_strtolower($cleanQuery) . sprintf('_%.2f_%.2f', $focusLat, $focusLng));
+        $cacheKey = 'ors_geocode_'.md5(mb_strtolower($cleanQuery).sprintf('_%.2f_%.2f', $focusLat, $focusLng));
 
         return Cache::remember($cacheKey, 86400, function () use ($cleanQuery, $focusLat, $focusLng) {
             // A. Coba OpenRouteService Geocode resmi jika API key ada
             if (! empty($this->apiKey)) {
                 try {
                     $response = Http::timeout($this->timeout)
-                        ->get($this->baseUrl . '/geocode/search', [
+                        ->get($this->baseUrl.'/geocode/search', [
                             'api_key' => $this->apiKey,
                             'text' => $cleanQuery,
                             'boundary.country' => 'ID',
@@ -141,7 +143,7 @@ class OpenRouteService
                         }
                     }
                 } catch (Exception $e) {
-                    Log::warning('ORS Geocode exception: ' . $e->getMessage());
+                    Log::warning('ORS Geocode exception: '.$e->getMessage());
                 }
             }
 
@@ -180,7 +182,7 @@ class OpenRouteService
                     }
                 }
             } catch (Exception $e) {
-                Log::warning('Photon fallback exception: ' . $e->getMessage());
+                Log::warning('Photon fallback exception: '.$e->getMessage());
             }
 
             // C. Fallback ke Nominatim OpenStreetMap
@@ -208,11 +210,12 @@ class OpenRouteService
                                 'lng' => (float) ($item['lon'] ?? 0),
                             ];
                         }
+
                         return $results;
                     }
                 }
             } catch (Exception $e) {
-                Log::warning('Nominatim search exception: ' . $e->getMessage());
+                Log::warning('Nominatim search exception: '.$e->getMessage());
             }
 
             return [];
@@ -240,7 +243,7 @@ class OpenRouteService
             if (! empty($this->apiKey)) {
                 try {
                     $response = Http::timeout($this->timeout)
-                        ->get($this->baseUrl . '/geocode/reverse', [
+                        ->get($this->baseUrl.'/geocode/reverse', [
                             'api_key' => $this->apiKey,
                             'point.lat' => $lat,
                             'point.lon' => $lng,
@@ -252,6 +255,7 @@ class OpenRouteService
                         $feat = $response->json('features.0');
                         if ($feat) {
                             $p = $feat['properties'] ?? [];
+
                             return [
                                 'display_name' => $p['label'] ?? ($p['name'] ?? 'Titik Terpilih'),
                                 'street' => $p['street'] ?? null,
@@ -263,7 +267,7 @@ class OpenRouteService
                         }
                     }
                 } catch (Exception $e) {
-                    Log::warning('ORS Reverse Geocode exception: ' . $e->getMessage());
+                    Log::warning('ORS Reverse Geocode exception: '.$e->getMessage());
                 }
             }
 
@@ -293,7 +297,7 @@ class OpenRouteService
                     ];
                 }
             } catch (Exception $e) {
-                Log::warning('Nominatim reverse geocode exception: ' . $e->getMessage());
+                Log::warning('Nominatim reverse geocode exception: '.$e->getMessage());
             }
 
             return [
@@ -347,4 +351,3 @@ class OpenRouteService
         return round($earthRadiusKm * $c, 3);
     }
 }
-

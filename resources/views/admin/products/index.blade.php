@@ -88,7 +88,7 @@
                         class="{{ $loop->index >= 6 ? 'kelana-tablet-hidden' : '' }} flex flex-col justify-between rounded-2xl border border-[#e8dfd3] bg-[#fdfbf6] p-3.5 text-xs shadow-2xs">
                         <div>
                             <div class="flex items-start gap-3">
-                                <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}"
+                                <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}" loading="lazy"
                                     class="h-14 w-14 shrink-0 rounded-xl border border-[#e8dfd3] object-cover">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between gap-2">
@@ -170,7 +170,7 @@
                             <tr class="hover:bg-[#fdfbf6]">
                                 <td class="px-4 py-3.5 align-top">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}"
+                                        <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}" loading="lazy"
                                             class="h-12 w-12 shrink-0 rounded-xl border border-[#e8dfd3] object-cover">
                                         <div>
                                             <p class="text-[10px] font-bold text-[#936b49]">{{ $product->product_code }}</p>

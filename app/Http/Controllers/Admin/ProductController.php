@@ -97,7 +97,7 @@ class ProductController extends Controller
             'variants.*.price' => ['required_with:variants', 'integer', 'min:1000'],
             'variants.*.is_available' => ['nullable', 'boolean'],
             'images' => ['nullable', 'array'],
-            'images.*' => ['image', 'max:2048'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'category_id.required' => 'Pilih kategori produk.',
             'name.required' => 'Nama produk wajib diisi.',
@@ -229,7 +229,7 @@ class ProductController extends Controller
             'variants.*.price' => ['required_with:variants', 'integer', 'min:1000'],
             'variants.*.is_available' => ['nullable', 'boolean'],
             'images' => ['nullable', 'array'],
-            'images.*' => ['image', 'max:2048'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         // 2. Perbarui slug apabila nama berubah dan hitung harga terendah dari varian

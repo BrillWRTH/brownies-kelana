@@ -163,7 +163,7 @@
                 @forelse($product->images as $image)
                     <div class="rounded-xl border border-[#efe7dc] bg-[#fdfbf6] p-2.5">
                         <img src="{{ str_starts_with($image->image_path, 'http') || str_starts_with($image->image_path, '/') ? $image->image_path : asset($image->image_path) }}"
-                            alt="{{ $product->name }}" class="h-32 w-full rounded-lg object-cover">
+                            alt="{{ $product->name }}" loading="lazy" class="h-32 w-full rounded-lg object-cover">
                         <div class="mt-2 flex items-center justify-between text-[11px]">
                             <span class="font-semibold text-[#52311a]">{{ $image->is_primary ? 'Thumbnail Utama' : 'Galeri' }}</span>
                             <form method="POST" action="{{ route('admin.product-images.destroy', $image) }}"

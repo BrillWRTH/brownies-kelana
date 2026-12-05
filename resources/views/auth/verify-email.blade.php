@@ -19,15 +19,16 @@
                         {{ $user->email }}
                     </p>
                     <p class="mt-3 text-xs leading-relaxed text-[#6f5a4a]">
-                        Periksa kotak masuk atau folder spam email kamu. Jika belum menerima email, kamu tetap dapat mengakses Dashboard atau mengirim ulang tautan verifikasi.
+                        Periksa kotak masuk atau folder spam email kamu. Kamu <strong>wajib memverifikasi email terlebih dahulu</strong> sebelum dapat melakukan checkout dan pemesanan.
                     </p>
 
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <a href="{{ route('dashboard') }}" class="btn-kelana-primary rounded-lg text-xs">Ke Dashboard</a>
                         <form method="POST" action="{{ route('verification.send') }}">
                             @csrf
-                            <button type="submit" class="btn-kelana-outline rounded-lg text-xs">Kirim Ulang Email</button>
+                            <button type="submit" class="btn-kelana-primary rounded-lg text-xs">Kirim Ulang Email</button>
                         </form>
+                        <a href="{{ route('profile.edit') }}" class="btn-kelana-outline rounded-lg text-xs">Ubah Email</a>
+                        <a href="{{ route('dashboard') }}" class="btn-kelana-outline rounded-lg text-xs">Ke Dashboard</a>
                     </div>
                 </div>
             </div>

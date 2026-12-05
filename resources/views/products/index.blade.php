@@ -36,7 +36,7 @@
                     <p class="text-[10px] font-bold text-[#593822] uppercase">Tersedia di</p>
                     <div class="mt-1.5 flex items-center justify-between gap-2 sm:mt-2">
                         <div class="flex items-center gap-2.5">
-                            <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart Corner" class="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8">
+                            <img src="{{ asset('images/kelana/k3mart-badge.png') }}" alt="K3Mart Corner" loading="lazy" class="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8">
                             <div>
                                 <span class="block text-xs font-bold text-[#2f2118] sm:text-sm">K3Mart</span>
                                 <span class="block text-[10px] text-[#796b62] sm:text-[11px]">Lihat produk</span>
@@ -106,7 +106,7 @@
                         @foreach($products as $product)
                             <div data-product-card class="flex flex-col rounded-xl border border-[#efe2ce] bg-white p-2 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-2xl sm:p-3.5">
                                 <a href="{{ route('products.show', $product->slug) }}" class="relative block aspect-4/3 overflow-hidden rounded-lg bg-[#f7ebd5] sm:aspect-square sm:rounded-xl">
-                                    <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}"
+                                    <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}" loading="lazy"
                                         class="h-full w-full object-cover transition duration-300 hover:scale-105 {{ $product->is_available ? '' : 'opacity-65 grayscale-[30%]' }}">
                                     @if(! $product->is_available)
                                         <span class="absolute left-1.5 top-1.5 rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-bold text-white uppercase sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:text-[10px]">Habis</span>

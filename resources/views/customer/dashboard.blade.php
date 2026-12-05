@@ -131,7 +131,7 @@
                         <div class="mt-3 rounded-xl border border-[#8f6743]/70 bg-white p-3.5 sm:mt-4 sm:p-4">
                             <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
                                 <div class="flex items-start gap-3 sm:gap-4">
-                                    <img src="{{ $firstItem?->product?->primaryImageUrl() ?? asset('images/kelana/prod-brownies-panggang.png') }}"
+                                        <img src="{{ $firstItem?->product?->primaryImageUrl() ?? asset('images/kelana/prod-brownies-panggang.png') }}" loading="lazy"
                                         alt="{{ $firstItem?->product_name ?? 'Produk' }}"
                                         class="h-16 w-20 shrink-0 rounded-lg object-cover sm:h-20 sm:w-24">
                                     <div class="min-w-0 text-xs">
@@ -306,7 +306,7 @@
                                 <div data-load-more-item
                                     class="{{ $isHiddenOnMobile ? 'kelana-mobile-hidden' : '' }} rounded-xl border border-[#d9c8b4]/80 bg-[#fdfbf6] p-3.5 shadow-2xs transition hover:border-[#8f6743] hover:bg-white sm:flex sm:items-center sm:justify-between sm:gap-4 sm:p-4">
                                     <div class="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
-                                        <img src="{{ $orderThumb }}" alt="{{ $order->order_number }}" class="h-12 w-12 shrink-0 rounded-lg border border-[#efe2ce] object-cover">
+                                        <img src="{{ $orderThumb }}" alt="{{ $order->order_number }}" loading="lazy" class="h-12 w-12 shrink-0 rounded-lg border border-[#efe2ce] object-cover">
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-wrap items-center justify-between gap-1 sm:hidden">
                                                 <span class="text-[11px] font-bold text-[#593822]">{{ $order->order_number }}</span>

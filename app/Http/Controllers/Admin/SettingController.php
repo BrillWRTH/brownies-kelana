@@ -54,8 +54,8 @@ class SettingController extends Controller
             'email' => ['required', 'email', 'max:150'],
             'instagram_url' => ['nullable', 'string', 'max:255'],
             'store_address' => ['required', 'string', 'max:1000'],
-            'store_latitude' => ['nullable', 'numeric'],
-            'store_longitude' => ['nullable', 'numeric'],
+            'store_latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'store_longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'google_maps_url' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -174,8 +174,8 @@ class SettingController extends Controller
             'address' => ['required', 'string', 'max:500'],
             'maps_url' => ['nullable', 'string', 'max:500'],
             'operating_info' => ['nullable', 'string', 'max:150'],
-            'latitude' => ['nullable', 'numeric'],
-            'longitude' => ['nullable', 'numeric'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
         $nextOrder = ((int) PickupLocation::query()->max('sort_order')) + 1;
@@ -321,7 +321,7 @@ class SettingController extends Controller
             'created_by' => Auth::id(),
         ]);
 
-        return back()->with('success', 'Data kalibrasi GoSend berhasil dicatat. Selisih: ' . ($diff >= 0 ? '+' : '') . 'Rp ' . number_format($diff, 0, ',', '.'));
+        return back()->with('success', 'Data kalibrasi GoSend berhasil dicatat. Selisih: '.($diff >= 0 ? '+' : '').'Rp '.number_format($diff, 0, ',', '.'));
     }
 
     /**

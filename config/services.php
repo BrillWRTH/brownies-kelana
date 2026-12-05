@@ -43,9 +43,17 @@ return [
         'is_3ds' => env('MIDTRANS_IS_3DS', true),
     ],
 
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+    ],
+
     'openrouteservice' => [
         'api_key' => env('ORS_API_KEY', ''),
         'timeout' => (int) env('ORS_TIMEOUT', 5),
+    ],
+
+    'google_maps' => [
+        'api_key' => env('GOOGLE_MAPS_API_KEY', ''),
     ],
 
 ];

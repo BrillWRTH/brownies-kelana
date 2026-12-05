@@ -78,8 +78,20 @@ class CustomerController extends Controller
         $normalizedPhone = User::normalizePhoneNumber($customer->phone);
         $matchedGuestOrders = collect();
         if ($normalizedPhone !== '') {
+            $phoneCandidates = array_values(array_unique(array_filter([
+                $normalizedPhone,
+                str_starts_with($normalizedPhone, '0') ? '62'.substr($normalizedPhone, 1) : null,
+            ])));
+
             $matchedGuestOrders = Order::query()
                 ->whereNull('user_id')
+                ->whereNotNull('customer_phone')
+                ->where(function ($query) use ($phoneCandidates): void {
+                    $cleanExpr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '+', ''), '.', ''), '(', ''), ')', '')";
+                    foreach ($phoneCandidates as $candidate) {
+                        $query->orWhereRaw($cleanExpr.' = ?', [$candidate]);
+                    }
+                })
                 ->latest()
                 ->get()
                 ->filter(fn (Order $order): bool => User::normalizePhoneNumber($order->customer_phone) === $normalizedPhone);

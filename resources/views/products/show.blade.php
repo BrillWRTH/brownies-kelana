@@ -34,7 +34,7 @@
                         @foreach($galleryImages as $imgUrl)
                             <button type="button" onclick="document.getElementById('main-product-photo').src = '{{ $imgUrl }}'"
                                 class="h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-[#efe2ce] bg-white transition hover:border-[#593822]">
-                                <img src="{{ $imgUrl }}" alt="{{ $product->name }}" class="h-full w-full object-cover">
+                                <img src="{{ $imgUrl }}" alt="{{ $product->name }}" loading="lazy" class="h-full w-full object-cover">
                             </button>
                         @endforeach
                     </div>
@@ -188,7 +188,7 @@
                 <div class="mt-5 grid gap-6 sm:grid-cols-3">
                     @foreach($relatedProducts as $rel)
                         <a href="{{ route('products.show', $rel->slug) }}" class="overflow-hidden rounded-2xl border border-[#efe2ce] bg-white p-3.5 shadow-xs transition hover:shadow-md">
-                            <img src="{{ $rel->primaryImageUrl() }}" alt="{{ $rel->name }}" class="aspect-square w-full rounded-xl object-cover">
+                            <img src="{{ $rel->primaryImageUrl() }}" alt="{{ $rel->name }}" loading="lazy" class="aspect-square w-full rounded-xl object-cover">
                             <div class="pt-3">
                                 <h3 class="font-serif text-sm font-semibold text-[#2f2118]">{{ $rel->name }}</h3>
                                 <p class="mt-1 text-xs font-semibold text-[#593822]">Rp {{ number_format($rel->base_price, 0, ',', '.') }}</p>

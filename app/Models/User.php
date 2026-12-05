@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
+use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
@@ -138,6 +140,22 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(UserNotification::class)
             ->where('audience', 'customer')
             ->latest();
+    }
+
+    /**
+     * Mengirim notifikasi verifikasi email melalui antrean.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
+    }
+
+    /**
+     * Mengirim notifikasi atur ulang kata sandi melalui antrean.
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     /**
