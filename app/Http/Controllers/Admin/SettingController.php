@@ -3,16 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminEmailChange;
+use App\Models\AdminInvitation;
 use App\Models\GosendCalibration;
 use App\Models\Holiday;
 use App\Models\PickupLocation;
 use App\Models\ShippingZone;
 use App\Models\StoreSetting;
+use App\Models\User;
+use App\Notifications\AdminVerificationNotification;
 use App\Services\OpenRouteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -30,13 +38,38 @@ class SettingController extends Controller
         $gosendCalibrations = GosendCalibration::query()->with('creator')->latest('date')->latest('id')->take(25)->get();
         $adminUser = $this->authenticatedUser();
 
+        $adminUsers = User::query()
+            ->where('role', 'admin')
+            ->orderByDesc('is_active')
+            ->orderBy('id')
+            ->get(['id', 'name', 'email', 'is_active', 'email_verified_at', 'created_at']);
+
+        $pendingEmailChange = $adminUser
+            ? AdminEmailChange::query()
+                ->where('user_id', $adminUser->id)
+                ->whereNull('verified_at')
+                ->where('expires_at', '>', now())
+                ->latest('id')
+                ->first()
+            : null;
+
+        $adminInvitations = AdminInvitation::query()
+            ->with('inviter:id,name,email')
+            ->whereIn('status', [AdminInvitation::STATUS_PENDING_CREATOR, AdminInvitation::STATUS_PENDING_INVITEE])
+            ->latest('id')
+            ->take(10)
+            ->get();
+
         return view('admin.settings.index', compact(
             'storeSetting',
             'holidays',
             'pickupLocations',
             'shippingZones',
             'gosendCalibrations',
-            'adminUser'
+            'adminUser',
+            'adminUsers',
+            'pendingEmailChange',
+            'adminInvitations'
         ));
     }
 
@@ -415,6 +448,198 @@ class SettingController extends Controller
         ]);
 
         return back()->with('success', 'Password admin berhasil diubah. Gunakan password baru saat login berikutnya.');
+    }
+
+    /**
+     * Memperbarui nama tampilan akun Admin yang sedang masuk.
+     */
+    public function updateAdminProfile(Request $request): RedirectResponse
+    {
+        $adminUser = $this->authenticatedUser();
+        abort_unless($adminUser !== null, 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+        ], [
+            'name.required' => 'Nama admin wajib diisi.',
+            'name.max' => 'Nama admin maksimal 120 karakter.',
+        ]);
+
+        $adminUser->update([
+            'name' => trim($validated['name']),
+        ]);
+
+        return back()->with('success', 'Nama akun admin berhasil diperbarui.');
+    }
+
+    /**
+     * Mengajukan perubahan alamat email admin dengan mengirimkan tautan verifikasi ke email baru.
+     */
+    public function requestEmailChange(Request $request): RedirectResponse
+    {
+        $adminUser = $this->authenticatedUser();
+        abort_unless($adminUser !== null, 403);
+
+        $validated = $request->validate([
+            'new_email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
+            'email_current_password' => ['required', 'string'],
+        ], [
+            'new_email.required' => 'Alamat email baru wajib diisi.',
+            'new_email.email' => 'Format alamat email baru tidak valid.',
+            'new_email.unique' => 'Alamat email tersebut sudah digunakan oleh akun lain.',
+            'email_current_password.required' => 'Password saat ini wajib diisi untuk mengganti email.',
+        ]);
+
+        if (! Hash::check($validated['email_current_password'], $adminUser->password)) {
+            return back()
+                ->withErrors(['email_current_password' => 'Password saat ini tidak sesuai.'])
+                ->withInput($request->only('new_email'));
+        }
+
+        $newEmail = strtolower(trim($validated['new_email']));
+        if ($newEmail === strtolower($adminUser->email)) {
+            return back()
+                ->withErrors(['new_email' => 'Email baru harus berbeda dari email admin saat ini.'])
+                ->withInput($request->only('new_email'));
+        }
+
+        $plainToken = Str::random(64);
+        $expiresAt = now()->addMinutes(60);
+
+        $emailChange = DB::transaction(function () use ($adminUser, $newEmail, $plainToken, $expiresAt): AdminEmailChange {
+            AdminEmailChange::query()
+                ->where('user_id', $adminUser->id)
+                ->whereNull('verified_at')
+                ->delete();
+
+            return AdminEmailChange::create([
+                'user_id' => $adminUser->id,
+                'new_email' => $newEmail,
+                'token_hash' => hash('sha256', $plainToken),
+                'expires_at' => $expiresAt,
+            ]);
+        });
+
+        $verifyUrl = URL::temporarySignedRoute('admin.email-change.verify', $expiresAt, [
+            'emailChange' => $emailChange->id,
+            'token' => $plainToken,
+        ]);
+
+        Notification::route('mail', $newEmail)->notify(
+            new AdminVerificationNotification(
+                'Verifikasi Perubahan Email Admin',
+                $adminUser->name,
+                [
+                    'Anda mengajukan perubahan alamat email akun Admin '.config('app.name').' dari '.$adminUser->email.' menjadi '.$newEmail.'.',
+                    'Klik tombol di bawah untuk mengonfirmasi alamat email baru ini. Email tidak akan berubah sebelum tautan diklik.',
+                    'Tautan verifikasi berlaku selama 60 menit.',
+                ],
+                'Verifikasi Email Baru',
+                $verifyUrl
+            )
+        );
+
+        return back()->with('success', 'Tautan verifikasi telah dikirim ke '.$newEmail.'. Klik tautan di inbox email tersebut untuk menyelesaikan perubahan.');
+    }
+
+    /**
+     * Membatalkan permintaan perubahan email admin yang masih menunggu verifikasi.
+     */
+    public function cancelEmailChange(): RedirectResponse
+    {
+        $adminUser = $this->authenticatedUser();
+        abort_unless($adminUser !== null, 403);
+
+        AdminEmailChange::query()
+            ->where('user_id', $adminUser->id)
+            ->whereNull('verified_at')
+            ->delete();
+
+        return back()->with('success', 'Permintaan perubahan email admin dibatalkan.');
+    }
+
+    /**
+     * Menambahkan undangan akun admin baru dengan alur verifikasi 2 tahap:
+     * Tahap 1 dikirim ke email admin pembuat, lalu Tahap 2 dikirim ke email calon admin baru.
+     */
+    public function storeAdminInvitation(Request $request): RedirectResponse
+    {
+        $adminUser = $this->authenticatedUser();
+        abort_unless($adminUser !== null, 403);
+
+        $validated = $request->validate([
+            'invite_name' => ['required', 'string', 'max:120'],
+            'invite_email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
+            'invite_current_password' => ['required', 'string'],
+        ], [
+            'invite_name.required' => 'Nama admin baru wajib diisi.',
+            'invite_name.max' => 'Nama admin baru maksimal 120 karakter.',
+            'invite_email.required' => 'Alamat email admin baru wajib diisi.',
+            'invite_email.email' => 'Format email admin baru tidak valid.',
+            'invite_email.unique' => 'Alamat email tersebut sudah terdaftar di sistem.',
+            'invite_current_password.required' => 'Password Anda saat ini wajib diisi untuk konfirmasi.',
+        ]);
+
+        if (! Hash::check($validated['invite_current_password'], $adminUser->password)) {
+            return back()
+                ->withErrors(['invite_current_password' => 'Password Anda saat ini tidak sesuai.'])
+                ->withInput($request->only('invite_name', 'invite_email'));
+        }
+
+        $inviteEmail = strtolower(trim($validated['invite_email']));
+        $inviteName = trim($validated['invite_name']);
+        $creatorToken = Str::random(64);
+        $expiresAt = now()->addMinutes(60);
+
+        $invitation = DB::transaction(function () use ($adminUser, $inviteName, $inviteEmail, $creatorToken, $expiresAt): AdminInvitation {
+            AdminInvitation::query()
+                ->where('email', $inviteEmail)
+                ->whereIn('status', [AdminInvitation::STATUS_PENDING_CREATOR, AdminInvitation::STATUS_PENDING_INVITEE])
+                ->update(['status' => AdminInvitation::STATUS_CANCELLED]);
+
+            return AdminInvitation::create([
+                'invited_by' => $adminUser->id,
+                'name' => $inviteName,
+                'email' => $inviteEmail,
+                'status' => AdminInvitation::STATUS_PENDING_CREATOR,
+                'creator_token_hash' => hash('sha256', $creatorToken),
+                'expires_at' => $expiresAt,
+            ]);
+        });
+
+        $creatorVerifyUrl = URL::temporarySignedRoute('admin.invitations.verify-creator', $expiresAt, [
+            'invitation' => $invitation->id,
+            'token' => $creatorToken,
+        ]);
+
+        Notification::route('mail', $adminUser->email)->notify(
+            new AdminVerificationNotification(
+                'Persetujuan Penambahan Admin Baru (Tahap 1)',
+                $adminUser->name,
+                [
+                    'Anda mengajukan penambahan akun Admin baru dengan nama "'.$inviteName.'" dan email '.$inviteEmail.'.',
+                    'Sebagai Verifikasi Tahap 1, klik tombol di bawah untuk mengonfirmasi bahwa Anda benar-benar membuat undangan admin ini.',
+                    'Setelah Anda mengonfirmasi, sistem akan mengirim email Verifikasi Tahap 2 ke '.$inviteEmail.' agar calon admin membuat password sendiri.',
+                    'Tautan persetujuan tahap 1 berlaku selama 60 menit.',
+                ],
+                'Setujui Penambahan Admin (Tahap 1)',
+                $creatorVerifyUrl
+            )
+        );
+
+        return back()->with('success', 'Verifikasi Tahap 1 telah dikirim ke email Anda ('.$adminUser->email.'). Setujui dari email Anda untuk melanjutkan ke Tahap 2.');
+    }
+
+    /**
+     * Membatalkan undangan penambahan admin baru yang masih pending.
+     */
+    public function cancelAdminInvitation(AdminInvitation $invitation): RedirectResponse
+    {
+        if (in_array($invitation->status, [AdminInvitation::STATUS_PENDING_CREATOR, AdminInvitation::STATUS_PENDING_INVITEE], true)) {
+            $invitation->update(['status' => AdminInvitation::STATUS_CANCELLED]);
+        }
+
+        return back()->with('success', 'Undangan admin untuk '.$invitation->email.' berhasil dibatalkan.');
     }
 
     /**

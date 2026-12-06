@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAccountVerificationController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -129,6 +130,20 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:15,1')->name('login.attempt');
 
+    // Tautan verifikasi email admin & undangan admin baru 2 tahap (bertanda tangan kriptografis)
+    Route::get('/verifikasi-email-baru/{emailChange}', [AdminAccountVerificationController::class, 'verifyEmailChange'])
+        ->middleware(['signed', 'throttle:10,1'])
+        ->name('email-change.verify');
+    Route::get('/verifikasi-undangan/pembuat/{invitation}', [AdminAccountVerificationController::class, 'verifyInvitationCreator'])
+        ->middleware(['signed', 'throttle:10,1'])
+        ->name('invitations.verify-creator');
+    Route::get('/verifikasi-undangan/terima/{invitation}', [AdminAccountVerificationController::class, 'showAcceptInvitation'])
+        ->middleware(['signed', 'throttle:15,1'])
+        ->name('invitations.accept');
+    Route::post('/verifikasi-undangan/terima/{invitation}', [AdminAccountVerificationController::class, 'completeInvitation'])
+        ->middleware(['signed', 'throttle:10,1'])
+        ->name('invitations.complete');
+
     Route::middleware(['auth', 'admin'])->group(function (): void {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
@@ -191,5 +206,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::delete('/settings/zona/{zone}', [AdminSettingController::class, 'destroyZone'])->name('settings.zones.destroy');
         Route::put('/settings/pembayaran', [AdminSettingController::class, 'updatePaymentTimeout'])->name('settings.payment.update');
         Route::put('/settings/keamanan', [AdminSettingController::class, 'updateAdminPassword'])->name('settings.security.update');
+        Route::put('/settings/akun/profil', [AdminSettingController::class, 'updateAdminProfile'])->name('settings.account.profile.update');
+        Route::put('/settings/akun/email', [AdminSettingController::class, 'requestEmailChange'])
+            ->middleware('throttle:5,1')
+            ->name('settings.account.email.request');
+        Route::delete('/settings/akun/email', [AdminSettingController::class, 'cancelEmailChange'])->name('settings.account.email.cancel');
+        Route::post('/settings/akun/admin-baru', [AdminSettingController::class, 'storeAdminInvitation'])
+            ->middleware('throttle:5,1')
+            ->name('settings.account.invitations.store');
+        Route::delete('/settings/akun/admin-baru/{invitation}', [AdminSettingController::class, 'cancelAdminInvitation'])->name('settings.account.invitations.cancel');
     });
 });

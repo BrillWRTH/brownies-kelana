@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class StorefrontAndCatalogTest extends TestCase
@@ -84,5 +86,32 @@ class StorefrontAndCatalogTest extends TestCase
         $this->get(route('products.show', $soldOutProduct))
             ->assertOk()
             ->assertSee('Stok Habis');
+    }
+
+    public function test_favicon_and_shared_view_composer_memoization(): void
+    {
+        $ico = file_get_contents(public_path('favicon.ico'));
+        $this->assertNotFalse($ico);
+        $this->assertGreaterThan(100, strlen($ico));
+        $this->assertSame("\x00\x00\x01\x00", substr($ico, 0, 4));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('logo-kelana.png', false);
+
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('logo-kelana.png', false);
+
+        $customer = User::query()->where('role', 'customer')->firstOrFail();
+        DB::enableQueryLog();
+        $this->actingAs($customer)->get(route('dashboard'))->assertOk();
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $cartQueries = array_filter($queries, fn (array $q): bool => str_contains($q['query'], '"carts"'));
+        $notificationQueries = array_filter($queries, fn (array $q): bool => str_contains($q['query'], 'user_notifications'));
+        $this->assertLessThanOrEqual(1, count($cartQueries));
+        $this->assertLessThanOrEqual(3, count($notificationQueries));
     }
 }

@@ -136,21 +136,90 @@
             </form>
 
             <div class="space-y-5 lg:col-span-5">
+                {{-- Ubah Nama Akun Admin --}}
+                <form method="POST" action="{{ route('admin.settings.account.profile.update') }}"
+                    class="space-y-3 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5">
+                    @csrf
+                    @method('PUT')
+                    <h2 class="text-sm font-semibold text-[#52311a]">Profil Akun Admin</h2>
+                    <div>
+                        <label for="admin_name" class="kelana-label">Nama Admin *</label>
+                        <input id="admin_name" name="name" type="text" value="{{ old('name', $adminUser->name) }}" required maxlength="120" class="kelana-input text-xs">
+                        @error('name')
+                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <button type="submit" class="btn-kelana-outline w-full text-xs">Simpan Nama Admin</button>
+                </form>
+
+                {{-- Ubah Email Admin dengan Verifikasi Email --}}
+                <div class="space-y-3 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5">
+                    <h2 class="text-sm font-semibold text-[#52311a]">Ubah Alamat Email Admin</h2>
+                    <p class="text-xs text-[#796b62]">
+                        Email aktif: <strong>{{ $adminUser->email }}</strong>
+                    </p>
+
+                    @if($pendingEmailChange)
+                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                            <p class="font-semibold">Menunggu verifikasi email baru:</p>
+                            <p class="mt-0.5 break-all">{{ $pendingEmailChange->new_email }}</p>
+                            <p class="mt-1 text-[11px] text-amber-800">
+                                Cek inbox email baru tersebut dan klik tautan verifikasi sebelum {{ $pendingEmailChange->expires_at->format('H:i') }} WIB.
+                            </p>
+                            <form method="POST" action="{{ route('admin.settings.account.email.cancel') }}" class="mt-2">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-[11px] font-bold text-red-700 hover:underline">
+                                    Batalkan Permintaan Ubah Email
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('admin.settings.account.email.request') }}" class="space-y-3">
+                        @csrf
+                        @method('PUT')
+                        <div>
+                            <label for="new_email" class="kelana-label">Alamat Email Baru *</label>
+                            <input id="new_email" name="new_email" type="email" value="{{ old('new_email') }}" required
+                                placeholder="adminbaru@gmail.com" class="kelana-input text-xs">
+                            @error('new_email')
+                                <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label for="email_current_password" class="kelana-label">Konfirmasi Password Saat Ini *</label>
+                            <input id="email_current_password" name="email_current_password" type="password" required class="kelana-input text-xs">
+                            @error('email_current_password')
+                                <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <button type="submit" class="btn-kelana-outline w-full text-xs">Kirim Verifikasi ke Email Baru</button>
+                    </form>
+                </div>
+
+                {{-- Ganti Password Admin --}}
                 <form method="POST" action="{{ route('admin.settings.security.update') }}"
                     class="space-y-3 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5">
                     @csrf
                     @method('PUT')
                     <h2 class="text-sm font-semibold text-[#52311a]">Keamanan &amp; Ganti Password Admin</h2>
-                    <p class="text-xs text-[#796b62]">Akun Admin aktif saat ini: <strong>{{ $adminUser->email }}</strong></p>
+                    <p class="text-xs text-[#796b62]">Ubah password akun <strong>{{ $adminUser->email }}</strong> secara berkala.</p>
 
                     <div>
                         <label for="current_password" class="kelana-label">Password Lama *</label>
                         <input id="current_password" name="current_password" type="password" required class="kelana-input text-xs">
+                        @error('current_password')
+                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
                             <label for="password" class="kelana-label">Password Baru (min 8) *</label>
                             <input id="password" name="password" type="password" required class="kelana-input text-xs">
+                            @error('password')
+                                <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label for="password_confirmation" class="kelana-label">Konfirmasi Password *</label>
@@ -160,14 +229,97 @@
 
                     <button type="submit" class="btn-kelana-outline w-full text-xs">Perbarui Password Admin</button>
                 </form>
-
-                <div class="rounded-2xl border border-[#e8dfd3] bg-[#fdfbf6] p-4 text-xs text-[#5e4d3e]">
-                    <p class="font-bold text-[#52311a]">Tips Pengelolaan Toko</p>
-                    <p class="mt-1 leading-relaxed">
-                        Pastikan koordinat dapur serta nomor WhatsApp aktif selalu sesuai agar estimasi ongkos kirim jarak dan komunikasi pembeli berjalan lancar.
-                    </p>
-                </div>
             </div>
+            </div>
+
+            {{-- Tambah Akun Admin Baru (2 Tahap Verifikasi) & Daftar Akun Admin --}}
+            <div class="mt-5 grid gap-5 lg:grid-cols-12">
+                <form method="POST" action="{{ route('admin.settings.account.invitations.store') }}"
+                    class="space-y-3 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5 lg:col-span-6">
+                    @csrf
+                    <h2 class="text-sm font-semibold text-[#52311a]">Tambah Akun Admin Baru (Verifikasi 2 Tahap)</h2>
+                    <p class="text-xs leading-relaxed text-[#796b62]">
+                        1) Verifikasi tahap pertama dikirim ke email Anda (<strong>{{ $adminUser->email }}</strong>) untuk persetujuan.
+                        2) Setelah Anda menyetujui, verifikasi tahap kedua dikirim ke email admin baru untuk membuat password.
+                    </p>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="invite_name" class="kelana-label">Nama Admin Baru *</label>
+                            <input id="invite_name" name="invite_name" type="text" value="{{ old('invite_name') }}" required maxlength="120"
+                                placeholder="Contoh: Admin Dapur 2" class="kelana-input text-xs">
+                            @error('invite_name')
+                                <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label for="invite_email" class="kelana-label">Email Admin Baru *</label>
+                            <input id="invite_email" name="invite_email" type="email" value="{{ old('invite_email') }}" required
+                                placeholder="rekanadmin@gmail.com" class="kelana-input text-xs">
+                            @error('invite_email')
+                                <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="invite_current_password" class="kelana-label">Konfirmasi Password Anda Saat Ini *</label>
+                        <input id="invite_current_password" name="invite_current_password" type="password" required class="kelana-input text-xs">
+                        @error('invite_current_password')
+                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="btn-kelana-primary text-xs">Kirim Verifikasi Tahap 1 ke Email Saya</button>
+                </form>
+
+                <div class="space-y-4 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5 lg:col-span-6">
+                    <div>
+                        <h2 class="text-sm font-semibold text-[#52311a]">Daftar Akun Admin Terdaftar</h2>
+                        <div class="mt-2.5 divide-y divide-[#efe7dc]">
+                            @foreach($adminUsers as $listedAdmin)
+                                <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                                    <div>
+                                        <p class="font-semibold text-[#28211c]">
+                                            {{ $listedAdmin->name }}
+                                            @if($listedAdmin->id === $adminUser->id)
+                                                <span class="ml-1 rounded-full bg-[#f3e8d7] px-2 py-0.5 text-[10px] font-bold text-[#52311a]">Anda</span>
+                                            @endif
+                                        </p>
+                                        <p class="text-[11px] text-[#796b62]">{{ $listedAdmin->email }}</p>
+                                    </div>
+                                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $listedAdmin->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
+                                        {{ $listedAdmin->is_active ? 'Aktif' : 'Nonaktif' }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    @if($adminInvitations->isNotEmpty())
+                        <div class="border-t border-[#efe7dc] pt-3">
+                            <h3 class="text-xs font-bold text-[#52311a]">Undangan Admin Menunggu Verifikasi</h3>
+                            <div class="mt-2 space-y-2">
+                                @foreach($adminInvitations as $invitation)
+                                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#efe7dc] bg-[#fdfbf6] px-3 py-2 text-xs">
+                                        <div>
+                                            <p class="font-semibold text-[#28211c]">{{ $invitation->name }}</p>
+                                            <p class="text-[11px] text-[#796b62]">{{ $invitation->email }}</p>
+                                            <p class="mt-0.5 text-[11px] font-medium text-amber-800">{{ $invitation->statusLabel() }}</p>
+                                        </div>
+                                        <form method="POST" action="{{ route('admin.settings.account.invitations.cancel', $invitation) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rounded-lg border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50">
+                                                Batalkan
+                                            </button>
+                                        </form>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
 

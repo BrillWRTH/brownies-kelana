@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Panel Admin — Brownies Kelana')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/kelana/logo-kelana.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/kelana/logo-kelana.png') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
@@ -30,8 +32,8 @@
         data-latest='@json($latestAdminPayload)'></div>
 
     <div class="flex min-h-screen">
-        {{-- Sidebar Kiri Admin Panel Ringkas, Sticky & Proporsional pada >= lg --}}
-        <aside class="no-print hidden w-60 shrink-0 flex-col bg-[#674732] text-[#f7ebd5] shadow-sm lg:sticky lg:top-4 lg:my-4 lg:ml-4 lg:flex lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto lg:rounded-2xl">
+        {{-- Sidebar Kiri Admin Panel Sticky & Memanjang Penuh (Full Height) --}}
+        <aside class="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto bg-[#674732] text-[#f7ebd5] shadow-md lg:flex">
             <div class="px-5 pb-4 pt-5">
                 <a href="{{ route('admin.dashboard') }}" class="block leading-tight">
                     <span class="block font-serif text-xl font-bold text-white">Brownies Kelana</span>
