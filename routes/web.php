@@ -46,8 +46,8 @@ Route::delete('/keranjang/hapus-terpilih', [CartController::class, 'destroySelec
 Route::patch('/keranjang/catatan', [CartController::class, 'updateNote'])->name('cart.note.update');
 Route::delete('/keranjang/item/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 
-// Webhook Midtrans (tanpa CSRF & auth session)
-Route::post('/midtrans/callback', [PaymentController::class, 'midtransCallback'])->name('midtrans.callback');
+// Webhook Midtrans (tanpa CSRF & auth session, diberi rate limit 60 req/menit)
+Route::post('/midtrans/callback', [PaymentController::class, 'midtransCallback'])->middleware('throttle:60,1')->name('midtrans.callback');
 
 /*
 |--------------------------------------------------------------------------

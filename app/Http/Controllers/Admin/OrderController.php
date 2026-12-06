@@ -37,6 +37,9 @@ class OrderController extends Controller
         // 1. Periksa batas pembayaran pesanan tertunda terlebih dahulu
         $pendingOrders = Order::query()
             ->where('order_status', 'menunggu_pembayaran')
+            ->where('payment_status', 'belum_dibayar')
+            ->whereNotNull('payment_deadline_at')
+            ->where('payment_deadline_at', '<', now())
             ->get();
 
         foreach ($pendingOrders as $pendingOrder) {

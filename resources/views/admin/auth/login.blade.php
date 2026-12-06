@@ -100,12 +100,6 @@
                 <p class="text-[11px] leading-relaxed text-[#796b62]">
                     Hanya akun admin UMKM Kelana yang dapat mengakses panel ini. Tidak tersedia pendaftaran pelanggan.
                 </p>
-
-                <div class="mt-4 rounded-xl border border-[#efe2ce] bg-[#fcf3e3] p-3 text-[11px] text-[#5e4d3e]">
-                    <p class="font-bold text-[#593822]">Akun Demo Admin:</p>
-                    <p class="mt-0.5">Email / Username: <code class="font-semibold text-[#2f2118]">admin@kelana.test</code> / <code class="font-semibold text-[#2f2118]">admin.kelana</code></p>
-                    <p>Password: <code class="font-semibold text-[#2f2118]">password</code></p>
-                </div>
             </div>
         </div>
     </div>

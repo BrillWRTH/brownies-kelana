@@ -19,20 +19,22 @@
     @endphp
 
     {{-- Navigasi Utama Pelanggan sesuai UI/UX Brownies Kelana --}}
-    <header class="sticky top-0 z-40 border-b border-[#e8d9c3]/70 bg-[#fcf3e3]/95 backdrop-blur-sm">
-        <div class="relative">
-            {{-- Ornamen Pita Sudut Cokelat-Emas di Kiri Atas sesuai Figma dengan Jarak Aman terhadap Logo --}}
-            <div class="pointer-events-none absolute left-0 top-0 bottom-0 h-full w-[40px] overflow-hidden sm:w-[68px] lg:w-[110px]">
-                <svg viewBox="0 0 118 148" preserveAspectRatio="none" fill="none" class="h-full w-full">
+    <header class="sticky top-0 z-40 w-full bg-[#fcf3e3]/95 backdrop-blur-sm">
+        {{-- Ornamen Sudut Kiri Atas: langsung di wrapper header penuh (luar max-w/px), h-full rata bawah, pointer-events-none agar dropdown tidak terpotong --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden">
+            <div class="absolute left-0 top-0 h-full w-11 sm:w-20 lg:w-28">
+                <svg viewBox="0 0 118 152" preserveAspectRatio="none" class="block h-full w-full">
                     <polygon points="0,0 105,0 56,56" fill="#d4c7b5" />
-                    <polygon points="105,0 118,0 118,118 56,56" fill="#b18a50" />
-                    <polygon points="0,0 56,56 118,118 118,148 0,148" fill="#4a2e1b" />
+                    <polygon points="105,0 118,0 118,152 56,56" fill="#b18a50" />
+                    <polygon points="0,0 56,56 118,152 0,152" fill="#4a2e1b" />
                 </svg>
             </div>
+        </div>
 
-            <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5 lg:px-8 lg:pt-4 lg:pb-7">
+        {{-- Konten Navbar (z-10 agar di atas ornamen) --}}
+        <div class="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5 lg:px-8 lg:pt-4 lg:pb-7">
                 {{-- Logo Circular + Wordmark dengan Padding Bebas Ornamen --}}
-                <a href="{{ route('home') }}" class="group relative z-10 flex min-w-0 items-center gap-2 pl-8 sm:gap-2.5 sm:pl-14 lg:gap-3 lg:pl-24">
+                <a href="{{ route('home') }}" class="group relative z-10 flex min-w-0 items-center gap-2 pl-9 sm:gap-2.5 sm:pl-16 lg:gap-3 lg:pl-24">
                     <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#a4804f] bg-white p-0.5 shadow-sm transition group-hover:scale-105 sm:h-9 sm:w-9 lg:h-11 lg:w-11">
                         <img src="{{ asset('images/kelana/logo-kelana.png') }}" alt="Logo Brownies Kelana" class="h-full w-full rounded-full object-cover">
                     </div>
@@ -191,7 +193,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
                     </svg>
                 </button>
-            </div>
             </div>
         </div>
     </header>

@@ -142,7 +142,7 @@
                         <h2 class="text-center text-lg font-bold text-[#2f2118]">Jam Operasional</h2>
 
                         <div class="mt-4 space-y-2">
-                            @foreach($storeSetting->operating_hours ?? [] as $day)
+                            @foreach($storeSetting->orderedOperatingHours() as $day)
                                 <div class="grid grid-cols-3 items-center py-0.5 text-xs">
                                     <span class="font-bold text-[#2f2118]">{{ $day['label'] ?? '' }}</span>
                                     <div class="text-center">

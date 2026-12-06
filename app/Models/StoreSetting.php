@@ -384,11 +384,33 @@ class StoreSetting extends Model
     }
 
     /**
+     * Jam operasional terurut dari Senin sampai Minggu.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function orderedOperatingHours(): array
+    {
+        $order = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+        $hours = $this->operating_hours ?? [];
+
+        uksort($hours, function (string $a, string $b) use ($order): int {
+            $posA = array_search($a, $order, true);
+            $posB = array_search($b, $order, true);
+            $posA = $posA === false ? PHP_INT_MAX : $posA;
+            $posB = $posB === false ? PHP_INT_MAX : $posB;
+
+            return $posA <=> $posB;
+        });
+
+        return array_values($hours);
+    }
+
+    /**
      * Mengembalikan ringkasan teks jam operasional toko secara dinamis.
      */
     public function operatingHoursSummary(): string
     {
-        $hours = $this->operating_hours ?? [];
+        $hours = $this->orderedOperatingHours();
         if (empty($hours)) {
             return 'Senin–Selasa 09.00–16.00 WIB · Jumat–Sabtu 08.00–16.00 WIB · Rabu, Kamis & Minggu tutup';
         }

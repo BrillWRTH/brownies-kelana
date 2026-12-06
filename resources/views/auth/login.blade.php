@@ -57,11 +57,6 @@
                         Belum punya akun?
                         <a href="{{ route('register') }}" class="font-bold text-[#593822] hover:underline">Daftar</a>
                     </p>
-
-                    <div class="mt-4 rounded-2xl border border-[#d6c2a8] bg-[#f7ebd5]/80 px-3.5 py-2.5 text-[11px] text-[#5e4d3e]">
-                        <span class="font-bold text-[#593822]">Akun Demo:</span>
-                        <code class="font-semibold">sinta@example.com</code> &middot; Sandi: <code class="font-semibold">password</code>
-                    </div>
                 </div>
             </div>
         </div>

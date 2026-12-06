@@ -21,6 +21,9 @@ class DashboardController extends Controller
         // 1. Periksa pesanan yang melewati batas waktu pembayaran agar metrik selalu akurat
         $expiredCandidates = Order::query()
             ->where('order_status', 'menunggu_pembayaran')
+            ->where('payment_status', 'belum_dibayar')
+            ->whereNotNull('payment_deadline_at')
+            ->where('payment_deadline_at', '<', now())
             ->get();
 
         foreach ($expiredCandidates as $candidate) {

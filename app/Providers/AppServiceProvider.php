@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -29,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Carbon::setLocale('id');
         Paginator::defaultView('vendor.pagination.kelana');
+
+        // Pastikan URL aset dan rute memakai HTTPS saat aplikasi berjalan di production
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
         // Bagikan data pengaturan toko, keranjang aktif, dan notifikasi ke seluruh tampilan Blade
         View::composer('*', function ($view): void {

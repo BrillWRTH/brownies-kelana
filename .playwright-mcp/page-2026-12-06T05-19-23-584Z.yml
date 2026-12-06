@@ -1,0 +1,318 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "Logo Brownies Kelana Brownies Kelana" [ref=e4] [cursor=pointer]:
+        - /url: http://127.0.0.1:8124
+        - img "Logo Brownies Kelana" [ref=e6]
+        - generic [ref=e7]: Brownies Kelana
+      - navigation [ref=e8]:
+        - link "Home" [ref=e9] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124
+        - link "Produk" [ref=e10] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk
+        - link "Tentang Kami" [ref=e11] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/tentang-kami
+      - generic [ref=e12]:
+        - link "Masuk/Daftar" [ref=e13] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/masuk
+        - button "Buka Keranjang Belanja" [ref=e17]
+        - link "Notifikasi Pesanan" [ref=e20] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/masuk
+  - main [ref=e23]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]:
+          - img "Brownies Panggang Signature Brownies Kelana" [ref=e29]
+          - generic [ref=e30]:
+            - generic [ref=e31]:
+              - generic [ref=e32]: DIBUAT UNTUK DINIKMATI
+              - heading "Hangatnya Brownies Panggang untuk Setiap Momen Spesial" [level=1] [ref=e33]
+            - link "Pesan Sekarang →" [ref=e34] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk
+        - generic [ref=e35]:
+          - img "Brookies Panggang Premium Kelana" [ref=e36]
+          - generic [ref=e37]:
+            - generic [ref=e38]:
+              - generic [ref=e39]: Fresh Baked H-1
+              - heading "Perpaduan Renyah Cookies & Fudgy Brownies Cokelat" [level=1] [ref=e40]
+            - link "Pesan Sekarang →" [ref=e41] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk
+        - generic [ref=e42]:
+          - img "Basque Burnt Cheesecake Kelana" [ref=e43]
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - generic [ref=e46]: Menu Favorit
+              - heading "Lembutnya Cream Cheese Premium dengan Karamel Eksotis" [level=1] [ref=e47]
+            - link "Pesan Sekarang →" [ref=e48] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk
+      - button "Slide sebelumnya" [ref=e49]
+      - button "Slide berikutnya" [ref=e52]
+      - generic [ref=e55]:
+        - button "Slide 1" [ref=e56]
+        - button "Slide 2" [ref=e57]
+        - button "Slide 3" [ref=e58]
+    - generic [ref=e59]:
+      - generic [ref=e60]:
+        - generic [ref=e61]:
+          - heading "PRODUK KAMI" [level=2] [ref=e62]
+          - paragraph [ref=e63]: Temukan Rasa Yang Kamu Sukai
+          - link "→ Jelajahi Koleksi" [ref=e65] [cursor=pointer]:
+            - /url: http://127.0.0.1:8124/produk
+        - generic [ref=e66]:
+          - button "Kategori sebelumnya" [ref=e67]
+          - button "Kategori berikutnya" [ref=e70]
+      - separator [ref=e73]
+      - generic [ref=e74]:
+        - link "Brownies KELANA Brownies" [ref=e75] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk?kategori=brownies
+          - generic [ref=e76]:
+            - img "Brownies" [ref=e77]
+            - generic [ref=e78]: KELANA
+            - heading "Brownies" [level=3] [ref=e80]
+        - link "Bolu KELANA Bolu" [ref=e81] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk?kategori=bolu
+          - generic [ref=e82]:
+            - img "Bolu" [ref=e83]
+            - generic [ref=e84]: KELANA
+            - heading "Bolu" [level=3] [ref=e86]
+        - link "Brookies KELANA Brookies" [ref=e87] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk?kategori=brookies
+          - generic [ref=e88]:
+            - img "Brookies" [ref=e89]
+            - generic [ref=e90]: KELANA
+            - heading "Brookies" [level=3] [ref=e92]
+        - link "Cake KELANA Cake" [ref=e93] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk?kategori=cake
+          - generic [ref=e94]:
+            - img "Cake" [ref=e95]
+            - generic [ref=e96]: KELANA
+            - heading "Cake" [level=3] [ref=e98]
+        - link "Camilan KELANA Camilan" [ref=e99] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk?kategori=camilan
+          - generic [ref=e100]:
+            - img "Camilan" [ref=e101]
+            - generic [ref=e102]: KELANA
+            - heading "Camilan" [level=3] [ref=e104]
+      - generic [ref=e105]:
+        - generic [ref=e106]:
+          - heading "Menu Favorit Pelanggan" [level=3] [ref=e107]
+          - link "Lihat semua →" [ref=e108] [cursor=pointer]:
+            - /url: http://127.0.0.1:8124/produk
+        - generic [ref=e109]:
+          - generic [ref=e110]:
+            - link [ref=e111] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk/brownies-original
+              - img "Brownies Original" [ref=e112]
+            - generic [ref=e113]:
+              - link "Brownies Original" [ref=e114] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk/brownies-original
+              - paragraph [ref=e115]: Brownies panggang dengan rasa cokelat yang kaya dan tekstur lembut fudgy. Pilihan manis untuk dinikmati sendiri maupun bersama orang terdekat.
+              - generic [ref=e116]:
+                - generic [ref=e117]: Rp 120.000
+                - button "+" [ref=e119]
+          - generic [ref=e120]:
+            - link [ref=e121] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk/fudgy-brownies-shiny-crust
+              - img "Fudgy Brownies Shiny Crust" [ref=e122]
+            - generic [ref=e123]:
+              - link "Fudgy Brownies Shiny Crust" [ref=e124] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk/fudgy-brownies-shiny-crust
+              - paragraph [ref=e125]: Brownies panggang signature dengan permukaan shiny crust tipis mengkilap dan isian cokelat pekat berlapis topping almond dan choco chip.
+              - generic [ref=e126]:
+                - generic [ref=e127]: Rp 85.000
+                - button "+" [ref=e129]
+          - generic [ref=e130]:
+            - link [ref=e131] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk/bolu-pisang-isi-coklat
+              - img "Bolu Pisang Isi Coklat" [ref=e132]
+            - generic [ref=e133]:
+              - link "Bolu Pisang Isi Coklat" [ref=e134] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk/bolu-pisang-isi-coklat
+              - paragraph [ref=e135]: Bolu panggang beraroma pisang asli dengan tekstur lembut dan isian cokelat lumer di bagian tengah.
+              - generic [ref=e136]:
+                - generic [ref=e137]: Rp 85.000
+                - button "+" [ref=e139]
+          - generic [ref=e140]:
+            - link [ref=e141] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk/brookies-choco-chunk
+              - img "Brookies Choco Chunk" [ref=e142]
+            - generic [ref=e143]:
+              - link "Brookies Choco Chunk" [ref=e144] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk/brookies-choco-chunk
+              - paragraph [ref=e145]: Kombinasi sempurna adonan soft cookie mentega dan fudgy dark chocolate dengan potongan choco chunk melimpah.
+              - generic [ref=e146]:
+                - generic [ref=e147]: Rp 75.000
+                - button "+" [ref=e149]
+          - generic [ref=e150]:
+            - link [ref=e151] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk/basque-burnt-cheesecake
+              - img "Basque Burnt Cheesecake" [ref=e152]
+            - generic [ref=e153]:
+              - link "Basque Burnt Cheesecake" [ref=e154] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk/basque-burnt-cheesecake
+              - paragraph [ref=e155]: Premium cream cheese lembut yang meleleh di lidah dengan lapisan atas karamel eksotis yang harum dan beraroma mewah.
+              - generic [ref=e156]:
+                - generic [ref=e157]: Rp 44.000
+                - button "+" [ref=e159]
+          - generic [ref=e160]:
+            - link "Dimsum Ayam Mentai Habis" [ref=e161] [cursor=pointer]:
+              - /url: http://127.0.0.1:8124/produk/dimsum-ayam-mentai
+              - img "Dimsum Ayam Mentai" [ref=e162]
+              - generic [ref=e163]: Habis
+            - generic [ref=e164]:
+              - link "Dimsum Ayam Mentai" [ref=e165] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk/dimsum-ayam-mentai
+              - paragraph [ref=e166]: Dimsum ayam udang padat dengan topping saus mentai creamy yang dibakar hangat menggunakan torch.
+              - generic [ref=e167]:
+                - generic [ref=e168]: Rp 45.000
+                - generic [ref=e169]: Habis
+    - generic [ref=e171]:
+      - generic [ref=e172]:
+        - generic [ref=e173]:
+          - generic [ref=e174]:
+            - heading "TERSEDIA DI K3MART" [level=2] [ref=e175]
+            - img "K3Mart"
+          - paragraph [ref=e176]: Temukan favorit barumu di K3Mart Corner.
+        - link "Lihat Produk K3Mart →" [ref=e177] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk?k3mart=1
+      - generic [ref=e178]:
+        - link [ref=e179] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk/sushi-crab-bake
+          - generic [ref=e180]:
+            - img "Sushi Crab Bake" [ref=e181]
+            - img "K3Mart" [ref=e182]
+          - generic [ref=e183]:
+            - heading "Sushi Crab Bake" [level=3] [ref=e184]
+            - paragraph [ref=e185]: Rp 42.000
+        - link [ref=e186] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk/goguma-ppang
+          - generic [ref=e187]:
+            - img "Goguma Ppang" [ref=e188]
+            - img "K3Mart" [ref=e189]
+          - generic [ref=e190]:
+            - heading "Goguma Ppang" [level=3] [ref=e191]
+            - paragraph [ref=e192]: Rp 35.000
+        - link [ref=e193] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk/donut-mochi
+          - generic [ref=e194]:
+            - img "Donut Mochi" [ref=e195]
+            - img "K3Mart" [ref=e196]
+          - generic [ref=e197]:
+            - heading "Donut Mochi" [level=3] [ref=e198]
+            - paragraph [ref=e199]: Rp 48.000
+      - paragraph [ref=e200]: Tersedia saat weekend saja
+    - generic [ref=e201]:
+      - generic [ref=e202]:
+        - heading "Apa Kata Mereka ?" [level=2] [ref=e206]
+        - paragraph [ref=e207]: Terima kasih untuk setiap cerita dan kepercayaan yang sudah diberikan kepada Brownies Kelana. Yuk simak beberapa ulasan dari pelanggan setia kami!
+      - generic [ref=e208]:
+        - button "Ulasan Sebelumnya" [ref=e209]
+        - button "Ulasan Berikutnya" [ref=e212]
+        - generic [ref=e215]:
+          - article [ref=e216]:
+            - img "Testimoni Pelanggan Brownies Kelana" [ref=e218]
+            - generic [ref=e219]:
+              - generic [ref=e220]: ★
+              - generic [ref=e221]: ★
+              - generic [ref=e222]: ★
+              - generic [ref=e223]: ★
+              - generic [ref=e224]: ★
+            - paragraph [ref=e225]: “Rotinya bener-bener super empuk dan lembut banget! Pas digigit langsung lumer di mulut, bahkan setelah disimpan sampai besoknya pun teksturnya tetap gemoy dan gak bikin seret.”
+            - generic [ref=e226]:
+              - generic [ref=e227]:
+                - paragraph [ref=e228]: Nabila Putri
+                - paragraph [ref=e229]: Brownies Original
+              - generic [ref=e230]: "Balasan Brownies Kelana: Terima kasih Kak Nabila! Senang sekali brownies kami menemani momen spesial kakak."
+          - article [ref=e231]:
+            - img "Testimoni Pelanggan Brownies Kelana" [ref=e233]
+            - generic [ref=e234]:
+              - generic [ref=e235]: ★
+              - generic [ref=e236]: ★
+              - generic [ref=e237]: ★
+              - generic [ref=e238]: ★
+              - generic [ref=e239]: ★
+            - paragraph [ref=e240]: “Rasa manisnya pas banget, gak bikin enek! Isian cokelat dan toppingnya melimpah dari ujung ke ujung, selalu fresh from the oven.”
+            - generic [ref=e242]:
+              - paragraph [ref=e243]: Sinta Maharan
+              - paragraph [ref=e244]: Brownies Original
+          - article [ref=e245]:
+            - img "Testimoni Pelanggan Brownies Kelana" [ref=e247]
+            - generic [ref=e248]:
+              - generic [ref=e249]: ★
+              - generic [ref=e250]: ★
+              - generic [ref=e251]: ★
+              - generic [ref=e252]: ★
+              - generic [ref=e253]: ★
+            - paragraph [ref=e254]: “Cake lembut, tulisan ulang tahunnya rapi banget dan kemasan sangat aman sampai rumah!”
+            - generic [ref=e256]:
+              - paragraph [ref=e257]: Hilmip
+              - paragraph [ref=e258]: Cake Cokelat Signature
+        - generic [ref=e260]:
+          - button "Beralih ke ulasan 1" [ref=e261]
+          - button "Beralih ke ulasan 2" [ref=e262]
+          - button "Beralih ke ulasan 3" [ref=e263]
+  - contentinfo [ref=e264]:
+    - generic [ref=e268]:
+      - generic [ref=e269]:
+        - generic [ref=e270]:
+          - heading "Brownies Kelana" [level=3] [ref=e271]
+          - paragraph [ref=e272]: DIBUAT UNTUK DINIKMATI
+          - paragraph [ref=e273]: Kelezatan yang mengajakmu berhenti sejenak. Untuk diri sendiri, untuk berbagi, untuk momen yang berarti.
+          - generic [ref=e274]:
+            - link "Telepon Brownies Kelana" [ref=e275] [cursor=pointer]:
+              - /url: tel:+6281231858544
+            - link "Email Brownies Kelana" [ref=e278] [cursor=pointer]:
+              - /url: mailto:brownieskelana@gmail.com
+        - generic [ref=e281]:
+          - heading "Jelajahi Kelana" [level=4] [ref=e282]
+          - list [ref=e283]:
+            - listitem [ref=e284]:
+              - link "Tentang kami" [ref=e285] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/tentang-kami
+            - listitem [ref=e286]:
+              - link "Koleksi kue & jajanan terkini" [ref=e287] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk
+            - listitem [ref=e288]:
+              - link "K3Mart Corner" [ref=e289] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/produk?k3mart=1
+        - generic [ref=e290]:
+          - heading "Bantuan Pesanan" [level=4] [ref=e291]
+          - list [ref=e292]:
+            - listitem [ref=e293]:
+              - link "Cara pemesanan" [ref=e294] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/cara-pemesanan
+            - listitem [ref=e295]:
+              - link "Pengiriman & pengambilan" [ref=e296] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/pengiriman-pengambilan
+            - listitem [ref=e297]:
+              - link "Informasi alergen" [ref=e298] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/informasi-alergen
+            - listitem [ref=e299]:
+              - link "Akun saya" [ref=e300] [cursor=pointer]:
+                - /url: http://127.0.0.1:8124/masuk
+        - generic [ref=e301]:
+          - heading "Hubungi Kami" [level=4] [ref=e302]
+          - list [ref=e303]:
+            - listitem [ref=e304]: "WhatsApp CS: +62 812-3185-8544"
+            - listitem [ref=e305]: "Email: brownieskelana@gmail.com"
+          - link "Mulai Percakapan" [ref=e306] [cursor=pointer]:
+            - /url: https://wa.me/6281231858544?text=Halo+Brownies+Kelana%2C+saya+ingin+bertanya+mengenai+produk+%26+pemesanan.
+      - generic [ref=e310]:
+        - paragraph [ref=e311]: © 2026 Brownies Kelana. Seluruh hak cipta dilindungi.
+        - generic [ref=e312]:
+          - link "Kebijakan privasi" [ref=e313] [cursor=pointer]:
+            - /url: http://127.0.0.1:8124/kebijakan-privasi
+          - generic [ref=e314]: ·
+          - link "Syarat & ketentuan" [ref=e315] [cursor=pointer]:
+            - /url: http://127.0.0.1:8124/syarat-ketentuan
+  - complementary [ref=e316]:
+    - generic [ref=e317]:
+      - generic [ref=e318]:
+        - heading "Keranjang" [level=2] [ref=e320]
+        - button "Tutup Keranjang" [ref=e321]
+      - paragraph [ref=e329]: Keranjang Kosong
+      - generic [ref=e331]:
+        - link "Lanjut Belanja" [ref=e332] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk
+        - link "Jelajahi Produk" [ref=e333] [cursor=pointer]:
+          - /url: http://127.0.0.1:8124/produk

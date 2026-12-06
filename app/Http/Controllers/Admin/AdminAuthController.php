@@ -57,7 +57,7 @@ class AdminAuthController extends Controller
                 $query->where('email', $loginIdentifier)
                     ->orWhere('name', $loginIdentifier);
 
-                if (strtolower($loginIdentifier) === 'admin.kelana') {
+                if (app()->environment(['local', 'testing']) && strtolower($loginIdentifier) === 'admin.kelana') {
                     $query->orWhere('email', 'admin@kelana.test');
                 }
             })

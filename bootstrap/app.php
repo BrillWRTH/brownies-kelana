@@ -14,18 +14,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // 1. Kecualikan webhook Midtrans dari pemeriksaan CSRF token
+        // 1. Percayai proxy (Nginx/Apache/Cloudflare) untuk mendeteksi HTTPS & IP asli
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
+
+        // 2. Kecualikan webhook Midtrans dari pemeriksaan CSRF token
         $middleware->validateCsrfTokens(except: [
             'midtrans/callback',
         ]);
 
-        // 2. Daftarkan alias middleware role admin dan status akun aktif
+        // 3. Daftarkan alias middleware role admin dan status akun aktif
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'active' => EnsureActiveUser::class,
         ]);
 
-        // 3. Arahkan tamu yang belum login ke halaman login Admin atau Pelanggan sesuai prefix URL
+        // 4. Arahkan tamu yang belum login ke halaman login Admin atau Pelanggan sesuai prefix URL
         $middleware->redirectGuestsTo(function (Request $request): string {
             if ($request->is('admin') || $request->is('admin/*')) {
                 return route('admin.login');
@@ -34,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('login');
         });
 
-        // 4. Arahkan pengguna yang sudah login ketika mengakses rute guest sesuai perannya
+        // 5. Arahkan pengguna yang sudah login ketika mengakses rute guest sesuai perannya
         $middleware->redirectUsersTo(function (Request $request): string {
             if ($request->user()?->isAdmin()) {
                 return route('admin.dashboard');

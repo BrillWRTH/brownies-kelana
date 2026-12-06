@@ -25,6 +25,9 @@ class CustomerDashboardController extends Controller
         $pendingOrders = Order::query()
             ->where('user_id', $user->id)
             ->where('order_status', 'menunggu_pembayaran')
+            ->where('payment_status', 'belum_dibayar')
+            ->whereNotNull('payment_deadline_at')
+            ->where('payment_deadline_at', '<', now())
             ->get();
 
         foreach ($pendingOrders as $pendingOrder) {
