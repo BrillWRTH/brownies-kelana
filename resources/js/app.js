@@ -1359,4 +1359,136 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
+
+    // Kompresi otomatis unggahan gambar di sisi klien agar aman dari batas unggah server (413 Request Entity Too Large)
+    const MAX_SINGLE_IMAGE_BYTES = 650 * 1024;
+    const MAX_TOTAL_UPLOAD_BYTES = 900 * 1024;
+    const activeCompressionTasks = new WeakMap();
+
+    const compressImageFile = (file) => new Promise((resolve) => {
+        if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+            resolve(file);
+            return;
+        }
+
+        if (file.size <= MAX_SINGLE_IMAGE_BYTES) {
+            resolve(file);
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => resolve(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onerror = () => resolve(file);
+            img.onload = async () => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    resolve(file);
+                    return;
+                }
+
+                const outputMime = file.type === 'image/png' || file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+                const ext = outputMime === 'image/webp' ? '.webp' : '.jpg';
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                const attempts = [
+                    { maxDim: 1600, quality: 0.84 },
+                    { maxDim: 1400, quality: 0.72 },
+                    { maxDim: 1200, quality: 0.60 },
+                    { maxDim: 1000, quality: 0.48 },
+                ];
+
+                let bestBlob = null;
+                for (const attempt of attempts) {
+                    const scale = Math.min(1, attempt.maxDim / Math.max(img.width, img.height, 1));
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const blob = await new Promise((res) => canvas.toBlob(res, outputMime, attempt.quality));
+                    if (!blob) continue;
+                    bestBlob = blob;
+                    if (blob.size <= MAX_SINGLE_IMAGE_BYTES) break;
+                }
+
+                if (!bestBlob || bestBlob.size >= file.size) {
+                    resolve(file);
+                    return;
+                }
+
+                resolve(new File([bestBlob], baseName + ext, {
+                    type: outputMime,
+                    lastModified: Date.now(),
+                }));
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
+        const rawFiles = Array.from(input.files || []);
+        if (rawFiles.length === 0) return;
+
+        const hasCompressibleImage = rawFiles.some((f) => f.type?.startsWith('image/') && f.size > MAX_SINGLE_IMAGE_BYTES);
+        if (!hasCompressibleImage) return;
+
+        const task = (async () => {
+            const processed = await Promise.all(rawFiles.map(compressImageFile));
+            const dt = new DataTransfer();
+            processed.forEach((f) => dt.items.add(f));
+            input.files = dt.files;
+
+            const statusNote = input.parentElement?.querySelector('[data-upload-compress-status]');
+            if (statusNote) {
+                const totalKb = Math.round(processed.reduce((acc, f) => acc + f.size, 0) / 1024);
+                statusNote.textContent = `Gambar siap diunggah (${totalKb} KB setelah optimasi).`;
+                statusNote.classList.remove('hidden');
+            }
+        })();
+
+        activeCompressionTasks.set(input, task);
+        task.finally(() => {
+            if (activeCompressionTasks.get(input) === task) {
+                activeCompressionTasks.delete(input);
+            }
+        });
+    });
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        const fileInputs = Array.from(form.querySelectorAll('input[type="file"]'));
+        if (fileInputs.length === 0) return;
+
+        const pendingTasks = fileInputs.map((inp) => activeCompressionTasks.get(inp)).filter(Boolean);
+        if (pendingTasks.length > 0 && form.dataset.compressionBypass !== '1') {
+            event.preventDefault();
+            await Promise.all(pendingTasks);
+            form.dataset.compressionBypass = '1';
+            form.requestSubmit();
+            return;
+        }
+        delete form.dataset.compressionBypass;
+
+        const totalBytes = fileInputs.reduce(
+            (sum, inp) => sum + Array.from(inp.files || []).reduce((acc, f) => acc + f.size, 0),
+            0
+        );
+
+        if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
+            event.preventDefault();
+            const totalMb = (totalBytes / (1024 * 1024)).toFixed(2);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Ukuran Unggahan Terlalu Besar',
+                text: `Total ukuran file (${totalMb} MB) melebihi batas aman server (~900 KB per kirim). Unggah foto dengan resolusi lebih kecil atau 1-2 foto per simpan.`,
+                confirmButtonColor: '#593822',
+            });
+        }
+    });
 });

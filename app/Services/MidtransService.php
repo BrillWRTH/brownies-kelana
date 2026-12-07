@@ -39,25 +39,62 @@ class MidtransService
      *
      * @return array{token: string, redirect_url: string}
      */
-    public function createSnapTransaction(Order $order): array
+    public function createSnapTransaction(Order $order, bool $forceFreshOrderId = false): array
     {
         $this->initialize();
 
+        $midtransOrderId = $forceFreshOrderId
+            ? $this->freshMidtransOrderId($order)
+            : $this->midtransOrderId($order);
+
         $payload = [
             'transaction_details' => [
-                'order_id' => $this->midtransOrderId($order),
+                'order_id' => $midtransOrderId,
                 'gross_amount' => (int) $order->total_amount,
             ],
+            'enabled_payments' => ['other_qris'],
             'item_details' => $this->buildItemDetails($order),
             'customer_details' => $this->buildCustomerDetails($order),
             'expiry' => $this->buildExpiry($order),
+            'callbacks' => [
+                'finish' => route('payments.check-status', $order),
+            ],
         ];
 
         try {
             $snap = $this->requestSnapTransaction($payload);
         } catch (\Throwable $exception) {
-            Log::error('Gagal membuat transaksi Snap Midtrans untuk pesanan '.$order->order_number.': '.$exception->getMessage());
-            throw new RuntimeException('Gagal membuat transaksi pembayaran Midtrans. Silakan coba lagi atau hubungi penjual.', 0, $exception);
+            $msg = strtolower($exception->getMessage());
+            $isDuplicateOrderId = ! $forceFreshOrderId && (str_contains($msg, 'order_id') || str_contains($msg, 'already'));
+
+            if ($isDuplicateOrderId) {
+                $midtransOrderId = $this->freshMidtransOrderId($order);
+                $payload['transaction_details']['order_id'] = $midtransOrderId;
+
+                try {
+                    $snap = $this->requestSnapTransaction($payload);
+                } catch (\Throwable $retryException) {
+                    Log::error('Gagal membuat ulang transaksi Snap Midtrans untuk pesanan '.$order->order_number.': '.$retryException->getMessage());
+                    throw new RuntimeException('Gagal membuat transaksi pembayaran Midtrans. Silakan coba lagi atau hubungi penjual.', 0, $retryException);
+                }
+            } else {
+                $shouldRetryPlain = in_array('enabled_payments', array_keys($payload), true)
+                    && (str_contains($msg, 'payment') || str_contains($msg, 'channel') || str_contains($msg, 'enabled_payments'));
+
+                if ($shouldRetryPlain) {
+                    unset($payload['enabled_payments']);
+
+                    try {
+                        $snap = $this->requestSnapTransaction($payload);
+                    } catch (\Throwable $fallbackException) {
+                        Log::error('Gagal membuat transaksi Snap Midtrans untuk pesanan '.$order->order_number.': '.$fallbackException->getMessage());
+                        throw new RuntimeException('Gagal membuat transaksi pembayaran Midtrans. Silakan coba lagi atau hubungi penjual.', 0, $fallbackException);
+                    }
+                } else {
+                    Log::error('Gagal membuat transaksi Snap Midtrans untuk pesanan '.$order->order_number.': '.$exception->getMessage());
+                    throw new RuntimeException('Gagal membuat transaksi pembayaran Midtrans. Silakan coba lagi atau hubungi penjual.', 0, $exception);
+                }
+            }
         }
 
         $token = $snap['token'] ?? null;
@@ -75,7 +112,8 @@ class MidtransService
                 'order_id' => $order->id,
                 'gateway' => 'midtrans_snap',
                 'payment_method' => 'midtrans_snap',
-                'channel_label' => 'Midtrans Snap',
+                'channel_label' => 'QRIS Midtrans',
+                'qris_url' => null,
                 'amount' => $order->total_amount,
                 'status' => 'pending',
                 'expires_at' => $order->payment_deadline_at,
@@ -85,14 +123,15 @@ class MidtransService
         $payment->update([
             'gateway' => 'midtrans_snap',
             'payment_method' => 'midtrans_snap',
-            'channel_label' => 'Midtrans Snap',
-            'midtrans_order_id' => $payload['transaction_details']['order_id'],
+            'channel_label' => 'QRIS Midtrans',
+            'qris_url' => null,
+            'midtrans_order_id' => $midtransOrderId,
             'snap_token' => $token,
             'snap_redirect_url' => $redirectUrl,
             'amount' => $order->total_amount,
             'status' => 'pending',
             'expires_at' => $order->payment_deadline_at,
-            'raw_response' => $snap,
+            'raw_response' => array_merge((array) $snap, ['kelana_qris_direct' => true]),
         ]);
 
         return [
@@ -178,6 +217,14 @@ class MidtransService
     public function midtransOrderId(Order $order): string
     {
         return $order->order_number.'-'.$order->id;
+    }
+
+    /**
+     * ID pesanan Midtrans baru dengan suffix waktu saat pelanggan mengganti metode / membuat ulang token Snap.
+     */
+    protected function freshMidtransOrderId(Order $order): string
+    {
+        return $this->midtransOrderId($order).'-'.now()->format('His').'-'.random_int(10, 99);
     }
 
     /**

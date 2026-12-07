@@ -106,8 +106,9 @@
                 {{-- Tambah Foto Baru --}}
                 <div class="rounded-2xl border border-[#e8dfd3] bg-white p-5 shadow-xs">
                     <h2 class="text-sm font-semibold text-[#52311a]">Tambahkan Foto Baru ke Galeri</h2>
-                    <p class="mt-1 text-xs text-[#796b62]">Unggah foto tambahan (maks 2MB per foto). Foto lama tetap aman di bagian Galeri bawah.</p>
+                    <p class="mt-1 text-xs text-[#796b62]">Unggah foto tambahan (otomatis dikompres sebelum dikirim, maks 2MB per foto). Foto lama tetap aman di bagian Galeri bawah.</p>
                     <input type="file" name="images[]" multiple accept="image/*" class="kelana-input mt-3 py-2 text-xs">
+                    <p data-upload-compress-status class="mt-1.5 hidden text-[11px] font-medium text-emerald-700"></p>
                 </div>
             </div>
 

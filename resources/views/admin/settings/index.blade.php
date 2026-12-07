@@ -24,7 +24,7 @@
         <div class="rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5">
             <h1 class="font-serif text-xl font-bold text-[#28211c] sm:text-2xl">Pengaturan Operasional Brownies Kelana</h1>
             <p class="mt-1 text-xs text-[#796b62]">
-                Pilih bagian di bawah melalui breadcrumb tab untuk mengelola identitas toko, jadwal H-1, pembayaran QRIS, atau tarif ongkir &amp; pickup secara ringkas.
+                Pilih bagian di bawah melalui breadcrumb tab untuk mengelola identitas toko, jadwal H-1, pembayaran Midtrans, atau tarif ongkir &amp; pickup secara ringkas.
             </p>
         </div>
 
@@ -54,7 +54,7 @@
             <button type="button" data-card-tab="pembayaran"
                 class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">3</span>
-                <span>Pembayaran QRIS</span>
+                <span>Pembayaran Midtrans</span>
             </button>
 
             <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -376,7 +376,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button type="submit" class="btn-kelana-primary text-xs">Simpan Jadwal &amp; Kuota</button>
                     <button type="button" onclick="switchCardBreadcrumb('pembayaran')" class="text-xs font-bold text-[#593822] hover:underline">
-                        Lanjut ke Pembayaran QRIS &rarr;
+                        Lanjut ke Pembayaran Midtrans &rarr;
                     </button>
                 </div>
             </form>
@@ -421,16 +421,16 @@
             </div>
         </div>
 
-        {{-- PANEL 3: Pengaturan Pembayaran QRIS --}}
+        {{-- PANEL 3: Pengaturan Pembayaran Midtrans --}}
         <div data-card-panel="pembayaran" class="hidden">
             <div class="grid gap-5 lg:grid-cols-12">
             <form method="POST" action="{{ route('admin.settings.payment.update') }}"
                 class="space-y-4 rounded-2xl border border-[#e8dfd3] bg-white p-4 shadow-xs sm:p-5 lg:col-span-7">
                 @csrf
                 @method('PUT')
-                <h2 class="text-sm font-semibold text-[#52311a]">Batas Waktu Pembayaran QRIS</h2>
+                <h2 class="text-sm font-semibold text-[#52311a]">Batas Waktu Pembayaran Midtrans</h2>
                 <p class="text-xs leading-relaxed text-[#796b62]">
-                    Pembayaran menggunakan QRIS resmi Brownies Kelana (NMID: ID1025429266147) dengan lampiran bukti bayar dan verifikasi manual oleh Admin.
+                    Semua checkout website diproses melalui QRIS Midtrans dengan verifikasi pembayaran otomatis.
                 </p>
 
                 <div class="grid gap-3 sm:grid-cols-2">

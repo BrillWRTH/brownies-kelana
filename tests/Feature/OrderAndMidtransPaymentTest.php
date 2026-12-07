@@ -15,10 +15,11 @@ use App\Services\MidtransService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -52,15 +53,15 @@ class OrderAndMidtransPaymentTest extends TestCase
     }
 
     /**
-     * Memastikan checkout hanya menggunakan QRIS Brownies Kelana, menampilkan QRIS + tombol WhatsApp penjual, serta lampirkan bukti bayar.
+     * Memastikan checkout website hanya menerima pembayaran Midtrans Snap dan menolak QRIS manual / kanal lainnya.
      */
-    public function test_qris_checkout_upload_proof_and_admin_manual_verification_flow(): void
+    public function test_checkout_allows_only_midtrans_and_blocks_qris_manual(): void
     {
         Storage::fake('public');
         Notification::fake();
+        $this->fakeMidtransSnap();
 
         $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
-        $admin = User::query()->where('role', 'admin')->firstOrFail();
         $fudgy = Product::query()->where('slug', 'brownies-original')->with('variants')->firstOrFail();
         $storeSetting = StoreSetting::current();
         $openDate = $this->findFirstAvailableDate($storeSetting);
@@ -71,30 +72,34 @@ class OrderAndMidtransPaymentTest extends TestCase
             'quantity' => 2,
         ]);
 
-        // 1. Pastikan halaman checkout menampilkan QRIS Brownies Kelana + Midtrans Snap, menolak kanal lain (COD)
+        // 1. Halaman checkout hanya menampilkan QRIS Midtrans (tanpa pilihan kanal lain atau QRIS manual)
         $this->get(route('checkout.index'))
             ->assertOk()
-            ->assertSee('QRIS Brownies Kelana')
-            ->assertSee('ID1025429266147')
-            ->assertSee('Midtrans Snap')
+            ->assertSee('QRIS Midtrans')
+            ->assertDontSee('Virtual Account')
+            ->assertDontSee('QRIS Brownies Kelana')
+            ->assertDontSee('ID1025429266147')
             ->assertDontSee('Bayar di Tempat (COD)');
 
-        $this->post(route('checkout.store'), [
-            'customer_name' => $customer->name,
-            'customer_email' => $customer->email,
-            'customer_phone' => '081234567890',
-            'delivery_type' => 'delivery',
-            'recipient_name' => $customer->name,
-            'recipient_phone' => '081234567890',
-            'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
-            'delivery_latitude' => -7.351000,
-            'delivery_longitude' => 112.715000,
-            'scheduled_date' => $openDate,
-            'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'mandiri_va',
-        ])->assertSessionHasErrors('payment_method');
+        // 2. Pengiriman payment_method=qris atau kanal lain wajib ditolak validasi server
+        foreach (['qris', 'mandiri_va', 'cod'] as $disallowedMethod) {
+            $this->post(route('checkout.store'), [
+                'customer_name' => $customer->name,
+                'customer_email' => $customer->email,
+                'customer_phone' => '081234567890',
+                'delivery_type' => 'delivery',
+                'recipient_name' => $customer->name,
+                'recipient_phone' => '081234567890',
+                'delivery_address' => 'Jl. Raya Taman Sidoarjo No. 12',
+                'delivery_latitude' => -7.351000,
+                'delivery_longitude' => 112.715000,
+                'scheduled_date' => $openDate,
+                'scheduled_time_slot' => '09.00-11.00 WIB',
+                'payment_method' => $disallowedMethod,
+            ])->assertSessionHasErrors('payment_method');
+        }
 
-        // 2. Checkout dengan QRIS berhasil membuat pesanan tanpa memanggil Midtrans API
+        // 3. Checkout dengan Midtrans Snap sukses membuat pesanan dan mengirim email notifikasi
         $checkoutRes = $this->post(route('checkout.store'), [
             'customer_name' => $customer->name,
             'customer_email' => $customer->email,
@@ -107,7 +112,7 @@ class OrderAndMidtransPaymentTest extends TestCase
             'delivery_longitude' => 112.715000,
             'scheduled_date' => $openDate,
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ]);
 
         $order = Order::query()->latest('id')->firstOrFail();
@@ -123,101 +128,32 @@ class OrderAndMidtransPaymentTest extends TestCase
                 && str_contains($html, 'logo-kelana.png');
         });
 
-        $this->assertSame('menunggu_pembayaran', $order->order_status);
-        $this->assertSame('belum_dibayar', $order->payment_status);
-        $this->assertSame('qris_manual', $order->latestPayment->gateway);
-        $this->assertSame('qris', $order->latestPayment->payment_method);
-        $this->assertSame('QRIS Brownies Kelana', $order->latestPayment->channel_label);
-
-        // 3. Halaman pembayaran menampilkan QRIS resmi, tombol Hubungi Penjual (WA), dan form Lampirkan Bukti Bayar
-        $this->get(route('payments.show', $order))
-            ->assertOk()
-            ->assertSee('qris-brownies-kelana.jpg')
-            ->assertSee('ID1025429266147')
-            ->assertSee('Hubungi Penjual (WhatsApp)')
-            ->assertSee('Lampirkan Bukti Pembayaran')
-            ->assertDontSee('snap.js');
-
-        // Akses manual URL /status/berhasil saat order belum diverifikasi admin TIDAK melunaskan order
+        // 4. Akses manual URL /status/berhasil saat order belum dibayar tidak boleh melunaskan order
         $this->get(route('payments.result', ['order' => $order, 'state' => 'berhasil']))
             ->assertRedirect(route('payments.result', ['order' => $order, 'state' => 'pending']));
         $this->assertSame('belum_dibayar', $order->fresh()->payment_status);
 
-        // 4. Pelanggan melampirkan foto bukti bayar QRIS
-        $sampleImageBytes = file_get_contents(public_path('images/kelana/qris-brownies-kelana.jpg'));
-        $fakeProof = UploadedFile::fake()->createWithContent('bukti-qris.jpg', $sampleImageBytes);
-        $this->post(route('payments.upload-proof', $order), [
-            'payment_proof' => $fakeProof,
-            'sender_name' => 'BCA a.n. Sinta',
-            'customer_payment_note' => 'Sudah bayar via m-BCA',
-        ])->assertRedirect(route('payments.show', $order))
-            ->assertSessionHas('success');
+        // 5. Legacy order ber-gateway non-Midtrans otomatis ditingkatkan ke Midtrans Snap saat membuka halaman pembayaran
+        $order->latestPayment->update([
+            'gateway' => 'qris_manual',
+            'payment_method' => 'qris',
+            'snap_token' => null,
+        ]);
 
-        $order->refresh();
-        $this->assertSame('menunggu_verifikasi', $order->payment_status);
-        $this->assertSame('waiting_verification', $order->latestPayment->status);
-        $this->assertNotNull($order->latestPayment->proof_path);
-        $this->assertSame('BCA a.n. Sinta', $order->latestPayment->sender_name);
-
-        // Pesanan yang sudah melampirkan bukti TIDAK boleh kedaluwarsa otomatis
-        $order->update(['payment_deadline_at' => now()->subMinutes(10)]);
-        $this->assertFalse($order->expireIfPastDeadline());
-        $this->assertSame('menunggu_verifikasi', $order->fresh()->payment_status);
-
-        $this->assertTrue(
-            UserNotification::query()
-                ->where('audience', 'admin')
-                ->where('order_id', $order->id)
-                ->where('title', 'Bukti Bayar QRIS Perlu Verifikasi')
-                ->exists()
-        );
-
-        // 5. Admin menolak bukti bayar yang kurang jelas -> status kembali belum_dibayar agar pelanggan bisa unggah ulang
-        $this->actingAs($admin)->post(route('admin.orders.reject-payment', $order), [
-            'rejection_reason' => 'Foto tangkapan layar terpotong, nominal belum terbaca.',
-        ])->assertRedirect(route('admin.orders.show', $order));
-
-        $order->refresh();
-        $this->assertSame('belum_dibayar', $order->payment_status);
-        $this->assertSame('rejected', $order->latestPayment->status);
-        $this->assertSame('Foto tangkapan layar terpotong, nominal belum terbaca.', $order->latestPayment->rejection_reason);
-
-        // 6. Pelanggan melihat alasan penolakan lalu mengunggah ulang bukti bayar yang jelas
-        $this->actingAs($customer)->get(route('payments.show', $order))
+        $this->get(route('payments.show', $order))
             ->assertOk()
-            ->assertSee('Foto tangkapan layar terpotong, nominal belum terbaca.');
-
-        $secondProof = UploadedFile::fake()->createWithContent('bukti-qris-jelas.jpg', $sampleImageBytes);
-        $this->actingAs($customer)->post(route('payments.upload-proof', $order), [
-            'payment_proof' => $secondProof,
-            'sender_name' => 'BCA a.n. Sinta',
-        ])->assertRedirect(route('payments.show', $order));
-
-        $this->assertSame('menunggu_verifikasi', $order->fresh()->payment_status);
-
-        // 7. Admin memeriksa detail pesanan & melakukan verifikasi pembayaran berhasil secara manual
-        $this->actingAs($admin)->get(route('admin.orders.show', $order))
-            ->assertOk()
-            ->assertSee('Verifikasi Pembayaran Manual (QRIS)')
-            ->assertSee('Verifikasi Pembayaran Berhasil');
-
-        $this->actingAs($admin)->post(route('admin.orders.mark-paid', $order))
-            ->assertRedirect(route('admin.orders.show', $order));
+            ->assertSee('QRIS Midtrans')
+            ->assertSee('midtrans-snap-embed')
+            ->assertDontSee('qris-brownies-kelana.jpg')
+            ->assertDontSee('qris-manual-fallback');
 
         $order->refresh();
-        $this->assertSame('lunas', $order->payment_status);
-        $this->assertSame('diproses', $order->order_status);
-        $this->assertSame('verified', $order->latestPayment->status);
-        $this->assertSame($admin->id, $order->latestPayment->verified_by);
-        $this->assertNotNull($order->paid_at);
-
-        // 8. Pelanggan diarahkan ke halaman hasil pembayaran terverifikasi
-        $this->actingAs($customer)->get(route('payments.show', $order))
-            ->assertRedirect(route('payments.result', ['order' => $order, 'state' => 'berhasil']));
+        $this->assertSame('midtrans_snap', $order->latestPayment->gateway);
+        $this->assertNotNull($order->latestPayment->snap_token);
     }
 
     /**
-     * Memastikan checkout Midtrans Snap membuat order, payment record, dan menampilkan Snap token popup.
+     * Memastikan checkout Midtrans Snap membuat order, payment record, dan menampilkan Snap popup tanpa QRIS manual.
      */
     public function test_midtrans_snap_checkout_creates_order_and_snap_token(): void
     {
@@ -236,11 +172,11 @@ class OrderAndMidtransPaymentTest extends TestCase
             'quantity' => 1,
         ]);
 
-        // 1. Halaman checkout menampilkan opsi Midtrans Snap
+        // 1. Halaman checkout hanya menampilkan opsi QRIS Midtrans
         $this->get(route('checkout.index'))
             ->assertOk()
-            ->assertSee('Midtrans Snap')
-            ->assertSee('QRIS Brownies Kelana');
+            ->assertSee('QRIS Midtrans')
+            ->assertDontSee('QRIS Brownies Kelana');
 
         // 2. Checkout dengan Midtrans Snap
         $checkoutRes = $this->post(route('checkout.store'), [
@@ -265,19 +201,22 @@ class OrderAndMidtransPaymentTest extends TestCase
         $this->assertSame('belum_dibayar', $order->payment_status);
         $this->assertSame('midtrans_snap', $order->latestPayment->gateway);
         $this->assertSame('midtrans_snap', $order->latestPayment->payment_method);
-        $this->assertSame('Midtrans Snap', $order->latestPayment->channel_label);
+        $this->assertSame('QRIS Midtrans', $order->latestPayment->channel_label);
         $this->assertNotNull($order->latestPayment->midtrans_order_id);
         $this->assertNotNull($order->latestPayment->snap_token);
         $this->assertNotNull($order->latestPayment->snap_redirect_url);
 
-        // 3. Halaman pembayaran menampilkan Snap popup & tombol fallback QRIS manual
+        // 3. Halaman pembayaran langsung menampilkan iframe QRIS Midtrans (snap_redirect_url) tanpa popup error atau QRIS manual
         $this->get(route('payments.show', $order))
             ->assertOk()
-            ->assertSee('Midtrans Snap')
-            ->assertSee('snap.js')
-            ->assertSee('Bayar Sekarang via Midtrans')
-            ->assertSee('qris-manual-fallback')
-            ->assertSee('QRIS Resmi Brownies Kelana (Manual)');
+            ->assertSee('Bayar QRIS Midtrans')
+            ->assertSee('midtrans-snap-iframe')
+            ->assertSee($order->latestPayment->snap_redirect_url)
+            ->assertSee('Buat Ulang QRIS Baru')
+            ->assertDontSee('Buka Popup QRIS Midtrans')
+            ->assertDontSee('Virtual Account')
+            ->assertDontSee('qris-manual-fallback')
+            ->assertDontSee('QRIS Resmi Brownies Kelana (Manual)');
     }
 
     /**
@@ -489,15 +428,99 @@ class OrderAndMidtransPaymentTest extends TestCase
 
         $order = Order::query()->latest('id')->firstOrFail();
         $oldToken = $order->latestPayment->snap_token;
+        $oldMidtransOrderId = $order->latestPayment->midtrans_order_id;
 
-        // Regenerate token via AJAX
+        // Regenerate token membuat token & midtrans_order_id baru agar pelanggan bisa mengganti metode di Midtrans
         $this->post(route('payments.generate-snap-token', $order))
             ->assertRedirect()
             ->assertSessionHas('success');
 
         $order->refresh();
         $this->assertNotEquals($oldToken, $order->latestPayment->snap_token);
+        $this->assertNotEquals($oldMidtransOrderId, $order->latestPayment->midtrans_order_id);
         $this->assertNotNull($order->latestPayment->snap_token);
+    }
+
+    /**
+     * Memastikan cek status melakukan sinkronisasi langsung dengan API Midtrans dan melunaskan pesanan otomatis.
+     */
+    public function test_check_status_syncs_live_midtrans_settlement_and_post_too_large_is_handled(): void
+    {
+        Notification::fake();
+
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $order = Order::create([
+            'order_number' => 'KLA-TEST-SYNC-01',
+            'user_id' => $customer->id,
+            'source' => 'website',
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'customer_phone' => '081234567890',
+            'delivery_type' => 'pickup',
+            'recipient_name' => $customer->name,
+            'recipient_phone' => '081234567890',
+            'scheduled_date' => now()->addDays(2)->toDateString(),
+            'scheduled_time_slot' => '09.00-11.00 WIB',
+            'subtotal' => 75000,
+            'shipping_fee' => 0,
+            'total_amount' => 75000,
+            'order_status' => 'menunggu_pembayaran',
+            'payment_status' => 'belum_dibayar',
+            'payment_deadline_at' => now()->addMinutes(25),
+        ]);
+
+        Payment::create([
+            'order_id' => $order->id,
+            'gateway' => 'midtrans_snap',
+            'payment_method' => 'midtrans_snap',
+            'channel_label' => 'Midtrans Snap',
+            'midtrans_order_id' => $order->order_number.'-'.$order->id,
+            'snap_token' => 'snap-token-initial',
+            'amount' => 75000,
+            'status' => 'pending',
+        ]);
+
+        $this->partialMock(MidtransService::class, function ($mock) use ($order): void {
+            $mock->shouldReceive('getTransactionStatus')
+                ->once()
+                ->with($order->order_number.'-'.$order->id)
+                ->andReturn([
+                    'transaction_status' => 'settlement',
+                    'transaction_id' => 'midtrans-sync-999',
+                    'payment_type' => 'qris',
+                    'gross_amount' => '75000',
+                    'fraud_status' => 'accept',
+                ]);
+        });
+
+        $this->actingAs($customer)
+            ->post(route('payments.check-status', $order))
+            ->assertRedirect(route('payments.result', ['order' => $order, 'state' => 'berhasil']));
+
+        $order->refresh();
+        $this->assertSame('lunas', $order->payment_status);
+        $this->assertSame('diproses', $order->order_status);
+
+        // Poll JSON dari halaman QRIS mengembalikan status lunas & redirect_url hasil
+        $this->actingAs($customer)
+            ->getJson(route('payments.check-status', $order))
+            ->assertOk()
+            ->assertJsonPath('payment_status', 'lunas')
+            ->assertJsonPath('state', 'berhasil');
+
+        // Pastikan PostTooLargeException ditangani ramah (JSON 413 dan redirect error web)
+        Route::post('/__test-post-too-large', static function (): void {
+            throw new PostTooLargeException('Payload exceeds limit');
+        });
+
+        $this->postJson('/__test-post-too-large')
+            ->assertStatus(413)
+            ->assertJsonStructure(['message']);
+
+        $this->from('/produk')
+            ->post('/__test-post-too-large')
+            ->assertRedirect('/produk')
+            ->assertSessionHas('error');
     }
 
     /**

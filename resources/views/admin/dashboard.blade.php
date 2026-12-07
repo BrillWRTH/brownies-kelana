@@ -47,7 +47,7 @@
                 </div>
                 <p class="mt-1.5 font-serif text-xl font-bold lining-nums text-[#593822] sm:mt-2 sm:text-3xl">{{ $totalOrders }}</p>
                 <p class="mt-0.5 text-[10px] text-[#8f6743] sm:mt-1 sm:text-[11px]">
-                    {{ $pendingPaymentCount }} menunggu bayar / QRIS
+                    {{ $pendingPaymentCount }} menunggu bayar Midtrans
                 </p>
             </div>
 
@@ -276,7 +276,7 @@
                                     <a href="{{ route('admin.orders.show', $pending) }}" class="mt-2 block text-[#2f2118] hover:underline">
                                         <span class="font-bold">{{ $pending->order_number }}</span> &middot; {{ $pending->customer_name }}<br>
                                         <span class="text-[11px] text-[#6f5a4a]">
-                                            {{ $pending->latestPayment?->channel_label ?? 'QRIS Brownies Kelana' }} &middot; {{ $pending->paymentStatusLabel() }} &middot; Rp {{ number_format($pending->total_amount, 0, ',', '.') }}
+                                            {{ $pending->latestPayment?->channel_label ?? ($pending->source === 'whatsapp' ? 'Manual WhatsApp' : 'Midtrans Snap') }} &middot; {{ $pending->paymentStatusLabel() }} &middot; Rp {{ number_format($pending->total_amount, 0, ',', '.') }}
                                         </span>
                                     </a>
                                 @endforeach

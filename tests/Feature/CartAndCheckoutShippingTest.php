@@ -102,7 +102,7 @@ class CartAndCheckoutShippingTest extends TestCase
             'recipient_name' => $customer->name,
             'recipient_phone' => '081234567890',
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ];
 
         // 1. Tolak hari ini (melanggar aturan H-1)
@@ -271,7 +271,7 @@ class CartAndCheckoutShippingTest extends TestCase
             'delivery_distance_km' => 0.5,
             'scheduled_date' => $openDate,
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ])->assertSessionHasErrors('delivery_address');
 
         // 3. Pickup nonaktif ditolak
@@ -288,7 +288,7 @@ class CartAndCheckoutShippingTest extends TestCase
             'recipient_phone' => '081234567890',
             'scheduled_date' => $openDate,
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ])->assertSessionHasErrors('pickup_location_id');
     }
 
@@ -379,7 +379,7 @@ class CartAndCheckoutShippingTest extends TestCase
             'recipient_phone' => '081234567890',
             'scheduled_date' => $openDate,
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ])->assertRedirect(route('cart.index'))
             ->assertSessionHas('error');
 
@@ -410,7 +410,7 @@ class CartAndCheckoutShippingTest extends TestCase
             'recipient_phone' => '081234567890',
             'scheduled_date' => $openDate,
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ])->assertRedirect();
 
         $order = Order::query()->latest('id')->with('items')->firstOrFail();

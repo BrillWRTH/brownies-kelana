@@ -439,44 +439,27 @@
                             <label class="kelana-label">Metode Pembayaran *</label>
                             @error('payment_method') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
 
-                            <label class="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 {{ old('payment_method', 'qris') === 'qris' ? 'border-[#593822] bg-[#fcf3e3]/80' : 'border-[#d9c8b4] bg-white/80' }} px-4 py-3 transition">
+                            <label class="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/80 px-4 py-3.5 transition">
                                 <div class="flex items-center gap-3">
-                                    <input type="radio" name="payment_method" value="qris"
-                                        {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }}
-                                        class="h-4 w-4 text-[#593822] focus:ring-[#a4804f]">
-                                    <img src="{{ asset('images/kelana/pay-qris.png') }}" alt="QRIS Brownies Kelana" class="h-6 w-12 shrink-0 object-contain">
-                                    <div>
-                                        <p class="text-xs font-bold text-[#2f2118]">QRIS Brownies Kelana</p>
-                                        <p class="text-[11px] text-[#6f5a4a]">Scan QRIS, lampirkan bukti bayar, verifikasi manual admin (semua bank &amp; e-wallet)</p>
-                                    </div>
-                                </div>
-                                <span class="shrink-0 rounded-full {{ old('payment_method', 'qris') === 'qris' ? 'bg-[#593822] text-white' : 'bg-[#efe2ce] text-[#8f7968]' }} px-2.5 py-0.5 text-[10px] font-bold">
-                                    {{ old('payment_method', 'qris') === 'qris' ? 'Dipilih' : 'Pilih' }}
-                                </span>
-                            </label>
-
-                            <label class="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 {{ old('payment_method') === 'midtrans_snap' ? 'border-emerald-600 bg-emerald-50/80' : 'border-[#d9c8b4] bg-white/80' }} px-4 py-3 transition">
-                                <div class="flex items-center gap-3">
-                                    <input type="radio" name="payment_method" value="midtrans_snap"
-                                        {{ old('payment_method') === 'midtrans_snap' ? 'checked' : '' }}
+                                    <input type="radio" name="payment_method" value="midtrans_snap" checked
                                         class="h-4 w-4 text-emerald-600 focus:ring-emerald-500">
                                     <span class="inline-flex h-7 w-14 shrink-0 items-center justify-center rounded-lg bg-[#002855] px-1.5 text-[10px] font-extrabold tracking-tight text-white">
-                                        midtrans
+                                        QRIS
                                     </span>
                                     <div>
-                                        <p class="text-xs font-bold text-[#2f2118]">Midtrans Snap (Rekomendasi)</p>
-                                        <p class="text-[11px] text-[#6f5a4a]">Transfer Bank (VA), e-Wallet (GoPay, ShopeePay, DANA, OVO), Kartu Kredit, Minimarket, QRIS — otomatis &amp; instan</p>
+                                        <p class="text-xs font-bold text-[#2f2118]">QRIS Midtrans (Otomatis)</p>
+                                        <p class="text-[11px] text-[#5e4d3e]">Mendukung semua aplikasi bank &amp; e-wallet berlogo QRIS (BCA, Mandiri, BRI, BNI, GoPay, ShopeePay, DANA, OVO, LinkAja)</p>
                                     </div>
                                 </div>
-                                <span class="shrink-0 rounded-full {{ old('payment_method') === 'midtrans_snap' ? 'bg-emerald-600 text-white' : 'bg-[#efe2ce] text-[#8f7968]' }} px-2.5 py-0.5 text-[10px] font-bold">
-                                    {{ old('payment_method') === 'midtrans_snap' ? 'Dipilih' : 'Pilih' }}
+                                <span class="shrink-0 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                                    Dipilih
                                 </span>
                             </label>
 
                             <div class="mt-3 rounded-xl border border-[#efe2ce] bg-[#fdfbf6] p-3 text-[11px] leading-relaxed text-[#5e4d3e]">
-                                <p class="font-bold text-[#593822]">QRIS Manual: NMID ID1025429266147 &middot; a.n. BROWNIES KELANA</p>
+                                <p class="font-bold text-[#593822]">Pembayaran instan via QRIS Midtrans:</p>
                                 <p class="mt-1">
-                                    <strong>Midtrans Snap:</strong> Setelah bayar, popup pembayaran muncul otomatis. Pilih metode favoritmu (VA Bank, e-Wallet, Kartu, Minimarket, QRIS). Status pembayaran terupdate real-time via webhook — <strong>tidak perlu unggah bukti manual</strong>.
+                                    Setelah klik <strong>Bayar Sekarang</strong>, kode QRIS dari Midtrans langsung ditampilkan untuk di-scan. Status pembayaran terkonfirmasi otomatis real-time — <strong>tidak perlu unggah bukti transfer manual</strong>.
                                 </p>
                             </div>
                         </div>
@@ -669,7 +652,8 @@
                     if (stepName === 'schedule') {
                         const dateVal = document.getElementById('scheduled_date_input')?.value;
                         const slotVal = document.getElementById('scheduled_time_slot')?.value;
-                        const paymentVal = document.querySelector('input[name="payment_method"]:checked')?.value;
+                        const paymentVal = document.querySelector('input[name="payment_method"]:checked')?.value
+                            || document.querySelector('input[name="payment_method"]')?.value;
                         if (!dateVal) return fail('Pilih tanggal pengiriman atau pengambilan H-1.');
                         if (!slotVal) return fail('Pilih slot waktu pengiriman atau pengambilan.', document.getElementById('scheduled_time_slot'));
                         if (!paymentVal) return fail('Pilih metode pembayaran terlebih dahulu.');

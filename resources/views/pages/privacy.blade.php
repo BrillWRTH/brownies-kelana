@@ -31,9 +31,9 @@
                 <div class="rounded-2xl border border-[#e3d5c3] bg-[#fdfbf6] p-4">
                     <div class="flex items-center gap-2.5">
                         <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#593822] text-[11px] font-bold text-white">3</span>
-                        <h2 class="text-sm font-semibold text-[#52311a]">Pembayaran QRIS &amp; Bukti Transaksi</h2>
+                        <h2 class="text-sm font-semibold text-[#52311a]">Pembayaran QRIS via Midtrans</h2>
                     </div>
-                    <p class="mt-2">Pembayaran pada website menggunakan QRIS resmi Brownies Kelana (NMID: ID1025429266147) yang mendukung seluruh bank dan e-wallet. Bukti pembayaran yang dilampirkan hanya digunakan oleh admin untuk keperluan verifikasi pesanan.</p>
+                    <p class="mt-2">Pembayaran pada website diproses secara resmi melalui <strong>QRIS Midtrans</strong> yang mendukung seluruh aplikasi bank dan e-wallet berlogo QRIS. Data transaksi diproses secara terenkripsi untuk keperluan verifikasi otomatis pesanan.</p>
                 </div>
                 <div class="rounded-2xl border border-[#e3d5c3] bg-[#fdfbf6] p-4">
                     <div class="flex items-center gap-2.5">

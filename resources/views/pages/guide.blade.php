@@ -23,7 +23,7 @@
                             ['Periksa keranjang', 'Tambahkan produk ke keranjang. Gunakan tanda centang untuk memilih item yang ingin di-checkout, isi catatan pesanan, lalu klik Lanjut Checkout.'],
                             ['Lengkapi checkout', 'Isi data pemesan dan penerima. Untuk pengiriman, isi alamat tujuan, patokan rumah, atau link Google Maps. Atau pilih Ambil sendiri (pick-up) gratis ongkir.'],
                             ['Tentukan jadwal H-'.$storeSetting->preorder_min_days, 'Pemesanan menerapkan sistem Pre-order minimal H-'.$storeSetting->preorder_min_days.'. Pilih tanggal operasional yang tersedia dan slot jam pengiriman. Kuota maksimal '.$storeSetting->daily_quota.' pesanan per hari.'],
-                            ['Selesaikan pembayaran QRIS', 'Periksa ringkasan checkout, lalu scan kode QRIS resmi Brownies Kelana dari semua aplikasi bank atau e-wallet. Lampirkan bukti bayar atau hubungi WhatsApp dalam '.$storeSetting->payment_timeout_minutes.' menit.'],
+                            ['Selesaikan pembayaran QRIS Midtrans', 'Periksa ringkasan checkout, lalu scan kode QRIS resmi dari Midtrans melalui aplikasi mobile banking atau e-wallet dalam '.$storeSetting->payment_timeout_minutes.' menit. Pembayaran terkonfirmasi otomatis tanpa perlu unggah bukti manual.'],
                             ['Pantau pesanan', 'Buka Dashboard untuk melihat progres pesanan (Menunggu Pembayaran -> Diproses -> Dikemas -> Dikirim/Siap Diambil), detail kurir, dan notifikasi. Saat pickup, tunjukkan nomor pesanan kepada petugas.'],
                         ];
                     @endphp

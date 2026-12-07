@@ -257,7 +257,7 @@ class ZeroCostMapsAndShippingTest extends TestCase
             'delivery_longitude' => 112.738580,
             'scheduled_date' => $tomorrow,
             'scheduled_time_slot' => '09.00-11.00 WIB',
-            'payment_method' => 'qris',
+            'payment_method' => 'midtrans_snap',
         ]);
 
         $response->assertRedirect();

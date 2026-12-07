@@ -15,7 +15,7 @@
                 <p class="mt-1 text-xs text-[#796b62]">
                     {{ now()->locale('id')->isoFormat('dddd, D MMMM YYYY · HH:mm') }} WIB &middot;
                     @if(($waitingVerificationCount ?? 0) > 0)
-                        <span class="font-bold text-blue-700">{{ $waitingVerificationCount }} perlu verifikasi bukti QRIS</span> &bull;
+                        <span class="font-bold text-blue-700">{{ $waitingVerificationCount }} menunggu tinjauan pembayaran</span> &bull;
                     @endif
                     <span class="font-semibold text-amber-800">{{ $unpaidCount }} belum dibayar</span> &bull;
                     <span class="font-semibold text-[#593822]">{{ $processingCount }} sedang diproduksi/dikemas</span>
@@ -301,7 +301,7 @@
                                             <span>Bukti (Pop-up)</span>
                                         </button>
                                     @endif
-                                    <p class="mt-0.5 text-[10px] text-[#8f7968]">{{ $order->latestPayment?->channel_label ?? 'QRIS Brownies Kelana' }}</p>
+                                    <p class="mt-0.5 text-[10px] text-[#8f7968]">{{ $order->latestPayment?->channel_label ?? ($order->source === 'whatsapp' ? 'Manual WhatsApp' : 'Midtrans Snap') }}</p>
                                 </td>
                                 <td class="px-4 py-3.5 align-top">
                                     <span class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $orderBadge }}">

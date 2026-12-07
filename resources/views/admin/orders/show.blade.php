@@ -140,18 +140,18 @@
                         </div>
                     </div>
 
-                    {{-- Info Pembayaran QRIS & Bukti Transfer Pelanggan --}}
+                    {{-- Info Pembayaran Pesanan --}}
                     @if($order->latestPayment)
                         @php $payment = $order->latestPayment; @endphp
                         <div class="mt-4 rounded-xl border border-[#e8dfd3] bg-[#fdfbf6] p-4 text-xs space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="font-bold text-[#52311a]">Informasi Pembayaran QRIS</p>
+                                <p class="font-bold text-[#52311a]">Informasi Pembayaran</p>
                                 <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold {{ $payBadge }}">
                                     {{ $order->paymentStatusLabel() }}
                                 </span>
                             </div>
                             <div class="grid gap-1.5 text-[#5e524a] sm:grid-cols-2">
-                                <p>Metode: <strong>{{ $payment->channel_label ?? 'QRIS Brownies Kelana' }}</strong></p>
+                                <p>Metode: <strong>{{ $payment->channel_label ?? ($order->source === 'whatsapp' ? 'Manual WhatsApp' : 'Midtrans Snap') }}</strong></p>
                                 <p>Waktu Lunas: <strong>{{ $order->paid_at ? $order->paid_at->format('d M Y H:i').' WIB' : 'Belum diverifikasi' }}</strong></p>
                                 @if($payment->sender_name)
                                     <p>Pengirim / Bank / E-Wallet: <strong>{{ $payment->sender_name }}</strong></p>
@@ -206,9 +206,9 @@
                                         </div>
                                     </div>
                                 </div>
-                            @elseif($order->payment_status !== 'lunas')
+                            @elseif($order->payment_status !== 'lunas' && $payment->gateway !== 'midtrans_snap')
                                 <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
-                                    Pelanggan belum melampirkan foto bukti bayar di website (periksa mutasi QRIS atau chat WhatsApp jika pelanggan mengirim lewat WA).
+                                    Menunggu konfirmasi pelunasan manual oleh admin (khusus pesanan manual WhatsApp).
                                 </p>
                             @endif
                         </div>
@@ -320,8 +320,9 @@
                             </div>
 
                             <div>
-                                <label for="delivery_proof" class="kelana-label">Foto Bukti Pengiriman (Maks 2MB)</label>
+                                <label for="delivery_proof" class="kelana-label">Foto Bukti Pengiriman (otomatis dikompres, maks 2MB)</label>
                                 <input id="delivery_proof" name="delivery_proof" type="file" accept="image/*" class="kelana-input py-1.5 text-xs">
+                                <p data-upload-compress-status class="mt-1 hidden text-[11px] font-medium text-emerald-700"></p>
                                 @if($order->delivery_proof_path)
                                     <div class="mt-3">
                                         <p class="mb-1 text-[11px] font-semibold text-emerald-700">Foto bukti tersimpan saat ini:</p>

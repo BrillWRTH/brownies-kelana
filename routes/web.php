@@ -112,7 +112,6 @@ Route::middleware(['auth', 'active', 'verified'])->group(function (): void {
 
     Route::get('/pembayaran/{order}', [PaymentController::class, 'show'])->name('payments.show');
     Route::post('/pembayaran/{order}/snap-token', [PaymentController::class, 'generateSnapToken'])->middleware('throttle:10,1')->name('payments.generate-snap-token');
-    Route::post('/pembayaran/{order}/bukti-bayar', [PaymentController::class, 'uploadProof'])->middleware('throttle:15,1')->name('payments.upload-proof');
     Route::match(['GET', 'POST'], '/pembayaran/{order}/cek-status', [PaymentController::class, 'checkStatus'])->middleware('throttle:20,1')->name('payments.check-status');
     Route::get('/pembayaran/{order}/status/{state}', [PaymentController::class, 'result'])->name('payments.result');
 

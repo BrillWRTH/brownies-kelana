@@ -41,7 +41,7 @@
                             </span>
                             <div>
                                 <h2 class="font-serif text-base sm:text-lg font-bold text-[#2f2118]">Cek Status Pembayaran</h2>
-                                <p class="text-xs text-[#796b62]">Pantau status verifikasi mutasi QRIS pesanan Anda di sini.</p>
+                                <p class="text-xs text-[#796b62]">Pantau status pembayaran Midtrans pesanan Anda di sini.</p>
                             </div>
                         </div>
                         @php
@@ -65,17 +65,17 @@
                                     </p>
                                     <p class="text-[#6f5a4a] leading-relaxed">
                                         {{ $pendingOrder->payment_status === 'menunggu_verifikasi'
-                                            ? 'Bukti bayar Anda sedang diverifikasi. Pengecekan bukti bayar dilakukan manual oleh tim kami, mohon bersabar.'
-                                            : 'Pesanan menunggu pembayaran via QRIS Brownies Kelana. Segera selesaikan sebelum batas waktu habis.' }}
+                                            ? 'Transaksi QRIS Midtrans Anda sedang melewati peninjauan keamanan singkat. Cek status terbaru secara berkala.'
+                                            : 'Pesanan menunggu pembayaran via QRIS Midtrans. Segera scan QRIS sebelum batas waktu habis.' }}
                                     </p>
                                     <p class="text-[11px] text-[#8f7968]">
-                                        Butuh konfirmasi kilat? Hubungi admin via WhatsApp di <strong class="text-[#593822]">0812-3185-8544</strong>.
+                                        Butuh bantuan pembayaran? Hubungi admin via WhatsApp di <strong class="text-[#593822]">0812-3185-8544</strong>.
                                     </p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                                     <a href="{{ route('payments.show', $pendingOrder) }}"
                                         class="btn-kelana-primary inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs">
-                                        {{ $pendingOrder->payment_status === 'menunggu_verifikasi' ? 'Cek Bukti Bayar' : 'Bayar via QRIS' }}
+                                        {{ $pendingOrder->payment_status === 'menunggu_verifikasi' ? 'Cek Status QRIS' : 'Bayar QRIS Midtrans' }}
                                     </a>
                                     <a href="https://wa.me/6281231858544?text=Halo%20Brownies%20Kelana,%20saya%20ingin%20cek%20pembayaran%20untuk%20pesanan%20{{ $pendingOrder->order_number }}"
                                         target="_blank" rel="noopener"
@@ -168,7 +168,7 @@
                                     @if(in_array($activeOrder->payment_status, ['belum_dibayar', 'menunggu_verifikasi'], true))
                                         <a href="{{ route('payments.show', $activeOrder) }}"
                                             class="btn-kelana-primary rounded-lg px-4 py-1.5 text-[11px] sm:px-5 sm:py-2 sm:text-xs">
-                                            {{ $activeOrder->payment_status === 'menunggu_verifikasi' ? 'Lihat Bukti Bayar' : 'Bayar via QRIS' }}
+                                            {{ $activeOrder->payment_status === 'menunggu_verifikasi' ? 'Cek Status QRIS' : 'Bayar QRIS Midtrans' }}
                                         </a>
                                     @else
                                         <a href="{{ route('orders.show', $activeOrder->order_number) }}"
@@ -347,7 +347,7 @@
                                             @if(in_array($order->payment_status, ['belum_dibayar', 'menunggu_verifikasi'], true))
                                                 <a href="{{ route('payments.show', $order) }}"
                                                     class="flex-1 rounded-lg bg-[#593822] px-3 py-1.5 text-center text-[11px] font-bold text-white transition hover:bg-[#492d1a] sm:w-full sm:flex-none sm:py-1">
-                                                    {{ $order->payment_status === 'menunggu_verifikasi' ? 'Cek Bukti Bayar' : 'Bayar QRIS' }}
+                                                    {{ $order->payment_status === 'menunggu_verifikasi' ? 'Cek Status' : 'Bayar QRIS' }}
                                                 </a>
                                             @endif
                                         </div>

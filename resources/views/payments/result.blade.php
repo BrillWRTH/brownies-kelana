@@ -9,8 +9,8 @@
             'berhasil' => [
                 'badgeBg' => 'bg-emerald-100 text-emerald-700',
                 'icon' => '&#10003;',
-                'title' => 'Pembayaran Terverifikasi',
-                'desc' => 'Terima kasih telah memesan di Brownies Kelana! Pembayaran QRIS sebesar Rp '.number_format($order->total_amount, 0, ',', '.').' telah diverifikasi oleh admin dan pesananmu mulai diproses.',
+                'title' => 'Pembayaran Berhasil',
+                'desc' => 'Terima kasih telah memesan di Brownies Kelana! Pembayaran melalui Midtrans sebesar Rp '.number_format($order->total_amount, 0, ',', '.').' telah terkonfirmasi otomatis dan pesananmu mulai diproses.',
                 'primaryText' => 'Lihat Detail Pesanan',
                 'primaryUrl' => route('orders.show', $order->order_number),
                 'secondaryText' => 'Kembali ke Beranda',
@@ -19,11 +19,11 @@
             'pending' => [
                 'badgeBg' => $isWaitingVerification ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700',
                 'icon' => '&#9201;',
-                'title' => $isWaitingVerification ? 'Menunggu Verifikasi Admin' : 'Menunggu Pembayaran QRIS',
+                'title' => $isWaitingVerification ? 'Menunggu Tinjauan Midtrans' : 'Menunggu Pembayaran QRIS Midtrans',
                 'desc' => $isWaitingVerification
-                    ? 'Bukti pembayaran QRIS untuk pesanan '.$order->order_number.' sudah kami terima dan sedang menunggu verifikasi manual oleh Admin Brownies Kelana.'
-                    : 'Pesanan '.$order->order_number.' menunggu pembayaran QRIS sebelum batas waktu '.$order->payment_deadline_at?->locale('id')->isoFormat('HH:mm').' WIB.',
-                'primaryText' => $isWaitingVerification ? 'Lihat Halaman Pembayaran & Bukti' : 'Bayar via QRIS Sekarang',
+                    ? 'Transaksi QRIS Midtrans untuk pesanan '.$order->order_number.' sedang ditinjau oleh sistem keamanan Midtrans. Klik Cek Status Pembayaran secara berkala atau hubungi WhatsApp admin.'
+                    : 'Pesanan '.$order->order_number.' menunggu pembayaran QRIS Midtrans sebelum batas waktu '.$order->payment_deadline_at?->locale('id')->isoFormat('HH:mm').' WIB.',
+                'primaryText' => 'Lihat & Scan QRIS Midtrans',
                 'primaryUrl' => route('payments.show', $order),
                 'secondaryText' => 'Lihat Detail Pesanan',
                 'secondaryUrl' => route('orders.show', $order->order_number),
@@ -32,8 +32,8 @@
                 'badgeBg' => 'bg-red-100 text-red-700',
                 'icon' => '&#10005;',
                 'title' => 'Pembayaran Gagal',
-                'desc' => 'Maaf, pembayaran kamu belum berhasil diverifikasi. Silakan coba kembali atau hubungi penjual via WhatsApp.',
-                'primaryText' => 'Kembali ke Halaman QRIS',
+                'desc' => 'Maaf, transaksi Midtrans kamu belum berhasil diproses. Silakan coba kembali melalui halaman pembayaran Midtrans atau hubungi penjual via WhatsApp.',
+                'primaryText' => 'Kembali ke Halaman Midtrans',
                 'primaryUrl' => route('payments.show', $order),
                 'secondaryText' => 'Lihat Detail Pesanan',
                 'secondaryUrl' => route('orders.show', $order->order_number),
@@ -93,5 +93,13 @@
             </div>
         </div>
     </section>
+
+    @push('scripts')
+        <script>
+            if (window.top && window.top !== window.self) {
+                window.top.location.href = window.location.href;
+            }
+        </script>
+    @endpush
 @endsection
 
