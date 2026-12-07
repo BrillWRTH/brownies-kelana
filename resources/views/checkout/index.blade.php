@@ -218,19 +218,42 @@
                                 @if(!empty($googleMapsApiKey))
                                     <div class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/50 p-3">
                                         <div class="mb-2 flex items-center justify-between gap-2">
-                                            <label for="checkout-location-search" class="text-xs font-bold text-[#593822]">Cari Lokasi &amp; Titik Google Maps (Opsional)</label>
+                                            <label for="checkout-location-search" class="text-xs font-bold text-[#593822]">Cari Lokasi &amp; Titik Google Maps</label>
                                             <button type="button" id="btn-locate-me" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8f6743] hover:underline">
                                                 <span>&bull; Lokasi Saya Saat Ini</span>
                                             </button>
                                         </div>
-                                        <div class="mb-2">
-                                            <input id="checkout-location-search" type="text" autocomplete="off"
-                                                placeholder="Cari nama jalan, perumahan, atau patokan seperti Google Maps..."
-                                                class="kelana-input bg-white py-2 text-xs">
+                                        <div class="relative mb-2">
+                                            <div class="flex gap-2">
+                                                <input id="checkout-location-search" type="text" autocomplete="off"
+                                                    placeholder="Ketik nama jalan, perumahan, atau patokan (mis: Alun-Alun Sidoarjo / Jl. Pulosari Surabaya)..."
+                                                    class="kelana-input flex-1 bg-white py-2 text-xs">
+                                                <button type="button" id="btn-search-location"
+                                                    class="btn-kelana-primary shrink-0 rounded-xl px-4 py-2 text-xs font-bold">
+                                                    Cari
+                                                </button>
+                                            </div>
+                                            <div id="checkout-search-results"
+                                                class="hidden absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto divide-y divide-[#f2e8da] rounded-xl border border-[#d9c8b4] bg-white shadow-lg"></div>
                                             <p id="google-maps-status-note" class="mt-1 hidden text-[11px] text-amber-700"></p>
                                         </div>
-                                        <div id="google-checkout-map" class="h-48 w-full rounded-lg border border-[#e8decb] bg-gray-100"></div>
-                                        <p class="mt-1.5 text-[10px] text-[#6f5a4a]">Pilih dari hasil pencarian atau geser penanda peta untuk titik pengiriman akurat.</p>
+                                        <div id="google-checkout-map" class="h-52 w-full rounded-lg border border-[#e8decb] bg-gray-100"></div>
+
+                                        {{-- Preview Alamat Titik Terpilih + Tombol OK Otomatis Isi Alamat --}}
+                                        <div id="map-picked-preview-box" class="mt-2.5 hidden rounded-xl border border-[#d9c8b4] bg-white p-3 text-xs shadow-2xs">
+                                            <div class="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+                                                <div class="min-w-0 flex-1">
+                                                    <p class="text-[10px] font-bold tracking-wide text-[#8f6743] uppercase">Alamat Titik Terpilih</p>
+                                                    <p id="map-picked-address-text" class="mt-0.5 leading-snug font-semibold text-[#2f2118]">-</p>
+                                                </div>
+                                                <button type="button" id="btn-confirm-map-address"
+                                                    class="btn-kelana-primary shrink-0 rounded-xl px-4 py-2 text-xs font-bold">
+                                                    OK, Gunakan Alamat Ini
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <p class="mt-1.5 text-[10px] text-[#6f5a4a]">Cari nama lokasi lalu geser penanda merah hingga pas, kemudian klik <strong>OK, Gunakan Alamat Ini</strong> untuk mengisi kolom alamat otomatis.</p>
                                     </div>
                                 @endif
 
@@ -929,149 +952,389 @@
     @if(!empty($googleMapsApiKey))
         @push('scripts')
             <script>
+            (() => {
+                const geocodeUrl = @json(route('checkout.geocode'));
+                const reverseGeocodeUrl = @json(route('checkout.reverse-geocode'));
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const storeLat = {{ (float) ($storeSetting->store_latitude ?? -7.372821) }};
+                const storeLng = {{ (float) ($storeSetting->store_longitude ?? 112.719681) }};
+
+                const latInput = document.getElementById('delivery_latitude');
+                const lngInput = document.getElementById('delivery_longitude');
+                const addressInput = document.getElementById('delivery_address');
+                const mapsUrlInput = document.getElementById('maps_url');
+                const searchInput = document.getElementById('checkout-location-search');
+                const searchBtn = document.getElementById('btn-search-location');
+                const resultsBox = document.getElementById('checkout-search-results');
+                const previewBox = document.getElementById('map-picked-preview-box');
+                const previewText = document.getElementById('map-picked-address-text');
+                const confirmAddrBtn = document.getElementById('btn-confirm-map-address');
+                const locateBtn = document.getElementById('btn-locate-me');
+
+                let pickedResolvedAddress = '';
+                let searchDebounce = null;
+                let gMap = null;
+                let gMarker = null;
+
+                const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+
+                const showPickedPreview = (text, isLoading = false) => {
+                    if (!previewBox || !previewText) return;
+                    previewBox.classList.remove('hidden');
+                    previewText.textContent = text;
+                    if (confirmAddrBtn) {
+                        confirmAddrBtn.disabled = isLoading || !text || text.startsWith('Titik Koordinat');
+                        confirmAddrBtn.textContent = 'OK, Gunakan Alamat Ini';
+                    }
+                };
+
+                const formatNominatimAddress = (data) => {
+                    if (!data) return '';
+                    const a = data.address || {};
+                    const roadLine = [a.road, a.house_number ? 'No. ' + a.house_number : ''].filter(Boolean).join(' ');
+                    const areaParts = [
+                        roadLine || a.residential || a.hamlet || a.neighbourhood,
+                        a.village || a.suburb || a.city_district || a.town,
+                        a.city || a.county || a.municipality,
+                        a.state,
+                        a.postcode,
+                    ].filter(Boolean);
+                    const unique = [];
+                    areaParts.forEach((p) => {
+                        if (!unique.some((u) => u.toLowerCase() === p.toLowerCase())) {
+                            unique.push(p);
+                        }
+                    });
+                    return unique.join(', ') || data.display_name || '';
+                };
+
+                const reverseGeocodeCoordinates = async (lat, lng) => {
+                    showPickedPreview('Mencari nama jalan & alamat titik...', true);
+                    pickedResolvedAddress = '';
+
+                    try {
+                        const res = await fetch(reverseGeocodeUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                            },
+                            body: JSON.stringify({ latitude: lat, longitude: lng }),
+                        });
+                        if (res.ok) {
+                            const json = await res.json();
+                            const display = json?.data?.display_name || '';
+                            if (display && !display.startsWith('Titik Koordinat')) {
+                                pickedResolvedAddress = display;
+                                showPickedPreview(display, false);
+                                return;
+                            }
+                        }
+                    } catch {
+                        // fallback ke browser Nominatim
+                    }
+
+                    try {
+                        const nomUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`;
+                        const nomRes = await fetch(nomUrl, { headers: { 'Accept': 'application/json' } });
+                        if (nomRes.ok) {
+                            const nomData = await nomRes.json();
+                            const formatted = formatNominatimAddress(nomData);
+                            if (formatted) {
+                                pickedResolvedAddress = formatted;
+                                showPickedPreview(formatted, false);
+                                return;
+                            }
+                        }
+                    } catch {
+                        // ignore
+                    }
+
+                    if (window.google?.maps?.Geocoder) {
+                        const geocoder = new google.maps.Geocoder();
+                        geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                            if (status === 'OK' && results?.[0]?.formatted_address) {
+                                pickedResolvedAddress = results[0].formatted_address;
+                                showPickedPreview(pickedResolvedAddress, false);
+                            } else {
+                                pickedResolvedAddress = '';
+                                showPickedPreview(`Titik Koordinat (${lat.toFixed(6)}, ${lng.toFixed(6)}) — ketik alamat manual bila nama jalan belum ditemukan.`, false);
+                            }
+                        });
+                        return;
+                    }
+
+                    showPickedPreview(`Titik Koordinat (${lat.toFixed(6)}, ${lng.toFixed(6)}) — ketik alamat manual bila nama jalan belum ditemukan.`, false);
+                };
+
+                const applyCoordinate = (lat, lng, options = {}) => {
+                    const { zoom = 16, prefillAddress = null, skipReverse = false } = options;
+                    if (latInput) latInput.value = lat.toFixed(7);
+                    if (lngInput) lngInput.value = lng.toFixed(7);
+                    if (mapsUrlInput) {
+                        mapsUrlInput.value = `https://maps.google.com/?q=${lat.toFixed(7)},${lng.toFixed(7)}`;
+                    }
+
+                    if (gMap && gMarker && window.google?.maps) {
+                        const pos = new google.maps.LatLng(lat, lng);
+                        gMarker.setPosition(pos);
+                        gMap.panTo(pos);
+                        if (zoom) gMap.setZoom(zoom);
+                    }
+
+                    if (typeof window.triggerCheckoutShippingUpdate === 'function') {
+                        window.triggerCheckoutShippingUpdate();
+                    }
+
+                    if (prefillAddress) {
+                        pickedResolvedAddress = prefillAddress;
+                        showPickedPreview(prefillAddress, false);
+                        return;
+                    }
+
+                    if (!skipReverse) {
+                        reverseGeocodeCoordinates(lat, lng);
+                    }
+                };
+
+                window.applyCheckoutMapCoordinate = applyCoordinate;
+
+                // Konfirmasi tombol OK -> otomatis isi kolom Alamat Pengiriman Lengkap
+                confirmAddrBtn?.addEventListener('click', () => {
+                    const finalAddr = pickedResolvedAddress || previewText?.textContent?.trim() || '';
+                    if (!finalAddr || finalAddr.startsWith('Titik Koordinat')) {
+                        window.showToast?.('warning', 'Alamat belum ditemukan untuk titik ini. Silakan geser pin ke jalan terdekat atau ketik alamat manual.');
+                        return;
+                    }
+                    if (addressInput) {
+                        addressInput.value = finalAddr;
+                        addressInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    confirmAddrBtn.textContent = '✓ Alamat Terisi';
+                    window.showToast?.('success', 'Alamat pengiriman otomatis diisi sesuai titik peta!');
+                });
+
+                // Pencarian alamat lewat server (/checkout/geocode) + fallback langsung Photon/Nominatim
+                const renderSearchResults = (items, query) => {
+                    if (!resultsBox) return;
+                    const seenSig = new Set();
+                    const uniqueItems = (items || []).filter((item) => {
+                        const sig = `${(item.title || '').trim().toLowerCase()}|${(item.description || '').trim().toLowerCase()}`;
+                        if (seenSig.has(sig)) return false;
+                        seenSig.add(sig);
+                        return true;
+                    });
+                    if (uniqueItems.length === 0) {
+                        resultsBox.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-[#796b62]">Lokasi "${escapeHtml(query)}" tidak ditemukan. Coba tambah nama kelurahan/kota (cth: Sidoarjo / Surabaya).</div>`;
+                        resultsBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    resultsBox.innerHTML = uniqueItems.map((item, idx) => `
+                        <button type="button" data-search-pick-idx="${idx}"
+                            class="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left text-xs transition hover:bg-[#fcf3e3]">
+                            <span class="mt-0.5 shrink-0 text-[#8f6743]">&#128205;</span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block font-bold text-[#2f2118]">${escapeHtml(item.title)}</span>
+                                ${item.description ? `<span class="mt-0.5 block text-[11px] text-[#6f5a4a]">${escapeHtml(item.description)}</span>` : ''}
+                            </span>
+                        </button>
+                    `).join('');
+                    resultsBox.classList.remove('hidden');
+
+                    resultsBox.querySelectorAll('[data-search-pick-idx]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const chosen = uniqueItems[parseInt(btn.dataset.searchPickIdx, 10)];
+                            if (!chosen) return;
+                            resultsBox.classList.add('hidden');
+                            const fullLabel = chosen.description && !chosen.description.toLowerCase().includes((chosen.title || '').toLowerCase())
+                                ? `${chosen.title}, ${chosen.description}`
+                                : (chosen.description || chosen.title);
+                            if (searchInput) searchInput.value = fullLabel;
+                            applyCoordinate(parseFloat(chosen.lat), parseFloat(chosen.lng), {
+                                zoom: 16,
+                                prefillAddress: fullLabel,
+                            });
+                        });
+                    });
+                };
+
+                const searchLocations = async () => {
+                    const q = searchInput?.value?.trim() || '';
+                    if (q.length < 2) {
+                        resultsBox?.classList.add('hidden');
+                        return;
+                    }
+
+                    if (resultsBox) {
+                        resultsBox.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-[#6f5a4a]">Mencari lokasi...</div>';
+                        resultsBox.classList.remove('hidden');
+                    }
+
+                    let items = [];
+                    try {
+                        const res = await fetch(geocodeUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                            },
+                            body: JSON.stringify({ query: q }),
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data?.results) && data.results.length > 0) {
+                                items = data.results;
+                            }
+                        }
+                    } catch {
+                        // fallback ke browser Photon/Nominatim
+                    }
+
+                    if (items.length === 0) {
+                        try {
+                            const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${storeLat}&lon=${storeLng}&limit=6`;
+                            const pRes = await fetch(photonUrl, { headers: { 'Accept': 'application/json' } });
+                            if (pRes.ok) {
+                                const pData = await pRes.json();
+                                items = (pData?.features || []).map((f) => {
+                                    const p = f.properties || {};
+                                    const coords = f.geometry?.coordinates || [0, 0];
+                                    const parts = [p.street, p.district, p.city || p.locality, p.state].filter(Boolean);
+                                    return {
+                                        title: p.name || p.street || 'Lokasi',
+                                        description: parts.join(', ') || p.country || '',
+                                        lat: parseFloat(coords[1]),
+                                        lng: parseFloat(coords[0]),
+                                    };
+                                }).filter((i) => i.lat && i.lng);
+                            }
+                        } catch {
+                            // lanjut Nominatim
+                        }
+                    }
+
+                    if (items.length === 0) {
+                        try {
+                            const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=id&limit=6&viewbox=112.50,-7.50,112.90,-7.10&q=${encodeURIComponent(q)}`;
+                            const nRes = await fetch(nomUrl, { headers: { 'Accept': 'application/json' } });
+                            if (nRes.ok) {
+                                const nData = await nRes.json();
+                                if (Array.isArray(nData)) {
+                                    items = nData.map((row) => ({
+                                        title: (row.display_name || '').split(',')[0] || 'Lokasi',
+                                        description: row.display_name || '',
+                                        lat: parseFloat(row.lat),
+                                        lng: parseFloat(row.lon),
+                                    })).filter((i) => i.lat && i.lng);
+                                }
+                            }
+                        } catch {
+                            // ignore
+                        }
+                    }
+
+                    renderSearchResults(items, q);
+                };
+
+                searchBtn?.addEventListener('click', searchLocations);
+                searchInput?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        clearTimeout(searchDebounce);
+                        searchLocations();
+                    }
+                });
+                searchInput?.addEventListener('input', () => {
+                    clearTimeout(searchDebounce);
+                    const q = searchInput.value.trim();
+                    if (q.length < 3) {
+                        resultsBox?.classList.add('hidden');
+                        return;
+                    }
+                    searchDebounce = setTimeout(searchLocations, 450);
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (resultsBox && !resultsBox.contains(e.target) && e.target !== searchInput && e.target !== searchBtn) {
+                        resultsBox.classList.add('hidden');
+                    }
+                });
+
+                locateBtn?.addEventListener('click', () => {
+                    if (!navigator.geolocation) {
+                        window.showToast?.('warning', 'Browser tidak mendukung GPS lokasi otomatis.');
+                        return;
+                    }
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => applyCoordinate(pos.coords.latitude, pos.coords.longitude, { zoom: 16 }),
+                        () => window.showToast?.('warning', 'Gagal mendapatkan lokasi saat ini. Pastikan GPS/Izin Lokasi aktif.')
+                    );
+                });
+
                 window.handleGoogleMapsCheckoutFailure = () => {
                     const statusNote = document.getElementById('google-maps-status-note');
                     const mapContainer = document.getElementById('google-checkout-map');
-                    const locateBtn = document.getElementById('btn-locate-me');
                     if (statusNote) {
-                        statusNote.textContent = 'Pencarian Google Maps sedang tidak tersedia. Silakan isi alamat lengkap atau link Google Maps secara manual.';
+                        statusNote.textContent = 'Peta visual Google Maps sedang tidak tersedia, namun Anda tetap bisa mencari nama jalan/tempat di kotak pencarian di atas.';
                         statusNote.classList.remove('hidden');
                     }
                     if (mapContainer) mapContainer.classList.add('hidden');
-                    if (locateBtn) locateBtn.classList.add('hidden');
                 };
                 window.gm_authFailure = window.handleGoogleMapsCheckoutFailure;
 
-                function initGoogleCheckoutMap() {
-                    const latInput = document.getElementById('delivery_latitude');
-                    const lngInput = document.getElementById('delivery_longitude');
-                    const addressInput = document.getElementById('delivery_address');
-                    const mapsUrlInput = document.getElementById('maps_url');
-                    const searchInput = document.getElementById('checkout-location-search');
+                window.initGoogleCheckoutMap = () => {
                     const mapContainer = document.getElementById('google-checkout-map');
-
                     if (!mapContainer || !window.google || !google.maps || !google.maps.Map) {
                         window.handleGoogleMapsCheckoutFailure();
                         return;
                     }
 
-                    const storeLat = {{ (float) ($storeSetting->store_latitude ?? -7.2574719) }};
-                    const storeLng = {{ (float) ($storeSetting->store_longitude ?? 112.7520883) }};
-
                     const initialLat = parseFloat(latInput?.value) || storeLat;
                     const initialLng = parseFloat(lngInput?.value) || storeLng;
 
                     try {
-                        const map = new google.maps.Map(mapContainer, {
+                        gMap = new google.maps.Map(mapContainer, {
                             center: { lat: initialLat, lng: initialLng },
                             zoom: 14,
                             disableDefaultUI: false,
                             zoomControl: true,
                         });
 
-                        const marker = new google.maps.Marker({
+                        gMarker = new google.maps.Marker({
                             position: { lat: initialLat, lng: initialLng },
-                            map: map,
+                            map: gMap,
                             draggable: true,
                             title: 'Geser ke lokasi Anda',
                         });
 
-                        const updatePosition = (lat, lng, fetchAddress = false) => {
-                            if (latInput) latInput.value = lat.toFixed(7);
-                            if (lngInput) lngInput.value = lng.toFixed(7);
-
-                            if (typeof window.triggerCheckoutShippingUpdate === 'function') {
-                                window.triggerCheckoutShippingUpdate();
-                            }
-
-                            if (fetchAddress && addressInput && google.maps.Geocoder) {
-                                const geocoder = new google.maps.Geocoder();
-                                geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-                                    if (status === 'OK' && results[0]) {
-                                        addressInput.value = results[0].formatted_address;
-                                    }
-                                });
-                            }
-                        };
-
-                        marker.addListener('dragend', function (e) {
-                            updatePosition(e.latLng.lat(), e.latLng.lng(), true);
+                        gMarker.addListener('dragend', (e) => {
+                            applyCoordinate(e.latLng.lat(), e.latLng.lng(), { zoom: null });
                         });
 
-                        map.addListener('click', function (e) {
-                            marker.setPosition(e.latLng);
-                            updatePosition(e.latLng.lat(), e.latLng.lng(), true);
-                        });
-
-                        if (searchInput && google.maps.places && google.maps.places.Autocomplete) {
-                            const autocomplete = new google.maps.places.Autocomplete(searchInput, {
-                                componentRestrictions: { country: 'id' },
-                                fields: ['geometry', 'formatted_address', 'name'],
-                            });
-
-                            autocomplete.addListener('place_changed', () => {
-                                const place = autocomplete.getPlace();
-                                if (!place || !place.geometry || !place.geometry.location) {
-                                    return;
-                                }
-                                const lat = place.geometry.location.lat();
-                                const lng = place.geometry.location.lng();
-                                map.setCenter(place.geometry.location);
-                                map.setZoom(16);
-                                marker.setPosition(place.geometry.location);
-
-                                const formatted = place.formatted_address || '';
-                                const resolvedAddress = place.name && formatted && !formatted.toLowerCase().includes(place.name.toLowerCase())
-                                    ? `${place.name}, ${formatted}`
-                                    : (formatted || place.name || searchInput.value.trim());
-
-                                if (addressInput && resolvedAddress) {
-                                    addressInput.value = resolvedAddress;
-                                }
-                                if (mapsUrlInput) {
-                                    mapsUrlInput.value = `https://maps.google.com/?q=${lat.toFixed(7)},${lng.toFixed(7)}`;
-                                }
-                                updatePosition(lat, lng, false);
-                            });
-                        }
-
-                        document.getElementById('btn-locate-me')?.addEventListener('click', () => {
-                            if (navigator.geolocation) {
-                                navigator.geolocation.getCurrentPosition(
-                                    (pos) => {
-                                        const lat = pos.coords.latitude;
-                                        const lng = pos.coords.longitude;
-                                        const latLng = new google.maps.LatLng(lat, lng);
-                                        map.setCenter(latLng);
-                                        map.setZoom(16);
-                                        marker.setPosition(latLng);
-                                        updatePosition(lat, lng, true);
-                                    },
-                                    () => {
-                                        if (typeof window.showToast === 'function') {
-                                            window.showToast('warning', 'Gagal mendapatkan lokasi saat ini. Pastikan GPS/Izin Lokasi aktif.');
-                                        }
-                                    }
-                                );
-                            }
+                        gMap.addListener('click', (e) => {
+                            applyCoordinate(e.latLng.lat(), e.latLng.lng(), { zoom: null });
                         });
 
                         window.updateGoogleMapMarker = (lat, lng) => {
-                            const latLng = new google.maps.LatLng(lat, lng);
-                            map.setCenter(latLng);
-                            marker.setPosition(latLng);
+                            applyCoordinate(lat, lng, { zoom: 15, skipReverse: true });
                         };
 
                         window.refreshGoogleCheckoutMap = () => {
-                            google.maps.event.trigger(map, 'resize');
-                            map.setCenter(marker.getPosition() || { lat: initialLat, lng: initialLng });
+                            google.maps.event.trigger(gMap, 'resize');
+                            gMap.setCenter(gMarker.getPosition() || { lat: initialLat, lng: initialLng });
                         };
-                    } catch (err) {
+                    } catch {
                         window.handleGoogleMapsCheckoutFailure();
                     }
-                }
-            </script>
-            <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initGoogleCheckoutMap" async defer onerror="window.handleGoogleMapsCheckoutFailure()"></script>
+                };
+            })();
+        </script>
+            <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&callback=initGoogleCheckoutMap" async defer onerror="window.handleGoogleMapsCheckoutFailure()"></script>
         @endpush
     @endif
 @endsection

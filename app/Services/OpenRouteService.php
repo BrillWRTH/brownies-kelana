@@ -106,8 +106,12 @@ class OpenRouteService
         }
 
         $cacheKey = 'ors_geocode_'.md5(mb_strtolower($cleanQuery).sprintf('_%.2f_%.2f', $focusLat, $focusLng));
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && ! empty($cached)) {
+            return $cached;
+        }
 
-        return Cache::remember($cacheKey, 86400, function () use ($cleanQuery, $focusLat, $focusLng) {
+        $resolver = function () use ($cleanQuery, $focusLat, $focusLng): array {
             // A. Coba OpenRouteService Geocode resmi jika API key ada
             if (! empty($this->apiKey)) {
                 try {
@@ -219,7 +223,25 @@ class OpenRouteService
             }
 
             return [];
-        });
+        };
+
+        $results = $resolver();
+        if (! empty($results)) {
+            $deduped = [];
+            $seen = [];
+            foreach ($results as $row) {
+                $sig = mb_strtolower(trim((string) ($row['title'] ?? '')).'|'.trim((string) ($row['description'] ?? '')));
+                if (isset($seen[$sig])) {
+                    continue;
+                }
+                $seen[$sig] = true;
+                $deduped[] = $row;
+            }
+            $results = array_values($deduped);
+            Cache::put($cacheKey, $results, 86400);
+        }
+
+        return $results;
     }
 
     /**
@@ -237,8 +259,12 @@ class OpenRouteService
     public function reverseGeocode(float $lat, float $lng): array
     {
         $cacheKey = sprintf('ors_reverse_%.4f_%.4f', $lat, $lng);
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && ! empty($cached['display_name']) && ! str_starts_with((string) $cached['display_name'], 'Titik Koordinat')) {
+            return $cached;
+        }
 
-        return Cache::remember($cacheKey, 86400, function () use ($lat, $lng) {
+        $resolver = function () use ($lat, $lng): array {
             // A. Coba OpenRouteService Reverse Geocode jika API key ada
             if (! empty($this->apiKey)) {
                 try {
@@ -308,7 +334,14 @@ class OpenRouteService
                 'province' => 'Jawa Timur',
                 'postal_code' => null,
             ];
-        });
+        };
+
+        $resolved = $resolver();
+        if (! empty($resolved['display_name']) && ! str_starts_with((string) $resolved['display_name'], 'Titik Koordinat')) {
+            Cache::put($cacheKey, $resolved, 86400);
+        }
+
+        return $resolved;
     }
 
     /**

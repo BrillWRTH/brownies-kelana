@@ -9,7 +9,11 @@ use App\Models\PickupLocation;
 use App\Models\Product;
 use App\Models\StoreSetting;
 use App\Models\User;
+use App\Services\OpenRouteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ZeroCostMapsAndShippingTest extends TestCase
@@ -269,5 +273,108 @@ class ZeroCostMapsAndShippingTest extends TestCase
         $this->assertArrayHasKey('distance_km', $order->shipping_quotation_snapshot);
         $this->assertArrayHasKey('breakdown', $order->shipping_quotation_snapshot);
         $this->assertArrayHasKey('route_source', $order->shipping_quotation_snapshot);
+    }
+
+    /**
+     * Halaman checkout menampilkan tombol Cari, dropdown hasil, preview titik, dan tombol OK isi alamat.
+     */
+    public function test_checkout_page_renders_map_search_and_confirm_controls_when_api_key_set(): void
+    {
+        /** @var Product|null $product */
+        $product = Product::query()->where('is_active', true)->where('is_available', true)->first();
+        $this->assertNotNull($product);
+        $cart = Cart::query()->create(['user_id' => $this->customer->id]);
+        $cart->items()->create([
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ]);
+
+        Config::set('services.google_maps.api_key', 'test-maps-key');
+
+        $response = $this->actingAs($this->customer)->get(route('checkout.index'));
+
+        $response->assertOk()
+            ->assertSee('id="checkout-location-search"', false)
+            ->assertSee('id="btn-search-location"', false)
+            ->assertSee('id="checkout-search-results"', false)
+            ->assertSee('id="map-picked-preview-box"', false)
+            ->assertSee('id="btn-confirm-map-address"', false)
+            ->assertSee('OK, Gunakan Alamat Ini');
+    }
+
+    /**
+     * Kegagalan geocoding / reverse geocoding sementara tidak diracuni ke cache, dan hasil ganda dide-duplikasi.
+     */
+    public function test_open_route_service_does_not_cache_failures_and_dedupes_results(): void
+    {
+        Cache::flush();
+        Config::set('services.openrouteservice.api_key', '');
+
+        Http::fake([
+            'photon.komoot.io/*' => Http::sequence()
+                ->push([], 500)
+                ->push([
+                    'features' => [
+                        [
+                            'geometry' => ['coordinates' => [112.717725, -7.4461567]],
+                            'properties' => [
+                                'name' => 'Alun-Alun Sidoarjo',
+                                'district' => 'Sidokumpul',
+                                'city' => 'Sidoarjo',
+                                'state' => 'Jawa Timur',
+                            ],
+                        ],
+                        [
+                            'geometry' => ['coordinates' => [112.7178539, -7.4462137]],
+                            'properties' => [
+                                'name' => 'Alun-Alun Sidoarjo',
+                                'district' => 'Sidokumpul',
+                                'city' => 'Sidoarjo',
+                                'state' => 'Jawa Timur',
+                            ],
+                        ],
+                        [
+                            'geometry' => ['coordinates' => [112.7172241, -7.4467818]],
+                            'properties' => [
+                                'name' => 'Alun-alun Sidoarjo II',
+                                'street' => 'Jalan Gubernur Suryo',
+                                'district' => 'Sidokumpul',
+                                'city' => 'Sidoarjo',
+                                'state' => 'Jawa Timur',
+                            ],
+                        ],
+                    ],
+                ], 200),
+            'nominatim.openstreetmap.org/search*' => Http::sequence()
+                ->push([], 500),
+            'nominatim.openstreetmap.org/reverse*' => Http::sequence()
+                ->push([], 500)
+                ->push([
+                    'display_name' => 'Jalan Cokronegoro, Pucang, Sidoarjo, Jawa Timur, Indonesia',
+                    'address' => [
+                        'road' => 'Jalan Cokronegoro',
+                        'village' => 'Pucang',
+                        'city' => 'Sidoarjo',
+                        'state' => 'Jawa Timur',
+                        'postcode' => '61219',
+                    ],
+                ], 200),
+        ]);
+
+        $service = app(OpenRouteService::class);
+
+        $this->assertSame([], $service->geocode('Alun Alun Sidoarjo'));
+
+        $secondSearch = $service->geocode('Alun Alun Sidoarjo');
+        $this->assertCount(2, $secondSearch);
+        $this->assertSame('Alun-Alun Sidoarjo', $secondSearch[0]['title']);
+        $this->assertSame('Alun-alun Sidoarjo II', $secondSearch[1]['title']);
+
+        $firstReverse = $service->reverseGeocode(-7.446041, 112.717825);
+        $this->assertStringStartsWith('Titik Koordinat', $firstReverse['display_name']);
+
+        $secondReverse = $service->reverseGeocode(-7.446041, 112.717825);
+        $this->assertSame('Jalan Cokronegoro', $secondReverse['street']);
+        $this->assertStringNotContainsString('Titik Koordinat', $secondReverse['display_name']);
     }
 }
