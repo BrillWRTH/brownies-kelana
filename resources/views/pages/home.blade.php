@@ -81,20 +81,18 @@
 
     {{-- 2. Bagian PRODUK KAMI (Kategori Produk Slider Interaktif + Menu Favorit Pelanggan) --}}
     <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-14 lg:px-8">
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
             <div>
                 <h2 class="font-serif text-lg font-bold text-[#2f2118] uppercase sm:text-3xl">PRODUK KAMI</h2>
                 <p class="mt-0.5 text-xs text-[#5e4d3e] sm:mt-1 sm:text-sm">Temukan Rasa Yang Kamu Sukai</p>
-                <div class="mt-2.5 sm:mt-4">
-                    <a href="{{ route('products.index') }}"
-                        class="inline-flex items-center gap-2 rounded-md bg-[#593822] px-3.5 py-1.5 text-[11px] font-bold text-white uppercase shadow-xs transition hover:bg-[#492d1a] sm:px-5 sm:py-2.5 sm:text-xs">
-                        &rarr; Jelajahi Koleksi
-                    </a>
-                </div>
             </div>
 
             {{-- Tombol Navigasi Slider Kategori --}}
-            <div class="flex items-center gap-2 self-start sm:self-end">
+            <div class="flex items-center gap-2 sm:ml-auto">
+                <a href="{{ route('products.index') }}"
+                    class="inline-flex items-center gap-2 rounded-md bg-[#593822] px-3.5 py-1.5 text-[11px] font-bold text-white uppercase shadow-xs transition hover:bg-[#492d1a] sm:px-5 sm:py-2.5 sm:text-xs hidden sm:inline-flex">
+                    &rarr; Jelajahi Koleksi
+                </a>
                 <button type="button" id="cat-prev-btn" aria-label="Kategori sebelumnya"
                     class="flex h-8 w-8 items-center justify-center rounded-full border border-[#8f6743]/40 bg-white text-[#593822] shadow-xs transition hover:bg-[#593822] hover:text-white sm:h-10 sm:w-10">
                     <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -120,7 +118,7 @@
                     <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-[#593822] sm:aspect-square">
                         <img src="{{ asset($category->image ?: 'images/kelana/prod-brownies-panggang.png') }}"
                             alt="{{ $category->name }}" loading="lazy"
-                            class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            class="h-full w-full object-contain transition duration-500 group-hover:scale-105">
                         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#28211c]/65 via-transparent to-[#28211c]/20"></div>
                         <div class="absolute left-2 top-1.5 text-[8px] font-bold tracking-wide text-white/90 uppercase sm:left-3 sm:top-2.5 sm:text-[10px]">
                             KELANA
@@ -252,7 +250,7 @@
                 <div id="reviews-slider-track"
                     class="flex items-stretch gap-3 overflow-x-auto scroll-smooth pb-2 pt-1 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6 sm:px-2 sm:pb-4">
                     @foreach($homeReviews as $index => $review)
-                        <article class="review-slide-card flex w-[78%] shrink-0 snap-start flex-col rounded-xl border border-[#593822]/35 bg-white p-3 shadow-xs transition hover:shadow-md sm:w-[calc(50%-12px)] sm:rounded-2xl sm:p-5 md:w-[calc(33.333%-16px)]">
+                        <article class="review-slide-card flex min-w-0 basis-full shrink-0 snap-start flex-col rounded-xl border border-[#593822]/35 bg-white p-3 shadow-xs transition hover:shadow-md sm:basis-[calc(50%-12px)] sm:rounded-2xl sm:p-5 md:basis-[calc(33.333%-16px)]">
                             <div class="shrink-0 overflow-hidden rounded-lg border border-[#efe2ce] bg-[#fcf8f2] sm:rounded-xl">
                                 <img src="{{ asset('images/kelana/testimonial-ig.png') }}" alt="Testimoni Pelanggan Brownies Kelana" loading="lazy"
                                     class="h-32 w-full object-contain p-1 sm:h-52">

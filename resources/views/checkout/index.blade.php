@@ -5,12 +5,25 @@
 @section('content')
     @php
         $defaultCheckoutTab = 'buyer';
-        if ($errors->hasAny(['delivery_type', 'delivery_address', 'delivery_address_detail', 'maps_url', 'shipping_zone_id', 'pickup_location_id', 'delivery_latitude', 'delivery_longitude'])) {
-            $defaultCheckoutTab = 'shipping';
-        } elseif ($errors->hasAny(['scheduled_date', 'scheduled_time_slot'])) {
+        $buyerStepFields = [
+            'customer_name',
+            'customer_email',
+            'customer_phone',
+            'customer_secondary_phone',
+            'recipient_name',
+            'recipient_phone',
+            'recipient_secondary_phone',
+            'delivery_type',
+            'delivery_address',
+            'delivery_address_detail',
+            'maps_url',
+            'shipping_zone_id',
+            'pickup_location_id',
+            'delivery_latitude',
+            'delivery_longitude',
+        ];
+        if (! $errors->hasAny($buyerStepFields) && $errors->hasAny(['scheduled_date', 'scheduled_time_slot', 'customer_note', 'payment_method'])) {
             $defaultCheckoutTab = 'schedule';
-        } elseif ($errors->hasAny(['customer_note', 'payment_method'])) {
-            $defaultCheckoutTab = 'payment';
         }
 
         $initialDateLabel = $defaultAvailableDay
@@ -20,7 +33,6 @@
     @endphp
 
     <section class="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        {{-- Header Ringkas Checkout + Indikator Langkah --}}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="{{ route('cart.index') }}" aria-label="Kembali ke Keranjang"
@@ -29,19 +41,18 @@
                 </a>
                 <div>
                     <h1 class="font-serif text-xl font-bold text-[#593822] sm:text-2xl">Checkout Pesanan</h1>
-                    <p class="text-[11px] text-[#6f5a4a]">Lengkapi langkah di bawah secara bertahap tanpa perlu scroll panjang.</p>
+                    <p class="text-[11px] text-[#6f5a4a]">Ringkas dalam 2 langkah cepat: data pengiriman lalu jadwal &amp; pembayaran.</p>
                 </div>
             </div>
 
             <span class="rounded-full border border-[#d9c8b4] bg-white px-3 py-1 text-[11px] font-bold text-[#593822]">
-                Langkah <span id="checkout-step-counter">1</span> dari 4
+                Langkah <span id="checkout-step-counter">1</span> dari 2
             </span>
         </div>
 
-        {{-- Navigasi Breadcrumb Stepper Checkout ala Online Shop --}}
         <nav data-checkout-breadcrumbs data-default-tab="{{ $defaultCheckoutTab }}"
             aria-label="Tahapan Checkout"
-            class="mb-5 flex flex-wrap items-center justify-start gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:justify-between sm:gap-2">
+            class="mb-5 flex flex-wrap items-center justify-start gap-1.5 rounded-2xl border border-[#d9c8b4] bg-white/95 p-2 shadow-xs sm:gap-3">
             <a href="{{ route('cart.index') }}"
                 class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-[#6f5a4a] transition hover:bg-[#f7ebd5] hover:text-[#593822] sm:px-3">
                 <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700">&#10003;</span>
@@ -55,51 +66,29 @@
             <button type="button" data-checkout-tab="buyer" data-step-number="1"
                 class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">1</span>
-                <span>Pemesan &amp; Penerima</span>
+                <span>Pemesan &amp; Pengiriman</span>
             </button>
 
             <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
 
-            <button type="button" data-checkout-tab="shipping" data-step-number="2"
+            <button type="button" data-checkout-tab="schedule" data-step-number="2"
                 class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
                 <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">2</span>
-                <span>Pengiriman &amp; Alamat</span>
-            </button>
-
-            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-            </svg>
-
-            <button type="button" data-checkout-tab="schedule" data-step-number="3"
-                class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
-                <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">3</span>
-                <span>Jadwal H-1</span>
-            </button>
-
-            <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#8f7968] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-            </svg>
-
-            <button type="button" data-checkout-tab="payment" data-step-number="4"
-                class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition sm:px-3">
-                <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">4</span>
-                <span>Catatan &amp; Bayar</span>
+                <span>Jadwal &amp; Pembayaran</span>
             </button>
         </nav>
 
         <form method="POST" action="{{ route('checkout.store') }}" id="checkout-form" novalidate class="grid items-start gap-5 lg:grid-cols-12">
             @csrf
 
-            {{-- Kolom Kiri: Panel Langkah Checkout Aktif (Hanya 1 Panel Terbuka Sekaligus) --}}
             <div class="lg:col-span-7">
 
-                {{-- LANGKAH 1: Data Pemesan & Informasi Penerima --}}
                 <div data-checkout-panel="buyer" class="kelana-card">
                     <div class="kelana-card-header flex items-center justify-between gap-3">
-                        <span>1. Informasi Pemesan &amp; Penerima</span>
-                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 1/4</span>
+                        <span>1. Pemesan, Penerima &amp; Pengiriman</span>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 1/2</span>
                     </div>
 
                     <div class="space-y-4 p-5">
@@ -154,326 +143,302 @@
                             </div>
                         </div>
 
+                        <div class="border-t border-[#efe2ce] pt-4">
+                            <h2 class="text-xs font-bold uppercase tracking-wide text-[#593822]">Metode Pengiriman &amp; Alamat</h2>
+                            @error('delivery_type') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
+
+                            <div class="mt-2.5 grid gap-3 sm:grid-cols-2 border-b border-[#efe2ce] pb-4">
+                                <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#d9c8b4] bg-[#fcf3e3]/60 px-3.5 py-2.5 transition hover:border-[#593822]">
+                                    <input type="radio" name="delivery_type" value="delivery" class="delivery-type-radio h-4 w-4 text-[#593822] focus:ring-[#a4804f]"
+                                        {{ old('delivery_type', 'delivery') === 'delivery' ? 'checked' : '' }}>
+                                    <div>
+                                        <span class="block text-xs font-bold text-[#2f2118]">Kirim ke alamat</span>
+                                        <span class="block text-[10px] text-[#6f5a4a]">Diantar langsung ke alamat tujuan</span>
+                                    </div>
+                                </label>
+
+                                <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#d9c8b4] bg-[#fcf3e3]/60 px-3.5 py-2.5 transition hover:border-[#593822]">
+                                    <input type="radio" name="delivery_type" value="pickup" class="delivery-type-radio h-4 w-4 text-[#593822] focus:ring-[#a4804f]"
+                                        {{ old('delivery_type') === 'pickup' ? 'checked' : '' }}>
+                                    <div>
+                                        <span class="block text-xs font-bold text-[#593822]">Ambil sendiri (pick-up)</span>
+                                        <span class="block text-[10px] text-emerald-700 font-semibold">Gratis ongkos kirim (Rp 0)</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div id="delivery-section" class="mt-4 space-y-3 {{ old('delivery_type', 'delivery') === 'pickup' ? 'hidden' : '' }}">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="text-xs text-[#6f5a4a]">
+                                        @if($storeSetting->shipping_method === 'distance')
+                                            Tarif jarak: <strong>Rp {{ number_format($storeSetting->distance_base_fee, 0, ',', '.') }}</strong> ({{ (float) $storeSetting->distance_base_km }} km pertama) + Rp {{ number_format($storeSetting->distance_per_km_fee, 0, ',', '.') }}/km.
+                                        @elseif($storeSetting->shipping_method === 'zone')
+                                            Pilih zona pengiriman sesuai kecamatan alamat tujuan.
+                                        @else
+                                            Ongkir flat aktif: <strong>Rp {{ number_format($storeSetting->flat_shipping_fee, 0, ',', '.') }}</strong> untuk seluruh area layanan.
+                                        @endif
+                                    </p>
+                                </div>
+
+                                @if($storeSetting->shipping_method === 'zone')
+                                    <div>
+                                        <label for="shipping_zone_id" class="kelana-label">Zona Pengiriman *</label>
+                                        <select id="shipping_zone_id" name="shipping_zone_id" class="kelana-input py-2 text-xs">
+                                            @foreach($shippingZones as $zone)
+                                                <option value="{{ $zone->id }}" data-fee="{{ $zone->fee }}" {{ old('shipping_zone_id') == $zone->id ? 'selected' : '' }}>
+                                                    {{ $zone->name }} ({{ $zone->area_description }}) — Rp {{ number_format($zone->fee, 0, ',', '.') }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('shipping_zone_id') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
+                                    </div>
+                                @endif
+
+                                @if($userAddresses->isNotEmpty())
+                                    <div class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3] px-3 py-2 text-xs">
+                                        <label for="saved_address_selector" class="kelana-label mb-1 text-[11px] font-bold text-[#593822]">Isi cepat dari Buku Alamat:</label>
+                                        <select id="saved_address_selector" class="kelana-input bg-white py-1.5 text-xs">
+                                            <option value="">-- Pilih Buku Alamat Anda --</option>
+                                            @foreach($userAddresses as $addr)
+                                                <option value="{{ $addr->id }}"
+                                                    data-address="{{ $addr->full_address }}"
+                                                    data-detail="{{ $addr->location_notes }}"
+                                                    data-maps-url="{{ $addr->maps_url }}"
+                                                    data-recipient="{{ $addr->recipient_name }}"
+                                                    data-phone="{{ $addr->recipient_phone }}"
+                                                    data-lat="{{ $addr->latitude }}"
+                                                    data-lng="{{ $addr->longitude }}">
+                                                    {{ $addr->label }} &middot; {{ $addr->recipient_name }} ({{ \Illuminate\Support\Str::limit($addr->full_address, 45) }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
+                                @if(!empty($googleMapsApiKey))
+                                    <div class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/50 p-3">
+                                        <div class="mb-2 flex items-center justify-between gap-2">
+                                            <label for="checkout-location-search" class="text-xs font-bold text-[#593822]">Cari Lokasi &amp; Titik Google Maps (Opsional)</label>
+                                            <button type="button" id="btn-locate-me" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8f6743] hover:underline">
+                                                <span>&bull; Lokasi Saya Saat Ini</span>
+                                            </button>
+                                        </div>
+                                        <div class="mb-2">
+                                            <input id="checkout-location-search" type="text" autocomplete="off"
+                                                placeholder="Cari nama jalan, perumahan, atau patokan seperti Google Maps..."
+                                                class="kelana-input bg-white py-2 text-xs">
+                                            <p id="google-maps-status-note" class="mt-1 hidden text-[11px] text-amber-700"></p>
+                                        </div>
+                                        <div id="google-checkout-map" class="h-48 w-full rounded-lg border border-[#e8decb] bg-gray-100"></div>
+                                        <p class="mt-1.5 text-[10px] text-[#6f5a4a]">Pilih dari hasil pencarian atau geser penanda peta untuk titik pengiriman akurat.</p>
+                                    </div>
+                                @endif
+
+                                <div>
+                                    <label for="delivery_address" class="kelana-label">Alamat pengiriman lengkap *</label>
+                                    <textarea id="delivery_address" name="delivery_address" rows="2" {{ old('delivery_type', 'delivery') === 'delivery' ? 'required' : '' }}
+                                        placeholder="Contoh: Jl. Diponegoro No. 45, RT 02 / RW 05, Kel. Darmo, Kec. Wonokromo, Surabaya"
+                                        class="kelana-input py-2 text-xs">{{ old('delivery_address', $user->saved_address) }}</textarea>
+                                    @error('delivery_address') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
+                                </div>
+
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label for="delivery_address_detail" class="kelana-label">Patokan &amp; petunjuk kurir (opsional)</label>
+                                        <input id="delivery_address_detail" name="delivery_address_detail" type="text" value="{{ old('delivery_address_detail', $user->saved_address_detail) }}"
+                                            placeholder="Contoh: Pagar hitam samping warung kopi" class="kelana-input py-2 text-xs">
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center justify-between gap-1">
+                                            <label for="maps_url" class="kelana-label">Link Google Maps (Opsional)</label>
+                                            <a href="https://maps.google.com" target="_blank" rel="noopener" class="mb-1 text-[11px] font-bold text-[#593822] hover:underline">
+                                                Buka Maps &nearr;
+                                            </a>
+                                        </div>
+                                        <input id="maps_url" name="maps_url" type="url" value="{{ old('maps_url', $user->saved_maps_url) }}"
+                                            placeholder="https://maps.app.goo.gl/..." class="kelana-input py-2 text-xs">
+                                        @error('maps_url') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+
+                                <input type="hidden" name="delivery_latitude" id="delivery_latitude" value="{{ old('delivery_latitude', $user->saved_latitude) }}">
+                                <input type="hidden" name="delivery_longitude" id="delivery_longitude" value="{{ old('delivery_longitude', $user->saved_longitude) }}">
+                                <input type="hidden" name="delivery_distance_km" id="delivery_distance_km" value="{{ old('delivery_distance_km') }}">
+
+                                <div id="shipping-breakdown-card" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/80 px-3.5 py-2.5 text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-[#593822]" id="breakdown-service-name">{{ $storeSetting->shipping_service_name ?? 'Kurir Kelana / GoSend' }}</span>
+                                        <span id="breakdown-source-badge" class="rounded-full bg-[#f4ece1] px-2 py-0.5 text-[10px] font-semibold text-[#593822]">
+                                            Pengiriman Langsung
+                                        </span>
+                                    </div>
+                                    <strong id="breakdown-fee" class="text-sm font-bold text-[#593822]">
+                                        Rp {{ number_format($initialShipping['fee'], 0, ',', '.') }}
+                                    </strong>
+                                </div>
+
+                                <p id="out-of-range-warning" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700"></p>
+
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="save_to_profile" name="save_to_profile" value="1" class="h-4 w-4 rounded text-[#593822] focus:ring-[#8f6743]" checked>
+                                    <label for="save_to_profile" class="text-xs text-[#593822]">Simpan alamat ini ke profil saya untuk pesanan berikutnya</label>
+                                </div>
+                            </div>
+
+                            <div id="pickup-section" class="mt-4 space-y-2.5 {{ old('delivery_type', 'delivery') === 'pickup' ? '' : 'hidden' }}">
+                                <h3 class="text-xs font-bold text-[#2f2118]">Pilih Lokasi Pengambilan (Gratis Ongkir) *</h3>
+                                @error('pickup_location_id') <p class="text-[11px] text-red-600">{{ $message }}</p> @enderror
+                                <div class="grid gap-2.5">
+                                    @foreach($pickupLocations as $index => $location)
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="pickup_location_id" value="{{ $location->id }}" class="peer sr-only"
+                                                {{ old('pickup_location_id') == $location->id || (!old('pickup_location_id') && $index === 0) ? 'checked' : '' }}>
+                                            <div class="flex flex-col justify-between gap-2 rounded-xl border-2 border-[#e8decb] bg-[#fcf3e3]/60 p-3 transition peer-checked:border-[#593822] peer-checked:bg-[#f7ebd5] sm:flex-row sm:items-center">
+                                                <div>
+                                                    <p class="text-xs font-bold text-[#593822]">{{ $location->name }}</p>
+                                                    <p class="mt-0.5 text-[11px] text-[#5e4d3e]">{{ $location->address }}</p>
+                                                    @if($location->operating_info)
+                                                        <p class="mt-0.5 text-[10px] font-semibold text-emerald-700">{{ $location->operating_info }}</p>
+                                                    @endif
+                                                </div>
+                                                @if($location->maps_url)
+                                                    <a href="{{ $location->maps_url }}" target="_blank" rel="noopener" onclick="event.stopPropagation();"
+                                                        class="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#593822] underline">
+                                                        <span>Google Maps</span>
+                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+                                                        </svg>
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#efe2ce] pt-4">
                             <p class="text-[11px] text-[#796b62]">
                                 *Pembaruan status via Dashboard, Email &amp; WhatsApp resmi.
                             </p>
-                            <button type="button" data-checkout-next="shipping" class="btn-kelana-primary text-xs">
-                                Lanjut: Pengiriman &amp; Alamat &rarr;
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- LANGKAH 2: Metode Penerimaan & Alamat / Lokasi Pickup --}}
-                <div data-checkout-panel="shipping" class="hidden kelana-card">
-                    <div class="kelana-card-header flex items-center justify-between gap-3">
-                        <span>2. Metode Pengiriman &amp; Alamat</span>
-                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 2/4</span>
-                    </div>
-
-                    <div class="p-5">
-                        <div class="grid gap-3 sm:grid-cols-2 border-b border-[#efe2ce] pb-4">
-                            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#d9c8b4] bg-[#fcf3e3]/60 px-3.5 py-2.5 transition hover:border-[#593822]">
-                                <input type="radio" name="delivery_type" value="delivery" class="delivery-type-radio h-4 w-4 text-[#593822] focus:ring-[#a4804f]"
-                                    {{ old('delivery_type', 'delivery') === 'delivery' ? 'checked' : '' }}>
-                                <div>
-                                    <span class="block text-xs font-bold text-[#2f2118]">Kirim ke alamat</span>
-                                    <span class="block text-[10px] text-[#6f5a4a]">Diantar langsung ke alamat tujuan</span>
-                                </div>
-                            </label>
-
-                            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#d9c8b4] bg-[#fcf3e3]/60 px-3.5 py-2.5 transition hover:border-[#593822]">
-                                <input type="radio" name="delivery_type" value="pickup" class="delivery-type-radio h-4 w-4 text-[#593822] focus:ring-[#a4804f]"
-                                    {{ old('delivery_type') === 'pickup' ? 'checked' : '' }}>
-                                <div>
-                                    <span class="block text-xs font-bold text-[#593822]">Ambil sendiri (pick-up)</span>
-                                    <span class="block text-[10px] text-emerald-700 font-semibold">Gratis ongkos kirim (Rp 0)</span>
-                                </div>
-                            </label>
-                        </div>
-
-                        {{-- Panel Alamat Tujuan (Tampil saat Delivery) --}}
-                        <div id="delivery-section" class="mt-4 space-y-3 {{ old('delivery_type', 'delivery') === 'pickup' ? 'hidden' : '' }}">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-xs text-[#6f5a4a]">
-                                    @if($storeSetting->shipping_method === 'distance')
-                                        Tarif jarak: <strong>Rp {{ number_format($storeSetting->distance_base_fee, 0, ',', '.') }}</strong> ({{ (float) $storeSetting->distance_base_km }} km pertama) + Rp {{ number_format($storeSetting->distance_per_km_fee, 0, ',', '.') }}/km.
-                                    @elseif($storeSetting->shipping_method === 'zone')
-                                        Pilih zona pengiriman sesuai kecamatan alamat tujuan.
-                                    @else
-                                        Ongkir flat aktif: <strong>Rp {{ number_format($storeSetting->flat_shipping_fee, 0, ',', '.') }}</strong> untuk seluruh area layanan.
-                                    @endif
-                                </p>
-                            </div>
-
-                            @if($storeSetting->shipping_method === 'zone')
-                                <div>
-                                    <label for="shipping_zone_id" class="kelana-label">Zona Pengiriman *</label>
-                                    <select id="shipping_zone_id" name="shipping_zone_id" class="kelana-input py-2 text-xs">
-                                        @foreach($shippingZones as $zone)
-                                            <option value="{{ $zone->id }}" data-fee="{{ $zone->fee }}" {{ old('shipping_zone_id') == $zone->id ? 'selected' : '' }}>
-                                                {{ $zone->name }} ({{ $zone->area_description }}) — Rp {{ number_format($zone->fee, 0, ',', '.') }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('shipping_zone_id') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
-                                </div>
-                            @endif
-
-                            @if($userAddresses->isNotEmpty())
-                                <div class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3] px-3 py-2 text-xs">
-                                    <label for="saved_address_selector" class="kelana-label mb-1 text-[11px] font-bold text-[#593822]">Isi cepat dari Buku Alamat:</label>
-                                    <select id="saved_address_selector" class="kelana-input bg-white py-1.5 text-xs">
-                                        <option value="">-- Pilih Buku Alamat Anda --</option>
-                                        @foreach($userAddresses as $addr)
-                                            <option value="{{ $addr->id }}"
-                                                data-address="{{ $addr->full_address }}"
-                                                data-detail="{{ $addr->location_notes }}"
-                                                data-maps-url="{{ $addr->maps_url }}"
-                                                data-recipient="{{ $addr->recipient_name }}"
-                                                data-phone="{{ $addr->recipient_phone }}"
-                                                data-lat="{{ $addr->latitude }}"
-                                                data-lng="{{ $addr->longitude }}">
-                                                {{ $addr->label }} &middot; {{ $addr->recipient_name }} ({{ \Illuminate\Support\Str::limit($addr->full_address, 45) }})
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @endif
-
-                            <div>
-                                <label for="delivery_address" class="kelana-label">Alamat pengiriman lengkap *</label>
-                                <textarea id="delivery_address" name="delivery_address" rows="2" {{ old('delivery_type', 'delivery') === 'delivery' ? 'required' : '' }}
-                                    placeholder="Contoh: Jl. Diponegoro No. 45, RT 02 / RW 05, Kel. Darmo, Kec. Wonokromo, Surabaya"
-                                    class="kelana-input py-2 text-xs">{{ old('delivery_address', $user->saved_address) }}</textarea>
-                                @error('delivery_address') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
-                            </div>
-
-                            @if(!empty($googleMapsApiKey))
-                                {{-- Interactive Google Maps Picker & Autocomplete --}}
-                                <div class="mt-3 rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/50 p-3">
-                                    <div class="mb-2 flex items-center justify-between gap-2">
-                                        <span class="text-xs font-bold text-[#593822]">Pilih Titik Presisi Google Maps (Opsional)</span>
-                                        <button type="button" id="btn-locate-me" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8f6743] hover:underline">
-                                            <span>&bull; Lokasi Saya Saat Ini</span>
-                                        </button>
-                                    </div>
-                                    <div id="google-checkout-map" class="h-48 w-full rounded-lg border border-[#e8decb] bg-gray-100"></div>
-                                    <p class="mt-1.5 text-[10px] text-[#6f5a4a]">Geser penanda peta di atas untuk menyesuaikan titik rumah Anda secara tepat.</p>
-                                </div>
-                            @endif
-
-                            <div class="grid gap-3 sm:grid-cols-2">
-                                <div>
-                                    <label for="delivery_address_detail" class="kelana-label">Patokan &amp; petunjuk kurir (opsional)</label>
-                                    <input id="delivery_address_detail" name="delivery_address_detail" type="text" value="{{ old('delivery_address_detail', $user->saved_address_detail) }}"
-                                        placeholder="Contoh: Pagar hitam samping warung kopi" class="kelana-input py-2 text-xs">
-                                </div>
-                                <div>
-                                    <div class="flex items-center justify-between gap-1">
-                                        <label for="maps_url" class="kelana-label">Link Google Maps (Opsional)</label>
-                                        <a href="https://maps.google.com" target="_blank" rel="noopener" class="mb-1 text-[11px] font-bold text-[#593822] hover:underline">
-                                            Buka Maps &nearr;
-                                        </a>
-                                    </div>
-                                    <input id="maps_url" name="maps_url" type="url" value="{{ old('maps_url', $user->saved_maps_url) }}"
-                                        placeholder="https://maps.app.goo.gl/..." class="kelana-input py-2 text-xs">
-                                </div>
-                            </div>
-
-                            <input type="hidden" name="delivery_latitude" id="delivery_latitude" value="{{ old('delivery_latitude', $user->saved_latitude) }}">
-                            <input type="hidden" name="delivery_longitude" id="delivery_longitude" value="{{ old('delivery_longitude', $user->saved_longitude) }}">
-                            <input type="hidden" name="delivery_distance_km" id="delivery_distance_km" value="{{ old('delivery_distance_km') }}">
-
-                            {{-- Rincian Ringkas Ongkir --}}
-                            <div id="shipping-breakdown-card" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#efe2ce] bg-[#fcf3e3]/80 px-3.5 py-2.5 text-xs">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-[#593822]" id="breakdown-service-name">{{ $storeSetting->shipping_service_name ?? 'Kurir Kelana / GoSend' }}</span>
-                                    <span id="breakdown-source-badge" class="rounded-full bg-[#f4ece1] px-2 py-0.5 text-[10px] font-semibold text-[#593822]">
-                                        Pengiriman Langsung
-                                    </span>
-                                </div>
-                                <strong id="breakdown-fee" class="text-sm font-bold text-[#593822]">
-                                    Rp {{ number_format($initialShipping['fee'], 0, ',', '.') }}
-                                </strong>
-                            </div>
-
-                            <p id="out-of-range-warning" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700"></p>
-
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="save_to_profile" name="save_to_profile" value="1" class="h-4 w-4 rounded text-[#593822] focus:ring-[#8f6743]" checked>
-                                <label for="save_to_profile" class="text-xs text-[#593822]">Simpan alamat ini ke profil saya untuk pesanan berikutnya</label>
-                            </div>
-                        </div>
-
-                        {{-- Panel Pilihan 3 Lokasi Pickup Resmi (Tampil saat Pickup) --}}
-                        <div id="pickup-section" class="mt-4 space-y-2.5 {{ old('delivery_type', 'delivery') === 'pickup' ? '' : 'hidden' }}">
-                            <h3 class="text-xs font-bold text-[#2f2118]">Pilih Lokasi Pengambilan (Gratis Ongkir) *</h3>
-                            @error('pickup_location_id') <p class="text-[11px] text-red-600">{{ $message }}</p> @enderror
-                            <div class="grid gap-2.5">
-                                @foreach($pickupLocations as $index => $location)
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="pickup_location_id" value="{{ $location->id }}" class="peer sr-only"
-                                            {{ old('pickup_location_id') == $location->id || (!old('pickup_location_id') && $index === 0) ? 'checked' : '' }}>
-                                        <div class="flex flex-col justify-between gap-2 rounded-xl border-2 border-[#e8decb] bg-[#fcf3e3]/60 p-3 transition peer-checked:border-[#593822] peer-checked:bg-[#f7ebd5] sm:flex-row sm:items-center">
-                                            <div>
-                                                <p class="text-xs font-bold text-[#593822]">{{ $location->name }}</p>
-                                                <p class="mt-0.5 text-[11px] text-[#5e4d3e]">{{ $location->address }}</p>
-                                                @if($location->operating_info)
-                                                    <p class="mt-0.5 text-[10px] font-semibold text-emerald-700">{{ $location->operating_info }}</p>
-                                                @endif
-                                            </div>
-                                            @if($location->maps_url)
-                                                <a href="{{ $location->maps_url }}" target="_blank" rel="noopener" onclick="event.stopPropagation();"
-                                                    class="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#593822] underline">
-                                                    <span>Google Maps</span>
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
-                                                    </svg>
-                                                </a>
-                                            @endif
-                                        </div>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#efe2ce] pt-4">
-                            <button type="button" data-checkout-prev="buyer" class="btn-kelana-outline text-xs">&larr; Kembali</button>
                             <button type="button" data-checkout-next="schedule" class="btn-kelana-primary text-xs">
-                                Lanjut: Jadwal H-1 &rarr;
+                                Lanjut: Jadwal &amp; Pembayaran &rarr;
                             </button>
                         </div>
                     </div>
                 </div>
 
-                {{-- LANGKAH 3: Jadwal Pengiriman / Pengambilan (Kalender Pre-Order H-1 Ringkas) --}}
                 <div data-checkout-panel="schedule" class="hidden kelana-card">
                     <div class="kelana-card-header flex items-center justify-between gap-3">
-                        <span>3. Jadwal Pengiriman / Pengambilan</span>
-                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 3/4</span>
-                    </div>
-
-                    <div class="p-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f7ebd5] px-3.5 py-2 text-[11px] text-[#593822]">
-                            <span>&#9432; Pre-order H-{{ $storeSetting->preorder_min_days }} &middot; Kuota maks <strong>{{ $storeSetting->daily_quota }} pesanan/hari</strong></span>
-                            <span class="text-[#6f5a4a]">{{ $storeSetting->operatingHoursSummary() }}</span>
-                        </div>
-
-                        <input type="hidden" name="scheduled_date" id="scheduled_date_input"
-                            value="{{ old('scheduled_date', $defaultAvailableDay['date'] ?? '') }}" required>
-                        @error('scheduled_date') <p class="mt-2 text-[11px] font-semibold text-red-600">{{ $message }}</p> @enderror
-
-                        <div class="mt-3 flex flex-wrap gap-3 text-[10px] text-[#5e4d3e]">
-                            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#593822]"></span> Dipilih</span>
-                            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm border border-[#8f6743] bg-white"></span> Tersedia</span>
-                            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#efe2ce]"></span> Tutup / Lewat</span>
-                            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-amber-200"></span> Libur</span>
-                            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-red-200"></span> Penuh</span>
-                        </div>
-
-                        <div class="mt-2 rounded-2xl border border-[#efe2ce] bg-[#fcf3e3]/50 p-2.5">
-                            <div class="grid grid-cols-5 gap-1.5 sm:grid-cols-7">
-                                @foreach($calendarDays as $day)
-                                    @php
-                                        $selectedDate = old('scheduled_date', $defaultAvailableDay['date'] ?? '');
-                                        $isSelected = $selectedDate === $day['date'];
-                                    @endphp
-                                    <button type="button"
-                                        data-date="{{ $day['date'] }}"
-                                        data-available="{{ $day['available'] ? '1' : '0' }}"
-                                        data-reason="{{ $day['reason'] }}"
-                                        data-used="{{ $day['used_quota'] }}"
-                                        data-remaining="{{ $day['remaining_quota'] }}"
-                                        {{ $day['available'] ? '' : 'disabled' }}
-                                        class="calendar-day-btn flex flex-col items-center rounded-lg border px-1 py-1.5 text-center transition
-                                        @if($isSelected && $day['available'])
-                                            border-[#593822] bg-[#593822] text-white shadow-xs
-                                        @elseif($day['available'])
-                                            border-[#d9c8b4] bg-white text-[#2f2118] hover:border-[#593822] hover:bg-[#f7ebd5]
-                                        @elseif($day['status'] === 'holiday')
-                                            cursor-not-allowed border-amber-200 bg-amber-50 text-amber-800
-                                        @elseif($day['status'] === 'full')
-                                            cursor-not-allowed border-red-200 bg-red-50 text-red-700
-                                        @else
-                                            cursor-not-allowed border-[#e8decb] bg-[#efe2ce]/70 text-[#8f7968]
-                                        @endif">
-                                        <span class="text-[9px] font-semibold uppercase">{{ $day['day_short'] }}</span>
-                                        <span class="text-xs font-bold leading-tight">{{ $day['day_number'] }}</span>
-                                        <span class="text-[8px] leading-tight">
-                                            @if($day['is_today'])
-                                                Hari ini
-                                            @elseif($day['status'] === 'holiday')
-                                                Libur
-                                            @elseif($day['status'] === 'full')
-                                                Penuh
-                                            @elseif($day['status'] === 'closed')
-                                                Tutup
-                                            @elseif($day['available'])
-                                                Sisa {{ $day['remaining_quota'] }}
-                                            @else
-                                                &mdash;
-                                            @endif
-                                        </span>
-                                    </button>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <div class="mt-3 grid items-end gap-3 sm:grid-cols-2">
-                            <div id="selected-date-banner" class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3] px-3.5 py-2 text-xs">
-                                <p class="text-[10px] font-semibold text-[#6f5a4a]">Tanggal dipilih</p>
-                                <p class="font-bold text-[#2f2118]" id="selected-date-label">
-                                    {{ $initialDateLabel }}
-                                </p>
-                                <p class="text-[10px] font-semibold text-emerald-700" id="selected-quota-label">
-                                    @if($defaultAvailableDay)
-                                        Terpakai: {{ $defaultAvailableDay['used_quota'] }} &middot; Sisa: {{ $defaultAvailableDay['remaining_quota'] }} pesanan
-                                    @endif
-                                </p>
-                            </div>
-
-                            <div>
-                                <label for="scheduled_time_slot" class="kelana-label">Waktu pengiriman / pengambilan *</label>
-                                <select id="scheduled_time_slot" name="scheduled_time_slot" required
-                                    class="w-full rounded-xl border border-[#593822] bg-[#593822] px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none">
-                                    @foreach($storeSetting->delivery_slots ?? ['09.00-11.00 WIB', '13.00-15.00 WIB'] as $slot)
-                                        <option value="{{ $slot }}" {{ old('scheduled_time_slot') === $slot ? 'selected' : '' }}>{{ $slot }}</option>
-                                    @endforeach
-                                </select>
-                                @error('scheduled_time_slot') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
-                            </div>
-                        </div>
-
-                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#efe2ce] pt-4">
-                            <button type="button" data-checkout-prev="shipping" class="btn-kelana-outline text-xs">&larr; Kembali</button>
-                            <button type="button" data-checkout-next="payment" class="btn-kelana-primary text-xs">
-                                Lanjut: Catatan &amp; Bayar &rarr;
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- LANGKAH 4: Catatan Pesanan & Metode Pembayaran QRIS --}}
-                <div data-checkout-panel="payment" class="hidden kelana-card">
-                    <div class="kelana-card-header flex items-center justify-between gap-3">
-                        <span>4. Catatan &amp; Metode Pembayaran</span>
-                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 4/4</span>
+                        <span>2. Jadwal H-1, Catatan &amp; Pembayaran</span>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-normal text-[#f7ebd5]">Langkah 2/2</span>
                     </div>
 
                     <div class="space-y-4 p-5">
                         <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f7ebd5] px-3.5 py-2 text-[11px] text-[#593822]">
+                                <span>&#9432; Pre-order H-{{ $storeSetting->preorder_min_days }} &middot; Kuota maks <strong>{{ $storeSetting->daily_quota }} pesanan/hari</strong></span>
+                                <span class="text-[#6f5a4a]">{{ $storeSetting->operatingHoursSummary() }}</span>
+                            </div>
+
+                            <input type="hidden" name="scheduled_date" id="scheduled_date_input"
+                                value="{{ old('scheduled_date', $defaultAvailableDay['date'] ?? '') }}" required>
+                            @error('scheduled_date') <p class="mt-2 text-[11px] font-semibold text-red-600">{{ $message }}</p> @enderror
+
+                            <div class="mt-3 flex flex-wrap gap-3 text-[10px] text-[#5e4d3e]">
+                                <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#593822]"></span> Dipilih</span>
+                                <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm border border-[#8f6743] bg-white"></span> Tersedia</span>
+                                <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#efe2ce]"></span> Tutup / Lewat</span>
+                                <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-amber-200"></span> Libur</span>
+                                <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-red-200"></span> Penuh</span>
+                            </div>
+
+                            <div class="mt-2 rounded-2xl border border-[#efe2ce] bg-[#fcf3e3]/50 p-2.5">
+                                <div class="grid grid-cols-5 gap-1.5 sm:grid-cols-7">
+                                    @foreach($calendarDays as $day)
+                                        @php
+                                            $selectedDate = old('scheduled_date', $defaultAvailableDay['date'] ?? '');
+                                            $isSelected = $selectedDate === $day['date'];
+                                        @endphp
+                                        <button type="button"
+                                            data-date="{{ $day['date'] }}"
+                                            data-available="{{ $day['available'] ? '1' : '0' }}"
+                                            data-reason="{{ $day['reason'] }}"
+                                            data-used="{{ $day['used_quota'] }}"
+                                            data-remaining="{{ $day['remaining_quota'] }}"
+                                            {{ $day['available'] ? '' : 'disabled' }}
+                                            class="calendar-day-btn flex flex-col items-center rounded-lg border px-1 py-1.5 text-center transition
+                                            @if($isSelected && $day['available'])
+                                                border-[#593822] bg-[#593822] text-white shadow-xs
+                                            @elseif($day['available'])
+                                                border-[#d9c8b4] bg-white text-[#2f2118] hover:border-[#593822] hover:bg-[#f7ebd5]
+                                            @elseif($day['status'] === 'holiday')
+                                                cursor-not-allowed border-amber-200 bg-amber-50 text-amber-800
+                                            @elseif($day['status'] === 'full')
+                                                cursor-not-allowed border-red-200 bg-red-50 text-red-700
+                                            @else
+                                                cursor-not-allowed border-[#e8decb] bg-[#efe2ce]/70 text-[#8f7968]
+                                            @endif">
+                                            <span class="text-[9px] font-semibold uppercase">{{ $day['day_short'] }}</span>
+                                            <span class="text-xs font-bold leading-tight">{{ $day['day_number'] }}</span>
+                                            <span class="text-[8px] leading-tight">
+                                                @if($day['is_today'])
+                                                    Hari ini
+                                                @elseif($day['status'] === 'holiday')
+                                                    Libur
+                                                @elseif($day['status'] === 'full')
+                                                    Penuh
+                                                @elseif($day['status'] === 'closed')
+                                                    Tutup
+                                                @elseif($day['available'])
+                                                    Sisa {{ $day['remaining_quota'] }}
+                                                @else
+                                                    &mdash;
+                                                @endif
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <div class="mt-3 grid items-end gap-3 sm:grid-cols-2">
+                                <div id="selected-date-banner" class="rounded-xl border border-[#efe2ce] bg-[#fcf3e3] px-3.5 py-2 text-xs">
+                                    <p class="text-[10px] font-semibold text-[#6f5a4a]">Tanggal dipilih</p>
+                                    <p class="font-bold text-[#2f2118]" id="selected-date-label">
+                                        {{ $initialDateLabel }}
+                                    </p>
+                                    <p class="text-[10px] font-semibold text-emerald-700" id="selected-quota-label">
+                                        @if($defaultAvailableDay)
+                                            Terpakai: {{ $defaultAvailableDay['used_quota'] }} &middot; Sisa: {{ $defaultAvailableDay['remaining_quota'] }} pesanan
+                                        @endif
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label for="scheduled_time_slot" class="kelana-label">Waktu pengiriman / pengambilan *</label>
+                                    <select id="scheduled_time_slot" name="scheduled_time_slot" required
+                                        class="w-full rounded-xl border border-[#593822] bg-[#593822] px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none">
+                                        @foreach($storeSetting->delivery_slots ?? ['09.00-11.00 WIB', '13.00-15.00 WIB'] as $slot)
+                                            <option value="{{ $slot }}" {{ old('scheduled_time_slot') === $slot ? 'selected' : '' }}>{{ $slot }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('scheduled_time_slot') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-[#efe2ce] pt-4">
                             <label for="customer_note" class="kelana-label">Catatan pesanan (opsional)</label>
                             <textarea id="customer_note" name="customer_note" rows="2"
                                 placeholder="Tanpa kartu ucapan. Terima kasih."
                                 class="kelana-input py-2 text-xs">{{ old('customer_note', $cart->order_note) }}</textarea>
+                            @error('customer_note') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="border-t border-[#efe2ce] pt-4">
                             <label class="kelana-label">Metode Pembayaran *</label>
+                            @error('payment_method') <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p> @enderror
 
-                            {{-- QRIS Manual --}}
                             <label class="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 {{ old('payment_method', 'qris') === 'qris' ? 'border-[#593822] bg-[#fcf3e3]/80' : 'border-[#d9c8b4] bg-white/80' }} px-4 py-3 transition">
                                 <div class="flex items-center gap-3">
                                     <input type="radio" name="payment_method" value="qris"
@@ -482,7 +447,7 @@
                                     <img src="{{ asset('images/kelana/pay-qris.png') }}" alt="QRIS Brownies Kelana" class="h-6 w-12 shrink-0 object-contain">
                                     <div>
                                         <p class="text-xs font-bold text-[#2f2118]">QRIS Brownies Kelana</p>
-                                        <p class="text-[11px] text-[#6f5a4a]">Scan QRIS, lampirkan bukti bayar, verifikasi manual admin (semua bank & e-wallet)</p>
+                                        <p class="text-[11px] text-[#6f5a4a]">Scan QRIS, lampirkan bukti bayar, verifikasi manual admin (semua bank &amp; e-wallet)</p>
                                     </div>
                                 </div>
                                 <span class="shrink-0 rounded-full {{ old('payment_method', 'qris') === 'qris' ? 'bg-[#593822] text-white' : 'bg-[#efe2ce] text-[#8f7968]' }} px-2.5 py-0.5 text-[10px] font-bold">
@@ -490,7 +455,6 @@
                                 </span>
                             </label>
 
-                            {{-- Midtrans Snap (Primary) --}}
                             <label class="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 {{ old('payment_method') === 'midtrans_snap' ? 'border-emerald-600 bg-emerald-50/80' : 'border-[#d9c8b4] bg-white/80' }} px-4 py-3 transition">
                                 <div class="flex items-center gap-3">
                                     <input type="radio" name="payment_method" value="midtrans_snap"
@@ -501,7 +465,7 @@
                                     </span>
                                     <div>
                                         <p class="text-xs font-bold text-[#2f2118]">Midtrans Snap (Rekomendasi)</p>
-                                        <p class="text-[11px] text-[#6f5a4a]">Transfer Bank (VA), e-Wallet (GoPay, ShopeePay, DANA, OVO), Kartu Kredit, Minimarket, QRIS — otomatis & instan</p>
+                                        <p class="text-[11px] text-[#6f5a4a]">Transfer Bank (VA), e-Wallet (GoPay, ShopeePay, DANA, OVO), Kartu Kredit, Minimarket, QRIS — otomatis &amp; instan</p>
                                     </div>
                                 </div>
                                 <span class="shrink-0 rounded-full {{ old('payment_method') === 'midtrans_snap' ? 'bg-emerald-600 text-white' : 'bg-[#efe2ce] text-[#8f7968]' }} px-2.5 py-0.5 text-[10px] font-bold">
@@ -518,7 +482,7 @@
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#efe2ce] pt-4">
-                            <button type="button" data-checkout-prev="schedule" class="btn-kelana-outline text-xs">&larr; Kembali</button>
+                            <button type="button" data-checkout-prev="buyer" class="btn-kelana-outline text-xs">&larr; Kembali</button>
                             <button type="submit" id="checkout-step-submit-btn"
                                 class="btn-kelana-caramel text-xs sm:text-sm">
                                 BAYAR SEKARANG &middot; <span data-checkout-total-text>Rp {{ number_format($selectedSubtotal + $initialShipping['fee'], 0, ',', '.') }}</span>
@@ -647,12 +611,18 @@
 
                 const formatRp = (num) => 'Rp ' + parseInt(num || 0, 10).toLocaleString('id-ID');
 
-                // 0. Navigasi Breadcrumb Stepper Checkout (1-2 layar ringkas tanpa scroll panjang)
+                const searchLocationInput = document.getElementById('checkout-location-search');
+                searchLocationInput?.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                    }
+                });
+
                 const breadcrumbNav = document.querySelector('[data-checkout-breadcrumbs]');
                 const stepButtons = Array.from(document.querySelectorAll('[data-checkout-tab]'));
                 const stepPanels = Array.from(document.querySelectorAll('[data-checkout-panel]'));
                 const stepCounterEl = document.getElementById('checkout-step-counter');
-                const stepOrder = ['buyer', 'shipping', 'schedule', 'payment'];
+                const stepOrder = ['buyer', 'schedule'];
                 let activeStep = breadcrumbNav?.dataset.defaultTab || 'buyer';
 
                 const isStepValid = (stepName, showNotice = false) => {
@@ -678,10 +648,7 @@
                         if (!custPhone?.value.trim()) return fail('Nomor HP/Telepon pemesan wajib diisi.', custPhone);
                         if (!recName?.value.trim()) return fail('Nama penerima atau pengambil wajib diisi.', recName);
                         if (!recPhone?.value.trim()) return fail('Nomor HP/Telepon penerima wajib diisi.', recPhone);
-                        return true;
-                    }
 
-                    if (stepName === 'shipping') {
                         const deliveryType = document.querySelector('.delivery-type-radio:checked')?.value || 'delivery';
                         if (deliveryType === 'delivery') {
                             if (!addressInput?.value.trim()) {
@@ -702,8 +669,10 @@
                     if (stepName === 'schedule') {
                         const dateVal = document.getElementById('scheduled_date_input')?.value;
                         const slotVal = document.getElementById('scheduled_time_slot')?.value;
+                        const paymentVal = document.querySelector('input[name="payment_method"]:checked')?.value;
                         if (!dateVal) return fail('Pilih tanggal pengiriman atau pengambilan H-1.');
                         if (!slotVal) return fail('Pilih slot waktu pengiriman atau pengambilan.', document.getElementById('scheduled_time_slot'));
+                        if (!paymentVal) return fail('Pilih metode pembayaran terlebih dahulu.');
                         return true;
                     }
 
@@ -775,9 +744,8 @@
 
                 switchCheckoutStep(activeStep);
 
-                // Validasi seluruh langkah saat form checkout disubmit agar field di tab tersembunyi otomatis difokuskan
                 checkoutForm?.addEventListener('submit', (event) => {
-                    for (const stepName of ['buyer', 'shipping', 'schedule']) {
+                    for (const stepName of stepOrder) {
                         if (!isStepValid(stepName, false)) {
                             event.preventDefault();
                             switchCheckoutStep(stepName);
@@ -898,6 +866,9 @@
                         } else if (radio.value === 'delivery' && radio.checked) {
                             deliverySection.classList.remove('hidden');
                             pickupSection.classList.add('hidden');
+                            if (typeof window.refreshGoogleCheckoutMap === 'function') {
+                                window.refreshGoogleCheckoutMap();
+                            }
                         }
                         updateShippingSummary();
                     });
@@ -973,112 +944,150 @@
 
     @if(!empty($googleMapsApiKey))
         @push('scripts')
-            <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initGoogleCheckoutMap" async defer></script>
             <script>
+                window.handleGoogleMapsCheckoutFailure = () => {
+                    const statusNote = document.getElementById('google-maps-status-note');
+                    const mapContainer = document.getElementById('google-checkout-map');
+                    const locateBtn = document.getElementById('btn-locate-me');
+                    if (statusNote) {
+                        statusNote.textContent = 'Pencarian Google Maps sedang tidak tersedia. Silakan isi alamat lengkap atau link Google Maps secara manual.';
+                        statusNote.classList.remove('hidden');
+                    }
+                    if (mapContainer) mapContainer.classList.add('hidden');
+                    if (locateBtn) locateBtn.classList.add('hidden');
+                };
+                window.gm_authFailure = window.handleGoogleMapsCheckoutFailure;
+
                 function initGoogleCheckoutMap() {
                     const latInput = document.getElementById('delivery_latitude');
                     const lngInput = document.getElementById('delivery_longitude');
                     const addressInput = document.getElementById('delivery_address');
+                    const mapsUrlInput = document.getElementById('maps_url');
+                    const searchInput = document.getElementById('checkout-location-search');
+                    const mapContainer = document.getElementById('google-checkout-map');
+
+                    if (!mapContainer || !window.google || !google.maps || !google.maps.Map) {
+                        window.handleGoogleMapsCheckoutFailure();
+                        return;
+                    }
 
                     const storeLat = {{ (float) ($storeSetting->store_latitude ?? -7.2574719) }};
                     const storeLng = {{ (float) ($storeSetting->store_longitude ?? 112.7520883) }};
 
-                    let initialLat = parseFloat(latInput?.value) || storeLat;
-                    let initialLng = parseFloat(lngInput?.value) || storeLng;
+                    const initialLat = parseFloat(latInput?.value) || storeLat;
+                    const initialLng = parseFloat(lngInput?.value) || storeLng;
 
-                    const mapContainer = document.getElementById('google-checkout-map');
-                    if (!mapContainer) return;
-
-                    const map = new google.maps.Map(mapContainer, {
-                        center: { lat: initialLat, lng: initialLng },
-                        zoom: 14,
-                        disableDefaultUI: false,
-                        zoomControl: true,
-                    });
-
-                    const marker = new google.maps.Marker({
-                        position: { lat: initialLat, lng: initialLng },
-                        map: map,
-                        draggable: true,
-                        title: 'Geser ke lokasi Anda',
-                    });
-
-                    const updatePosition = (lat, lng, fetchAddress = false) => {
-                        if (latInput) latInput.value = lat.toFixed(7);
-                        if (lngInput) lngInput.value = lng.toFixed(7);
-
-                        if (typeof window.triggerCheckoutShippingUpdate === 'function') {
-                            window.triggerCheckoutShippingUpdate();
-                        }
-
-                        if (fetchAddress && addressInput) {
-                            const geocoder = new google.maps.Geocoder();
-                            geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-                                if (status === 'OK' && results[0]) {
-                                    addressInput.value = results[0].formatted_address;
-                                }
-                            });
-                        }
-                    };
-
-                    marker.addListener('dragend', function (e) {
-                        const lat = e.latLng.lat();
-                        const lng = e.latLng.lng();
-                        updatePosition(lat, lng, true);
-                    });
-
-                    map.addListener('click', function (e) {
-                        const lat = e.latLng.lat();
-                        const lng = e.latLng.lng();
-                        marker.setPosition(e.latLng);
-                        updatePosition(lat, lng, true);
-                    });
-
-                    if (addressInput) {
-                        const autocomplete = new google.maps.places.Autocomplete(addressInput, {
-                            componentRestrictions: { country: 'id' },
-                            fields: ['geometry', 'formatted_address', 'name'],
+                    try {
+                        const map = new google.maps.Map(mapContainer, {
+                            center: { lat: initialLat, lng: initialLng },
+                            zoom: 14,
+                            disableDefaultUI: false,
+                            zoomControl: true,
                         });
 
-                        autocomplete.addListener('place_changed', () => {
-                            const place = autocomplete.getPlace();
-                            if (place.geometry && place.geometry.location) {
+                        const marker = new google.maps.Marker({
+                            position: { lat: initialLat, lng: initialLng },
+                            map: map,
+                            draggable: true,
+                            title: 'Geser ke lokasi Anda',
+                        });
+
+                        const updatePosition = (lat, lng, fetchAddress = false) => {
+                            if (latInput) latInput.value = lat.toFixed(7);
+                            if (lngInput) lngInput.value = lng.toFixed(7);
+
+                            if (typeof window.triggerCheckoutShippingUpdate === 'function') {
+                                window.triggerCheckoutShippingUpdate();
+                            }
+
+                            if (fetchAddress && addressInput && google.maps.Geocoder) {
+                                const geocoder = new google.maps.Geocoder();
+                                geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                                    if (status === 'OK' && results[0]) {
+                                        addressInput.value = results[0].formatted_address;
+                                    }
+                                });
+                            }
+                        };
+
+                        marker.addListener('dragend', function (e) {
+                            updatePosition(e.latLng.lat(), e.latLng.lng(), true);
+                        });
+
+                        map.addListener('click', function (e) {
+                            marker.setPosition(e.latLng);
+                            updatePosition(e.latLng.lat(), e.latLng.lng(), true);
+                        });
+
+                        if (searchInput && google.maps.places && google.maps.places.Autocomplete) {
+                            const autocomplete = new google.maps.places.Autocomplete(searchInput, {
+                                componentRestrictions: { country: 'id' },
+                                fields: ['geometry', 'formatted_address', 'name'],
+                            });
+
+                            autocomplete.addListener('place_changed', () => {
+                                const place = autocomplete.getPlace();
+                                if (!place || !place.geometry || !place.geometry.location) {
+                                    return;
+                                }
                                 const lat = place.geometry.location.lat();
                                 const lng = place.geometry.location.lng();
                                 map.setCenter(place.geometry.location);
                                 map.setZoom(16);
                                 marker.setPosition(place.geometry.location);
+
+                                const formatted = place.formatted_address || '';
+                                const resolvedAddress = place.name && formatted && !formatted.toLowerCase().includes(place.name.toLowerCase())
+                                    ? `${place.name}, ${formatted}`
+                                    : (formatted || place.name || searchInput.value.trim());
+
+                                if (addressInput && resolvedAddress) {
+                                    addressInput.value = resolvedAddress;
+                                }
+                                if (mapsUrlInput) {
+                                    mapsUrlInput.value = `https://maps.google.com/?q=${lat.toFixed(7)},${lng.toFixed(7)}`;
+                                }
                                 updatePosition(lat, lng, false);
+                            });
+                        }
+
+                        document.getElementById('btn-locate-me')?.addEventListener('click', () => {
+                            if (navigator.geolocation) {
+                                navigator.geolocation.getCurrentPosition(
+                                    (pos) => {
+                                        const lat = pos.coords.latitude;
+                                        const lng = pos.coords.longitude;
+                                        const latLng = new google.maps.LatLng(lat, lng);
+                                        map.setCenter(latLng);
+                                        map.setZoom(16);
+                                        marker.setPosition(latLng);
+                                        updatePosition(lat, lng, true);
+                                    },
+                                    () => {
+                                        if (typeof window.showToast === 'function') {
+                                            window.showToast('warning', 'Gagal mendapatkan lokasi saat ini. Pastikan GPS/Izin Lokasi aktif.');
+                                        }
+                                    }
+                                );
                             }
                         });
+
+                        window.updateGoogleMapMarker = (lat, lng) => {
+                            const latLng = new google.maps.LatLng(lat, lng);
+                            map.setCenter(latLng);
+                            marker.setPosition(latLng);
+                        };
+
+                        window.refreshGoogleCheckoutMap = () => {
+                            google.maps.event.trigger(map, 'resize');
+                            map.setCenter(marker.getPosition() || { lat: initialLat, lng: initialLng });
+                        };
+                    } catch (err) {
+                        window.handleGoogleMapsCheckoutFailure();
                     }
-
-                    document.getElementById('btn-locate-me')?.addEventListener('click', () => {
-                        if (navigator.geolocation) {
-                            navigator.geolocation.getCurrentPosition(
-                                (pos) => {
-                                    const lat = pos.coords.latitude;
-                                    const lng = pos.coords.longitude;
-                                    const latLng = new google.maps.LatLng(lat, lng);
-                                    map.setCenter(latLng);
-                                    map.setZoom(16);
-                                    marker.setPosition(latLng);
-                                    updatePosition(lat, lng, true);
-                                },
-                                () => {
-                                    alert('Gagal mendapatkan lokasi saat ini. Pastikan GPS/Izin Lokasi aktif.');
-                                }
-                            );
-                        }
-                    });
-
-                    window.updateGoogleMapMarker = (lat, lng) => {
-                        const latLng = new google.maps.LatLng(lat, lng);
-                        map.setCenter(latLng);
-                        marker.setPosition(latLng);
-                    };
                 }
             </script>
+            <script src="https://maps.googleapis.com/maps/api/js?key={{ $googleMapsApiKey }}&libraries=places&callback=initGoogleCheckoutMap" async defer onerror="window.handleGoogleMapsCheckoutFailure()"></script>
         @endpush
     @endif
 @endsection

@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
 
 class CartAndCheckoutShippingTest extends TestCase
@@ -387,15 +389,12 @@ class CartAndCheckoutShippingTest extends TestCase
             ->assertJsonPath('selected_items_count', 1)
             ->assertJsonPath('skipped_unavailable', 1);
 
-        // 7. Halaman checkout hanya menampilkan produk terpilih, memiliki breadcrumb stepper 4 langkah, dan menginformasikan item lain tetap di keranjang
         $checkoutResponse = $this->get(route('checkout.index'))
             ->assertOk();
         $checkoutMainHtml = explode('id="kelana-cart-drawer"', $checkoutResponse->getContent())[0];
         $this->assertStringContainsString('data-checkout-breadcrumbs', $checkoutMainHtml);
-        $this->assertStringContainsString('Pemesan &amp; Penerima', $checkoutMainHtml);
-        $this->assertStringContainsString('Pengiriman &amp; Alamat', $checkoutMainHtml);
-        $this->assertStringContainsString('Jadwal H-1', $checkoutMainHtml);
-        $this->assertStringContainsString('Catatan &amp; Bayar', $checkoutMainHtml);
+        $this->assertStringContainsString('Pemesan &amp; Pengiriman', $checkoutMainHtml);
+        $this->assertStringContainsString('Jadwal &amp; Pembayaran', $checkoutMainHtml);
         $this->assertStringContainsString($firstProduct->name, $checkoutMainHtml);
         $this->assertStringNotContainsString($secondProduct->name, $checkoutMainHtml);
         $this->assertStringContainsString('tetap tersimpan aman di keranjangmu', $checkoutMainHtml);
@@ -512,9 +511,57 @@ class CartAndCheckoutShippingTest extends TestCase
             ->assertJsonPath('is_available', ! $wasAvailable);
     }
 
-    /**
-     * Mencari tanggal pertama yang valid dan terbuka untuk pre-order H-1.
-     */
+    public function test_checkout_has_two_steps_location_search_and_preserves_error_mapping(): void
+    {
+        Config::set('services.google_maps.api_key', 'checkout-test-key');
+        Config::set('services.openrouteservice.api_key', '');
+        $customer = User::query()->where('email', 'sinta@example.com')->firstOrFail();
+        $product = Product::query()->where('slug', 'brownies-original')->firstOrFail();
+        $this->actingAs($customer)->post(route('cart.items.store'), [
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ])->assertRedirect();
+
+        $response = $this->get(route('checkout.index'))->assertOk();
+        $document = new \DOMDocument;
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(2, $xpath->query('//*[@data-checkout-tab]')->length);
+        foreach ([
+            'customer_name' => 'buyer', 'customer_email' => 'buyer', 'customer_phone' => 'buyer',
+            'customer_secondary_phone' => 'buyer', 'recipient_name' => 'buyer',
+            'recipient_phone' => 'buyer', 'recipient_secondary_phone' => 'buyer',
+            'delivery_type' => 'buyer', 'delivery_address' => 'buyer',
+            'delivery_address_detail' => 'buyer', 'maps_url' => 'buyer',
+            'delivery_latitude' => 'buyer', 'delivery_longitude' => 'buyer',
+            'pickup_location_id' => 'buyer', 'shipping_zone_id' => 'buyer',
+            'scheduled_date' => 'schedule', 'scheduled_time_slot' => 'schedule',
+            'customer_note' => 'schedule', 'payment_method' => 'schedule',
+        ] as $field => $step) {
+            $this->flushSession();
+            $errors = (new ViewErrorBag)->put('default', new MessageBag([$field => 'Periksa isian ini.']));
+            $this->withSession([
+                'errors' => $errors,
+                '_old_input' => ['delivery_address' => 'Alamat manual tetap tersimpan'],
+            ]);
+            $this->app['session']->save();
+            $response = $this->get(route('checkout.index'))->assertOk();
+            $response->assertSee('data-default-tab="'.$step.'"', false)
+                ->assertSee('Alamat manual tetap tersimpan');
+        }
+
+        $this->assertSame(1, $xpath->query('//input[@id="checkout-location-search" and @type="text"]')->length);
+        $this->assertSame(1, $xpath->query('//textarea[@name="delivery_address"]')->length);
+        $this->assertSame('buyer', $xpath->query('//*[@name="delivery_address"]/ancestor::*[@data-checkout-panel][1]')->item(0)->getAttribute('data-checkout-panel'));
+        $this->assertSame('schedule', $xpath->query('//*[@name="payment_method"]/ancestor::*[@data-checkout-panel][1]')->item(0)->getAttribute('data-checkout-panel'));
+
+        Config::set('services.google_maps.api_key', '');
+        $this->get(route('checkout.index'))->assertOk()
+            ->assertSee('name="delivery_address"', false)
+            ->assertSee('name="maps_url"', false)
+            ->assertDontSee('id="checkout-location-search"', false);
+    }
+
     protected function findFirstAvailableDate(StoreSetting $storeSetting): string
     {
         for ($offset = 1; $offset <= 30; $offset++) {
